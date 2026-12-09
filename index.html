@@ -1063,14 +1063,17 @@
   </div>
   <script src="progress.js"></script>
   <script>
-    const fluencyPages = ['framework', 'genai', 'delegation', 'description', 'discernment', 'diligence', 'workflow', 'practice'];
+    const fluencyPages = [
+      'lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7',
+      'lesson-8', 'lesson-9', 'lesson-10', 'lesson-11', 'lesson-12', 'lesson-13', 'lesson-14'
+    ];
     function renderLearningProgress() {
       const done = LearningProfiles.read('cc101-done');
       const seen = LearningProfiles.read('afn2-seen');
       document.getElementById('claude-progress').textContent = done === null ? 'Progress unavailable' :
         `${Array.from({ length: 12 }, (_, i) => String(i + 1)).filter((id) => done[id]).length} of 12 lessons marked done`;
       document.getElementById('fluency-progress').textContent = seen === null ? 'Progress unavailable' :
-        `${fluencyPages.filter((id) => seen[id]).length} of 8 note pages visited`;
+        `${fluencyPages.filter((id) => seen[id]).length} of 14 lessons visited`;
     }
     window.addEventListener('learner-change', renderLearningProgress);
     window.addEventListener('learning-progress-change', renderLearningProgress);
