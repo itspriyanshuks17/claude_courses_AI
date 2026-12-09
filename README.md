@@ -20,7 +20,7 @@ A personal learning library for ideas and notes from Anthropic's Claude courses.
 | AI Fluency: Framework & Foundations | HTML notes · 14 lessons | [Open notes](ai_fluency.html) |
 | Claude Code 101: Course Notes | DOCX document | [View or download](docs/Claude%20Code%20101%20-%20Course%20Notes.docx) |
 
-The dashboard brings these resources together with search, filters, and quick links to topics. The collection can grow as new notes are added.
+The dashboard brings these resources together with search, filters, and quick links to topics. Scroll or swipe horizontally through the resource cards as the collection grows.
 
 ## Open the library
 
