@@ -699,7 +699,7 @@ This is a Next.js 15 app using the App Router, Tailwind, and Drizzle ORM.
 
   /* theme */
   var themeBtn = document.getElementById('themeBtn');
-  var theme = load(KEY_THEME, window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  var theme = load(KEY_THEME, 'light');
   function applyTheme(){ root.setAttribute('data-theme', theme); themeBtn.textContent = theme === 'dark' ? 'Light' : 'Dark'; }
   applyTheme();
   themeBtn.addEventListener('click', function(){ theme = theme === 'dark' ? 'light' : 'dark'; save(KEY_THEME, theme); applyTheme(); });

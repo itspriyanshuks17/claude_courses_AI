@@ -26,21 +26,6 @@
             padding-bottom: env(safe-area-inset-bottom, 0px)
         }
 
-        @media (prefers-color-scheme:dark) {
-            :root:not([data-theme="light"]) {
-                --bg: #1b1a18;
-                --panel: #242321;
-                --ink: #ece9e1;
-                --muted: #a29e94;
-                --line: #38362f;
-                --ac: #e08a67;
-                --soft: #3a2a22;
-                --code: #2d2b27;
-                --ok: #6fbf8f;
-                --side: #201f1d
-            }
-        }
-
         :root[data-theme="dark"] {
             --bg: #1b1a18;
             --panel: #242321;
@@ -1111,7 +1096,7 @@ final work reflects my understanding. I take full responsibility for its accurac
             }
             window.addEventListener('hashchange', route); route();
             function ld(k, d) { try { return localStorage.getItem(k) || d } catch (e) { return d } }
-            var tb = document.getElementById('tb'), th = ld('afn2-theme', window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            var tb = document.getElementById('tb'), th = ld('afn2-theme', 'light');
             function ap() { R.setAttribute('data-theme', th); tb.textContent = th === 'dark' ? 'Light' : 'Dark' } ap();
             tb.addEventListener('click', function () { th = th === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('afn2-theme', th) } catch (e) { } ap() });
         })();
