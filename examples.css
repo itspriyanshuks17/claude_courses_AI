@@ -1,0 +1,46 @@
+pre, .terminal-example {
+  position: relative;
+  max-width: 100%;
+  margin: 10px 0 16px;
+  padding: 0 0 14px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel, #fffefa);
+  color: var(--ink);
+  font: 13.5px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+pre::before, .terminal-example::before {
+  content: "EXAMPLE";
+  display: block;
+  padding: 9px 12px 9px 52px;
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(circle at 16px 50%, #d96b5f 0 4px, transparent 4.5px),
+    radial-gradient(circle at 29px 50%, #d6a950 0 4px, transparent 4.5px),
+    radial-gradient(circle at 42px 50%, #66a472 0 4px, transparent 4.5px);
+  color: var(--muted);
+  font: 700 10px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: .08em;
+}
+pre code {
+  display: block;
+  padding: 14px 16px 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.terminal-example {
+  font-family: inherit;
+  white-space: normal;
+}
+.terminal-example ol, .terminal-example ul {
+  margin: 14px 16px 0;
+}
+pre .copy { top: 5px; right: 7px; }
+@media (max-width: 560px) {
+  pre { font-size: 12.5px; }
+  pre code { padding: 12px 12px 0; }
+}

@@ -94,6 +94,26 @@ pre code{background:none;padding:0;font-size:inherit}
 .copy{position:absolute;top:8px;right:8px;font-size:12px;padding:3px 9px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
 .copy:hover{color:var(--accent);border-color:var(--accent)}
 
+/* lesson 7 practice */
+.review-example{border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0;background:var(--bg)}
+.review-example h4{margin:0 0 6px;font-size:16px}
+.review-example .practice-intro{color:var(--muted);font-size:14px}
+.review-terminal{margin:12px 0 16px}
+.review-file{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin:8px 0;overflow:hidden}
+.review-file summary{cursor:pointer;padding:10px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
+.review-file[open] summary{border-bottom:1px solid var(--line)}
+.review-file pre{margin:10px 12px}
+.review-file .review-actions{padding:10px 12px}
+.review-example button{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.review-example button:hover:not(:disabled),.review-example button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.review-example button:disabled{opacity:.7;cursor:default}
+.review-example .review-feedback{margin:8px 0 0;color:var(--accent);font-size:13.5px}
+.review-feedback:empty{display:none}
+.triage-item{padding:14px 0;border-top:1px solid var(--line)}
+.triage-item p{margin:0 0 8px}
+.triage-item pre{margin:8px 0}
+.triage-choices{display:flex;flex-wrap:wrap;gap:8px}
+
 /* flow diagram */
 .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 6px}
 .flow .step{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:12px;padding:10px 16px;font-weight:600;text-align:center;min-width:110px}
@@ -155,6 +175,7 @@ footer{color:var(--muted);font-size:13px;margin-top:30px}
   .card{break-inside:avoid;box-shadow:none}
 }
 </style>
+<link rel="stylesheet" href="examples.css">
 </head>
 <body>
 
@@ -352,12 +373,14 @@ footer{color:var(--muted);font-size:13px;margin-top:30px}
   <h3>Plan Mode</h3>
   <p>Also in the <kbd>Shift</kbd>+<kbd>Tab</kbd> cycle. It reads files and runs shell commands to analyze your codebase and research your idea <b>without editing source files</b>, asks clarifying questions, then returns a detailed plan it can execute. Great for complex multi-step features and for a safe code review.</p>
   <h3>Example: add a dark mode toggle</h3>
+  <div class="terminal-example">
   <ol>
     <li>Open your project root and run <code>claude</code>.</li>
     <li>Press <kbd>Shift</kbd>+<kbd>Tab</kbd> until the status bar shows <code>plan mode on</code>.</li>
     <li>Prompt: a dark mode toggle in the header that switches between light and dark, with a contrast color based on your existing light theme.</li>
     <li>Review the plan, accept it, and let Claude work through it. At the end you can see what it did and how it got there.</li>
   </ol>
+  </div>
   <div class="callout try"><b>Try it now.</b> In a project you know well, enter plan mode and ask for one small change. Before accepting, check the plan names the files you expected. If not, tell Claude what it missed and read the new plan.</div>
   <p class="recap"><b>Recap:</b> be as descriptive as possible, stay in the loop as much as you like, and use Plan Mode before any code is executed.</p>
 </article>
@@ -429,17 +452,91 @@ pipeline it should happen, whether we need new dependencies, and how to approach
     <span class="done-row"><label><input type="checkbox" data-done="7"> Done</label></span>
     <h2>Code review</h2></header>
   <p>The session that wrote the code is not the best judge of it. Look at every change yourself, then have Claude review it again from a clean context.</p>
+  <div class="callout"><b>Why two checks?</b> A summary can accurately describe the requested feature while leaving out other edits. Your diff inspection shows what actually changed; a separate review offers another perspective without the original session's assumptions.</div>
   <h3>1. Review the actual changes</h3>
   <p>Run <code>/diff</code> for an interactive viewer of uncommitted changes (arrows to move between files, <kbd>Enter</kbd> to open one). It can also show what each of Claude's turns changed. Always look for:</p>
+  <pre><button class="copy">Copy</button><code>/diff</code></pre>
+  <p>In the side-panel view, select a file to inspect it; test and generated files are hidden until you select their count. A new, untracked file is listed without its contents, so open it in your editor.</p>
+  <p><code>/diff</code> and <code>/code-review</code> need a Git repository. Without Git, ask Claude to review the changed files in plain language; set up Git and make an initial commit before a later task if appropriate. With another version-control system, inspect its diff yourself and request a plain-language review.</p>
   <ul>
     <li><b>Changes you did not ask for</b>, such as an edited config value or a rewritten helper.</li>
     <li><b>Tests that got weaker:</b> skipped, deleted or loosened until they passed.</li>
     <li><b>New packages and hard-coded values:</b> a dependency added for one function, a URL or key in the code.</li>
   </ul>
-  <p>If the whole change is wrong, run <code>/rewind</code> (or press <kbd>Esc</kbd> twice on an empty prompt), pick the prompt that produced it and choose <b>Restore code and conversation</b>. Files changed by shell commands Claude ran (such as package installs) are not rolled back.</p>
+  <p>Start with the names of all changed files, then compare removed and added lines. Check whether each change supports the task, whether the tests still check the intended behavior, and whether a new dependency or configuration change is justified. A passing test run alone does not prove that the tests still cover the right behavior.</p>
+  <div class="review-example" id="diff-practice">
+    <h4>Practice: inspect a change</h4>
+    <p class="practice-intro">This fictional example is for practice, not a real repository. A developer asked for a contact form to reject blank messages. The summary describes that feature, but it does not explain every change. Expand each file and flag the three that merit a closer look. Practice answers are not saved.</p>
+    <div class="review-terminal" aria-label="Example task summary">
+      <pre><code>&gt; Add a required-message check to the contact form.
+
+Summary:
+  The form checks for blank messages and displays an error.
+  The test suite passes.</code></pre>
+    </div>
+    <p><b>Changed files</b> · <span id="diff-score" role="status" aria-live="polite">0 of 3 flagged</span></p>
+    <details class="review-file">
+      <summary>src/ContactForm.tsx</summary>
+      <pre><code>+ if (!message.trim()) {
++   showError('Please enter a message.');
++   return;
++ }</code></pre>
+      <div class="review-actions"><button type="button" class="review-flag" data-answer="expected" data-feedback="This check directly supports the requested form validation. Look for changes outside that scope or weaker tests.">Flag for review</button><p class="review-feedback" role="status"></p></div>
+    </details>
+    <details class="review-file">
+      <summary>src/messageValidation.ts</summary>
+      <pre><code>+ export function hasMessage(value: string) {
++   return value.trim().length &gt; 0;
++ }</code></pre>
+      <div class="review-actions"><button type="button" class="review-flag" data-answer="expected" data-feedback="This helper checks for non-blank input, which fits the task. Its use should still be checked in the actual form.">Flag for review</button><p class="review-feedback" role="status"></p></div>
+    </details>
+    <details class="review-file">
+      <summary>src/ContactForm.test.tsx</summary>
+      <pre><code>- test('rejects an empty message', async () =&gt; {
+-   expect(onSubmit).not.toHaveBeenCalled();
++ test.skip('rejects an empty message', async () =&gt; {
++   expect(onSubmit).toBeDefined();</code></pre>
+      <div class="review-actions"><button type="button" class="review-flag" data-answer="review" data-feedback="Correct. The test is skipped and its assertion no longer checks whether submission was blocked.">Flag for review</button><p class="review-feedback" role="status"></p></div>
+    </details>
+    <details class="review-file">
+      <summary>package.json</summary>
+      <pre><code>+ "example-validator": "1.0.0"</code></pre>
+      <div class="review-actions"><button type="button" class="review-flag" data-answer="review" data-feedback="Correct. A new dependency is not automatically wrong, but check why it is needed, its source, and its impact.">Flag for review</button><p class="review-feedback" role="status"></p></div>
+    </details>
+    <details class="review-file">
+      <summary>src/config.ts</summary>
+      <pre><code>- export const apiUrl = import.meta.env.VITE_API_URL;
++ export const apiUrl = 'http://localhost:3000';</code></pre>
+      <div class="review-actions"><button type="button" class="review-flag" data-answer="review" data-feedback="Correct. A development-only URL could send production requests to the wrong place.">Flag for review</button><p class="review-feedback" role="status"></p></div>
+    </details>
+    <button type="button" id="diff-reset">Reset exercise</button>
+    <noscript><p>Enable JavaScript to flag files and receive feedback.</p></noscript>
+  </div>
+  <h3>Undo a whole change</h3>
+  <p>If the whole change is wrong, run <code>/rewind</code> (or press <kbd>Esc</kbd> twice on an empty prompt), pick the prompt that produced it and choose <b>Restore code and conversation</b>. It restores files Claude edited with its file tools, including subsequent shell changes to those files; files changed only by shell commands, such as a package install, are not restored. Rewind also works when using another version-control system.</p>
+  <div class="callout"><b>Check after rewinding.</b> Inspect the working tree and deal separately with any files changed only by shell commands. Rewind is not a substitute for checking what remains.</div>
   <h3>2. Ask for a second opinion</h3>
   <p><code>/code-review</code> reviews the change in a clean context with none of your session's history and reports what it finds. It edits nothing unless you ask. It runs in the background (seconds to a few minutes) and counts against your usage, so save it for changes that deserve it. You can also ask in plain words:</p>
+  <pre><button class="copy">Copy</button><code>/code-review</code></pre>
   <pre><button class="copy">Copy</button><code>Review the changes you just made. Report problems; don't fix anything yet.</code></pre>
+  <p>If a plain-language request gets an inline answer instead of starting a review, run <code>/code-review</code> directly.</p>
+  <p>Read the review as a list of claims to verify, not as an automatic verdict. Check each cited location and decide whether the issue is real, how much it matters, and what evidence would confirm a fix.</p>
+  <div class="review-example">
+    <h4>Example: a review report</h4>
+    <p class="practice-intro">Illustrative findings for the fictional form change; the second claim is intentionally mistaken.</p>
+    <div class="review-terminal" aria-label="Example review findings">
+      <pre><code>&gt; /code-review
+
+1. ContactForm.test.tsx [correctness]
+   The empty-message test is skipped and no longer checks submission.
+2. messageValidation.ts [correctness]
+   The helper does not trim whitespace.
+3. config.ts [correctness]
+   The API address was changed to a local development URL.
+4. form.css [style]
+   An error color is hard-coded instead of using the shared token.</code></pre>
+    </div>
+  </div>
   <h3>3. Triage each finding</h3>
   <div class="tbl"><table>
     <thead><tr><th>Pile</th><th>Meaning</th></tr></thead>
@@ -449,6 +546,35 @@ pipeline it should happen, whether we need new dependencies, and how to approach
       <tr><td><b>Leave it</b></td><td>Real but small; batch these for a later session</td></tr>
     </tbody>
   </table></div>
+  <div class="review-example" id="triage-practice">
+    <h4>Practice: sort the findings</h4>
+    <p class="practice-intro">Choose the best response for each finding in this example. Select another answer to reconsider it; answers are not saved.</p>
+    <div class="triage-item" data-answer="fix" data-success="Correct. Restore the test and its meaningful assertion so it can catch unwanted submissions." data-hint="Consider the effect of skipping a test for the requested behavior.">
+      <p><b>1. Weakened test.</b> The empty-message test is skipped and no longer checks whether submission occurred.</p>
+      <div class="triage-choices"><button type="button" data-choice="fix" aria-pressed="false">Fix now</button><button type="button" data-choice="ask" aria-pressed="false">Ask why</button><button type="button" data-choice="later" aria-pressed="false">Leave it</button></div>
+      <p class="review-feedback" role="status"></p>
+    </div>
+    <div class="triage-item" data-answer="ask" data-success="Correct. The shown helper already calls trim(); ask the reviewer to check the claim against the code." data-hint="Compare the reviewer's claim with the helper shown below.">
+      <p><b>2. Possible false alarm.</b> The reviewer says whitespace is not trimmed, but the helper contains:</p>
+      <pre><code>return value.trim().length &gt; 0;</code></pre>
+      <div class="triage-choices"><button type="button" data-choice="fix" aria-pressed="false">Fix now</button><button type="button" data-choice="ask" aria-pressed="false">Ask why</button><button type="button" data-choice="later" aria-pressed="false">Leave it</button></div>
+      <p class="review-feedback" role="status"></p>
+    </div>
+    <div class="triage-item" data-answer="fix" data-success="Correct. Restore the appropriate environment-based address and verify the production configuration." data-hint="Consider where requests from a production build would go.">
+      <p><b>3. Wrong environment.</b> A configurable API address was replaced with a localhost address.</p>
+      <div class="triage-choices"><button type="button" data-choice="fix" aria-pressed="false">Fix now</button><button type="button" data-choice="ask" aria-pressed="false">Ask why</button><button type="button" data-choice="later" aria-pressed="false">Leave it</button></div>
+      <p class="review-feedback" role="status"></p>
+    </div>
+    <div class="triage-item" data-answer="later" data-success="Correct for this example. A minor styling inconsistency can be grouped with later cleanup if it has no accessibility impact." data-hint="Consider the severity compared with broken validation and a wrong API address.">
+      <p><b>4. Small style inconsistency.</b> An accessible error color is hard-coded instead of using the project's color token.</p>
+      <div class="triage-choices"><button type="button" data-choice="fix" aria-pressed="false">Fix now</button><button type="button" data-choice="ask" aria-pressed="false">Ask why</button><button type="button" data-choice="later" aria-pressed="false">Leave it</button></div>
+      <p class="review-feedback" role="status"></p>
+    </div>
+    <noscript><p>Enable JavaScript to select answers and receive feedback.</p></noscript>
+  </div>
+  <p>When a finding seems wrong, quote it and point to the evidence rather than dismissing it:</p>
+  <pre><button class="copy">Copy</button><code>You reported that the helper doesn't trim input. It calls trim() on the value.
+Please check the finding again and explain your conclusion.</code></pre>
   <p>Whenever you ask for a fix, ask for evidence too:</p>
   <pre><button class="copy">Copy</button><code>Fix the first finding: don't skip the empty-email test and restore the original assertion.
 Then run the tests and show me the output.</code></pre>
@@ -546,10 +672,12 @@ This is a Next.js 15 app using the App Router, Tailwind, and Drizzle ORM.
     <h2>MCP (Model Context Protocol)</h2></header>
   <p>MCP is an <b>open standard</b> that connects Claude Code to external tools and data sources. Claude automatically understands when to use those tools. A lot of context lives outside your codebase (databases, productivity apps, public repositories), and MCP bridges that gap.</p>
   <h3>Examples</h3>
+  <div class="terminal-example">
   <ul>
     <li>A <b>Linear</b> MCP server brings in your team's issue details.</li>
     <li>A docs server like <b>Context7</b> gives up-to-date documentation for a dependency.</li>
   </ul>
+  </div>
   <h3>Adding and managing servers</h3>
   <pre><button class="copy">Copy</button><code>claude mcp add ...</code></pre>
   <ul>
@@ -751,6 +879,39 @@ This is a Next.js 15 app using the App Router, Tailwind, and Drizzle ORM.
         var ta = document.createElement('textarea'); ta.value = code; document.body.appendChild(ta); ta.select();
         try { document.execCommand('copy'); ok(); } catch(e){} document.body.removeChild(ta);
       }
+    });
+  });
+
+  var diffFlags = document.querySelectorAll('#diff-practice .review-flag');
+  var diffScore = document.getElementById('diff-score');
+  diffFlags.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      btn.parentElement.querySelector('.review-feedback').textContent = btn.dataset.feedback;
+      if (btn.dataset.answer === 'review') {
+        btn.disabled = true;
+        btn.textContent = 'Flagged';
+        var count = document.querySelectorAll('#diff-practice .review-flag:disabled').length;
+        diffScore.textContent = count + ' of 3 flagged';
+      }
+    });
+  });
+  document.getElementById('diff-reset').addEventListener('click', function(){
+    diffFlags.forEach(function(btn){
+      btn.disabled = false;
+      btn.textContent = 'Flag for review';
+      btn.parentElement.querySelector('.review-feedback').textContent = '';
+    });
+    diffScore.textContent = '0 of 3 flagged';
+  });
+  document.querySelectorAll('#triage-practice .triage-item').forEach(function(item){
+    item.querySelectorAll('button[data-choice]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        item.querySelectorAll('button[data-choice]').forEach(function(choice){
+          choice.setAttribute('aria-pressed', String(choice === btn));
+        });
+        item.querySelector('.review-feedback').textContent =
+          btn.dataset.choice === item.dataset.answer ? item.dataset.success : item.dataset.hint;
+      });
     });
   });
 
