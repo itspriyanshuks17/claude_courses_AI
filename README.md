@@ -32,6 +32,8 @@ Visit the [live website](https://itspriyanshuks17.github.io/claude_courses_AI/in
 
 No build step or installation is required. GitHub displays HTML files as source; open them locally in a browser to use the website. DOCX files may open or download depending on your device.
 
+The AI Fluency notes embed confirmed YouTube videos when opened; playback connects to YouTube. Links remain available if an embed cannot play.
+
 ## Add to the collection
 
 1. Add your HTML course page or DOCX notes file to the repository.

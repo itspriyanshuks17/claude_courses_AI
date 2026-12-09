@@ -400,6 +400,31 @@
             color: var(--muted)
         }
 
+        .video {
+            max-width: 720px;
+            margin: 12px 0;
+            padding: 12px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: var(--panel)
+        }
+
+        .video summary {
+            color: var(--ac);
+            font-weight: 600;
+            cursor: pointer
+        }
+
+        .video iframe {
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            margin-top: 12px;
+            border: 0;
+            border-radius: 10px;
+            background: var(--code)
+        }
+
         .call {
             border-left: 3px solid var(--ac);
             background: var(--soft);
@@ -597,8 +622,9 @@
                     skill, built on four competencies: <b>Delegation, Description, Discernment and Diligence</b>.</p>
                 <span class="chip">14 lessons</span><span class="chip">8 note pages</span><span class="chip">Notes as of
                     Dec 2026</span>
-                <p><a class="vid" href="https://www.youtube.com/watch?v=-UN9sNqQ0t4" target="_blank" rel="noopener">▶
-                        Course trailer <small>YouTube, Anthropic</small></a></p>
+                <div class="video-links"><a class="vid" href="https://www.youtube.com/watch?v=-UN9sNqQ0t4" target="_blank" rel="noopener">▶
+                        Course trailer <small>YouTube, Anthropic</small></a></div>
+                <p class="cap">Opening a video connects to YouTube. If playback is unavailable, use the YouTube link.</p>
                 <h2>The framework at a glance</h2>
                 <div class="dg"
                     data-f="Delegation~what to do with AI|Description~say what you need|Discernment~judge what you get|Diligence~own the result"
@@ -627,12 +653,12 @@
             <section class="pg" id="p-framework">
                 <h1>1 · The AI Fluency Framework</h1>
                 <p class="lead">Lessons 1–3. Focus: collaboration with AI, not AI as technology.</p>
-                <p><a class="vid" href="https://www.youtube.com/watch?v=JpGtOfSgR-c" target="_blank" rel="noopener">▶
+                <div class="video-links"><a class="vid" href="https://www.youtube.com/watch?v=JpGtOfSgR-c" target="_blank" rel="noopener">▶
                         Lesson 1 <small>Introduction</small></a><a class="vid"
                         href="https://www.youtube.com/watch?v=4szRHy_CT7s" target="_blank" rel="noopener">▶ Lesson 2A
                         <small>Why AI Fluency?</small></a><a class="vid"
                         href="https://www.youtube.com/watch?v=W4Ua6XFfX9w" target="_blank" rel="noopener">▶ Lesson 2B
-                        <small>The 4D Framework</small></a></p>
+                        <small>The 4D Framework</small></a></div>
                 <h2>Why fluency</h2>
                 <p>Having AI tools doesn’t mean you can use them well or responsibly. Fluency combines <b>skills,
                         knowledge, insights and values</b>, and it is not memorizing prompts. You leave the course with
@@ -713,10 +739,10 @@
             <section class="pg" id="p-genai">
                 <h1>2 · How generative AI works</h1>
                 <p class="lead">Lessons 4–5. This knowledge strengthens Delegation.</p>
-                <p><a class="vid" href="https://www.youtube.com/watch?v=RyvXxApfHkk" target="_blank" rel="noopener">▶
+                <div class="video-links"><a class="vid" href="https://www.youtube.com/watch?v=RyvXxApfHkk" target="_blank" rel="noopener">▶
                         Lesson 3A <small>What is generative AI?</small></a><a class="vid"
                         href="https://www.youtube.com/results?search_query=Lesson+3B+Capabilities+%26+limitations+AI+Fluency+Framework+%26+Foundations+Course"
-                        target="_blank" rel="noopener">▶ Lesson 3B <small>search on YouTube</small></a></p>
+                        target="_blank" rel="noopener">▶ Lesson 3B <small>search on YouTube</small></a></div>
                 <p>Generative AI <b>creates new content</b>. Older AI might label an email as spam; generative AI writes
                     one.</p>
                 <h2>From ingredients to answer</h2>
@@ -976,13 +1002,13 @@ final work reflects my understanding. I take full responsibility for its accurac
                         sharp Discernment.</li>
                 </ul>
                 <h2>Videos</h2>
-                <p><a class="vid" href="https://www.youtube.com/watch?v=-UN9sNqQ0t4" target="_blank" rel="noopener">▶
+                <div class="video-links"><a class="vid" href="https://www.youtube.com/watch?v=-UN9sNqQ0t4" target="_blank" rel="noopener">▶
                         Trailer</a><a class="vid" href="https://www.youtube.com/watch?v=JpGtOfSgR-c" target="_blank"
                         rel="noopener">▶ Lesson 1</a><a class="vid" href="https://www.youtube.com/watch?v=4szRHy_CT7s"
                         target="_blank" rel="noopener">▶ Lesson 2A</a><a class="vid"
                         href="https://www.youtube.com/watch?v=W4Ua6XFfX9w" target="_blank" rel="noopener">▶ Lesson
                         2B</a><a class="vid" href="https://www.youtube.com/watch?v=RyvXxApfHkk" target="_blank"
-                        rel="noopener">▶ Lesson 3A</a></p>
+                        rel="noopener">▶ Lesson 3A</a></div>
                 <p class="cap">Other lessons link to YouTube searches because I couldn’t confirm their direct links.</p>
                 <h2>Sources</h2>
                 <p><a href="https://academy.claude.com/courses/ai-fluency-framework-foundations" target="_blank"
@@ -1002,6 +1028,32 @@ final work reflects my understanding. I take full responsibility for its accurac
     <script>
         (function () {
             var R = document.documentElement, P = [['home', 'Home'], ['framework', 'Framework'], ['genai', 'Generative AI'], ['delegation', 'Delegation'], ['description', 'Description'], ['discernment', 'Discernment'], ['diligence', 'Diligence'], ['workflow', 'Workflow'], ['practice', 'Practice']];
+            document.querySelectorAll('.video-links a.vid').forEach(function (link) {
+                var url = new URL(link.href), videoId = url.searchParams.get('v');
+                if (url.hostname !== 'www.youtube.com' || url.pathname !== '/watch' || !videoId) return;
+                var video = document.createElement('details'), summary = document.createElement('summary');
+                var title = link.textContent.replace('▶', '').trim().replace(/\s+/g, ' ');
+                video.className = 'video';
+                summary.textContent = 'Watch ' + title;
+                link.replaceWith(video);
+                video.appendChild(summary);
+                video.appendChild(link);
+                video.addEventListener('toggle', function () {
+                    var existingFrame = video.querySelector('iframe');
+                    if (!video.open) {
+                        if (existingFrame) existingFrame.remove();
+                        return;
+                    }
+                    if (existingFrame) return;
+                    var frame = document.createElement('iframe');
+                    frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(videoId);
+                    frame.title = title;
+                    frame.loading = 'lazy';
+                    frame.allow = 'encrypted-media; picture-in-picture';
+                    frame.allowFullscreen = true;
+                    video.insertBefore(frame, link);
+                });
+            });
             var tabs = document.getElementById('tabs');
             P.forEach(function (p) { var a = document.createElement('a'); a.href = '#' + p[0]; a.textContent = p[1]; a.id = 't-' + p[0]; tabs.appendChild(a) });
             function K(n, e) { return document.createElementNS('http://www.w3.org/2000/svg', n) }
@@ -1032,7 +1084,11 @@ final work reflects my understanding. I take full responsibility for its accurac
             document.getElementById('mb').addEventListener('click', function () { sm(!side.classList.contains('open')) }); sc.addEventListener('click', function () { sm(false) }); document.addEventListener('keydown', function (e) { if (e.key === 'Escape') sm(false) });
             function route() {
                 var h = (location.hash || '#home').slice(1), i = P.map(function (p) { return p[0] }).indexOf(h); if (i < 0) { i = 0; h = 'home' }
-                document.querySelectorAll('.pg').forEach(function (s) { s.classList.toggle('on', s.id === 'p-' + h) });
+                document.querySelectorAll('.pg').forEach(function (s) {
+                    var active = s.id === 'p-' + h;
+                    s.classList.toggle('on', active);
+                    if (!active) s.querySelectorAll('details.video[open]').forEach(function (video) { video.open = false });
+                });
                 seen[h] = 1; try { localStorage.setItem('afn2-seen', JSON.stringify(seen)) } catch (e) { }
                 P.forEach(function (p) { document.getElementById('t-' + p[0]).classList.toggle('on', p[0] === h); var sa = document.getElementById('s-' + p[0]); sa.classList.toggle('on', p[0] === h); sa.classList.toggle('seen', !!seen[p[0]] && p[0] !== h) }); sm(false);
                 var pv = document.getElementById('prev'), nx = document.getElementById('next');
