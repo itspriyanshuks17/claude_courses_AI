@@ -651,13 +651,14 @@
         }
     </style>
     <link rel="stylesheet" href="examples.css">
+    <link rel="stylesheet" href="ai_fluency.css">
 </head>
 
 <body>
     <div class="top">
         <div class="row"><button class="btn menu" id="mb" aria-label="Open menu" aria-controls="side" aria-expanded="false">☰</button>
-            <a class="btn library-link" href="index.html">← Library</a>
-            <div class="brand">AI Fluency <span>Notes</span></div>
+            <a class="btn library-link" href="index.html" aria-label="Back to library">← <span>Library</span></a>
+            <div class="brand"><span class="brand-mark" aria-hidden="true">✳</span> <span class="brand-name">AI Fluency <small>FIELD NOTES</small></span></div>
             <nav class="tabs" id="tabs"></nav>
             <div class="sp"></div><button class="btn" id="tb">Dark</button>
         </div>
@@ -666,13 +667,31 @@
         <nav class="side" id="side" aria-label="Course lessons"></nav>
         <main>
             <div id="learner-profile"></div>
+            <p class="lesson-kicker" id="lesson-kicker" aria-hidden="true" hidden>THE AI FLUENCY FIELD GUIDE / LESSON NOTES</p>
 
             <section class="pg" id="p-home">
-                <h1>AI Fluency: Framework &amp; Foundations</h1>
-                <p class="lead">Notes on the 14-lesson Claude Academy course (about 4 hours). Working well with AI is a
-                    skill, built on four competencies: <b>Delegation, Description, Discernment and Diligence</b>.</p>
-                <span class="chip">14 lessons</span><span class="chip">14 lesson pages</span><span class="chip">Notes as of
-                    Dec 2026</span>
+                <div class="hero">
+                    <div class="hero-copy">
+                        <p class="eyebrow"><span aria-hidden="true">✳</span> A FIELD GUIDE TO WORKING WITH AI</p>
+                        <h1>Think better.<br><em>Work together.</em></h1>
+                        <p class="hero-subtitle">AI Fluency: Framework &amp; Foundations</p>
+                        <p class="lead">A practical guide to collaborating with AI—thoughtfully, creatively, and responsibly.</p>
+                        <div class="hero-actions">
+                            <a class="hero-button" href="#lesson-1">Start exploring <span aria-hidden="true">↗</span></a>
+                            <a class="hero-text-link" href="#lesson-3">Meet the 4Ds <span aria-hidden="true">↓</span></a>
+                        </div>
+                        <div class="hero-meta"><span>14 lessons</span><span>About 4 hours</span><span>Self-paced</span><span>Notes as of Dec 2026</span></div>
+                    </div>
+                    <div class="hero-art" aria-hidden="true">
+                        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+                        <div class="orbit-core"><span>THE</span><strong>4D</strong><span>FRAMEWORK</span></div>
+                        <span class="orbit-label orbit-delegate">01 / DELEGATE</span>
+                        <span class="orbit-label orbit-describe">02 / DESCRIBE</span>
+                        <span class="orbit-label orbit-discern">03 / DISCERN</span>
+                        <span class="orbit-label orbit-diligence">04 / DILIGENCE</span>
+                        <span class="orbit-spark spark-one">✳</span><span class="orbit-spark spark-two">✦</span>
+                    </div>
+                </div>
                 <div class="video-links"><a class="vid" href="https://www.youtube.com/watch?v=-UN9sNqQ0t4" target="_blank" rel="noopener">▶
                         Course trailer <small>YouTube, Anthropic</small></a></div>
                 <p class="cap">Opening a video connects to YouTube. If playback is unavailable, use the YouTube link.</p>
@@ -685,7 +704,7 @@
                 <div class="call"><b>Definition.</b> AI Fluency is collaborating with AI in ways that are <b>effective,
                         efficient, ethical and safe</b>. It outlasts tips and tricks because it is about judgment, not
                     specific tools.</div>
-                <h2>Course lessons</h2>
+                <div class="section-heading"><div><p class="eyebrow">YOUR LEARNING PATH</p><h2>Explore the lessons<span class="heading-dot">.</span></h2></div><span class="section-count">01 — 14</span></div>
                 <div class="grid">
                     <a class="card" href="#lesson-1"><b>1 · Introduction</b><small>What AI fluency means</small></a>
                     <a class="card" href="#lesson-2"><b>2 · Why AI Fluency?</b><small>Ways of engaging with AI</small></a>
@@ -1785,19 +1804,33 @@ final work reflects my understanding. I take full responsibility for its accurac
                 workflow: 'End to end'
             }, seen = {};
             P.forEach(function (p) { NM[p[0]] = p[1] });
+            var sideIntro = document.createElement('div'), sideTitle = document.createElement('strong'), sideProgress = document.createElement('p');
+            sideIntro.className = 'side-intro';
+            sideTitle.textContent = 'Your learning path';
+            sideIntro.appendChild(sideTitle);
+            sideIntro.appendChild(sideProgress);
+            side.appendChild(sideIntro);
             [['Start', ['home']], ['Lessons 1–5', ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5']], ['Lessons 6–9', ['lesson-6', 'lesson-7', 'lesson-8', 'lesson-9']], ['Lessons 10–13', ['lesson-10', 'lesson-11', 'lesson-12', 'lesson-13']], ['Apply', ['lesson-14', 'workflow']]].forEach(function (g) { var h = document.createElement('div'); h.className = 'grp'; h.textContent = g[0]; side.appendChild(h); g[1].forEach(function (k) { var a = document.createElement('a'), s = document.createElement('span'), m = document.createElement('small'); a.href = '#' + k; a.id = 's-' + k; s.textContent = NM[k]; m.textContent = SUB[k]; a.appendChild(s); a.appendChild(m); side.appendChild(a) }) });
-            function sm(o) { side.classList.toggle('open', o); sc.classList.toggle('show', o); document.getElementById('mb').setAttribute('aria-expanded', String(o)) }
+            function sm(o) {
+                var button = document.getElementById('mb');
+                if (!o && side.classList.contains('open') && side.contains(document.activeElement)) button.focus();
+                side.classList.toggle('open', o);
+                sc.classList.toggle('show', o);
+                button.setAttribute('aria-expanded', String(o));
+            }
             document.getElementById('mb').addEventListener('click', function () { sm(!side.classList.contains('open')) }); sc.addEventListener('click', function () { sm(false) }); document.addEventListener('keydown', function (e) { if (e.key === 'Escape') sm(false) });
             function renderSeen() {
                 var stored = LearningProfiles.read('afn2-seen');
                 seen = stored === null ? {} : stored;
                 var active = pageKey();
+                sideProgress.textContent = stored === null ? 'Progress unavailable' : P.filter(function (p) { return /^lesson-\d+$/.test(p[0]) && seen[p[0]] }).length + ' of 14 lessons visited';
                 P.forEach(function (p) { document.getElementById('s-' + p[0]).classList.toggle('seen', !!seen[p[0]] && p[0] !== active) });
             }
             window.addEventListener('learner-change', renderSeen);
             window.addEventListener('learning-progress-change', renderSeen);
             function route() {
                 var h = pageKey(), i = P.map(function (p) { return p[0] }).indexOf(h); if (i < 0) { i = 0; h = 'home' }
+                document.getElementById('lesson-kicker').hidden = h === 'home';
                 document.querySelectorAll('.pg').forEach(function (s) {
                     var active = s.id === 'p-' + h;
                     s.classList.toggle('on', active);
@@ -1806,7 +1839,7 @@ final work reflects my understanding. I take full responsibility for its accurac
                 var stored = LearningProfiles.read('afn2-seen');
                 if (stored !== null && !stored[h]) { stored[h] = 1; LearningProfiles.write('afn2-seen', stored) }
                 renderSeen();
-                P.forEach(function (p) { document.getElementById('t-' + p[0]).classList.toggle('on', p[0] === h); var sa = document.getElementById('s-' + p[0]); sa.classList.toggle('on', p[0] === h); sa.classList.toggle('seen', !!seen[p[0]] && p[0] !== h) }); sm(false);
+                P.forEach(function (p) { document.getElementById('t-' + p[0]).classList.toggle('on', p[0] === h); var sa = document.getElementById('s-' + p[0]); sa.classList.toggle('on', p[0] === h); sa.classList.toggle('seen', !!seen[p[0]] && p[0] !== h); if (p[0] === h) sa.setAttribute('aria-current', 'page'); else sa.removeAttribute('aria-current') }); sm(false);
                 var pv = document.getElementById('prev'), nx = document.getElementById('next');
                 pv.style.visibility = i ? 'visible' : 'hidden'; nx.style.visibility = i < P.length - 1 ? 'visible' : 'hidden';
                 if (i) { pv.href = '#' + P[i - 1][0]; pv.textContent = '← ' + P[i - 1][1] } if (i < P.length - 1) { nx.href = '#' + P[i + 1][0]; nx.textContent = P[i + 1][1] + ' →' }
