@@ -1,13 +1,51 @@
-# Claude Course Notes
+<div align="center">
 
-A personal library for notes on Anthropic's Claude courses, created by PriyanshuKSharma for educational purposes, personal understanding, and saving notes. Open `index.html` in a browser to browse the dashboard.
+# ✳ Claude Course Notes
 
-The library includes [AI Fluency: Framework & Foundations notes](ai_fluency.html) and [Claude Code 101 course notes (DOCX)](docs/Claude%20Code%20101%20-%20Course%20Notes.docx).
+### Learn. Reflect. Return.
 
-## Adding a resource
+A personal learning library for ideas and notes from Anthropic's Claude courses.
+
+[Visit the website](https://itspriyanshuks17.github.io/claude_courses_AI/index.html) · [Original Claude Academy](https://academy.claude.com/) · [Creator](https://github.com/PriyanshuKSharma)
+
+</div>
+
+---
+
+## The collection
+
+| Resource | Format | Start here |
+| --- | --- | --- |
+| Claude Code 101 | HTML notes · 12 lessons | [Open notes](claude_code_101.html) |
+| AI Fluency: Framework & Foundations | HTML notes · 14 lessons | [Open notes](ai_fluency.html) |
+| Claude Code 101: Course Notes | DOCX document | [View or download](docs/Claude%20Code%20101%20-%20Course%20Notes.docx) |
+
+The dashboard brings these resources together with search, filters, and quick links to topics. The collection can grow as new notes are added.
+
+## Open the library
+
+Visit the [live website](https://itspriyanshuks17.github.io/claude_courses_AI/index.html), or run it locally:
+
+1. Clone or download this repository.
+2. Open `index.html` in your browser.
+3. Pick a course, search for a topic, or explore the document notes.
+
+No build step or installation is required. GitHub displays HTML files as source; open them locally in a browser to use the website. DOCX files may open or download depending on your device.
+
+## Add to the collection
 
 1. Add your HTML course page or DOCX notes file to the repository.
-2. In `index.html`, copy the existing `.resource-card` inside `#resource-grid` and update its title, description, metadata, and link to your file. Use `data-type="course"` for an HTML course or `data-type="notes"` for a document. Update `data-keywords` with relevant search terms.
-3. Optionally add links to specific sections of an HTML course in the Explore by topic section.
+2. In `index.html`, copy a `.resource-card` inside `#resource-grid` and update its title, description, metadata, link, and `data-keywords`. Use `data-type="course"` for an HTML course or `data-type="notes"` for a document.
+3. Optionally add links to sections of an HTML course in **Explore by topic**.
 
-The dashboard is a static page: new files are not listed automatically. DOCX links open or download according to the visitor's browser and device.
+The dashboard is static, so new files must be added to the library manually.
+
+---
+
+<div align="center">
+
+Made with ♥ by [PriyanshuKSharma](https://github.com/PriyanshuKSharma)
+
+Created for educational purposes, personal understanding, and saving notes. This independent project is not affiliated with Anthropic. The original courses are available at [Claude Academy](https://academy.claude.com/).
+
+</div>
