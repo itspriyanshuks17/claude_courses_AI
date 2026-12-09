@@ -40,7 +40,7 @@ Claude Code 101 displays one topic at a time. Use the lesson sidebar or previous
 
 Open **Learning progress** on the dashboard or either course page, enter a username, and select **Use profile**. Enter the same name to return to that profile or a different name to switch. Names are case-insensitive. Choose **Use guest progress** to return to progress saved without a profile.
 
-Claude Code checkboxes track lessons you mark done. AI Fluency tracks the eight note pages you visit, not completed lessons. The dashboard shows both counts. To bring earlier guest progress into a profile, select it and choose **Import guest progress**. This merges progress without deleting the guest copy.
+Claude Code checkboxes track lessons you mark done. AI Fluency tracks the 14 lesson pages you visit, not completed lessons. The dashboard shows both counts. To bring earlier guest progress into a profile, select it and choose **Import guest progress**. This merges progress without deleting the guest copy.
 
 Profiles are stored in the browser on the current device; they are not accounts or passwords. Anyone using that browser can switch profiles, progress does not sync across devices or browsers, and clearing browser data can remove it. Browser storage must be available to save progress.
 
