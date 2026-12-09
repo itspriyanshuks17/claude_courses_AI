@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Claude Code 101 Notes</title>
 <style>
 :root{
   --bg:#faf9f5; --panel:#ffffff; --ink:#1f1e1d; --muted:#6b6963; --line:#e7e4dc;
   --accent:#c15f3c; --accent-soft:#f6e6de; --code-bg:#f1efe8; --ok:#3b7a57;
-  --side:#f3f1ea; --shadow:0 1px 2px rgba(0,0,0,.05);
+  --side:#f3f1ea; --shadow:0 1px 2px rgba(0,0,0,.05); --topbar-h:57px;
 }
 :root[data-theme="dark"]{
   --bg:#1b1a18; --panel:#242321; --ink:#ece9e1; --muted:#a29e94; --line:#38362f;
@@ -16,17 +16,17 @@
   --side:#201f1d; --shadow:none;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:76px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);overflow-wrap:break-word;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 a{color:var(--accent)}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--code-bg);padding:.12em .38em;border-radius:5px}
 kbd{font-family:ui-monospace,Menlo,monospace;font-size:.85em;background:var(--panel);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:.05em .4em}
 
 /* top bar */
-.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;height:var(--topbar-h);padding:0 20px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .brand{font-weight:700;letter-spacing:-.01em;white-space:nowrap}
 .brand span{color:var(--accent)}
-.search{flex:1;max-width:460px;position:relative}
+.search{flex:1;min-width:0;max-width:460px;position:relative}
 .search input{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px}
 .search input:focus{outline:2px solid var(--accent);outline-offset:1px}
 .search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2}
@@ -37,7 +37,7 @@ kbd{font-family:ui-monospace,Menlo,monospace;font-size:.85em;background:var(--pa
 
 /* layout */
 .layout{display:grid;grid-template-columns:290px minmax(0,1fr);max-width:1280px;margin:0 auto}
-nav.side{position:sticky;top:57px;align-self:start;height:calc(100vh - 57px);overflow:auto;padding:20px 14px 40px;background:var(--side);border-right:1px solid var(--line)}
+nav.side{position:sticky;top:var(--topbar-h);align-self:start;height:calc(100vh - var(--topbar-h));height:calc(100dvh - var(--topbar-h));overflow:auto;overscroll-behavior:contain;padding:20px 14px 40px;background:var(--side);border-right:1px solid var(--line)}
 .progress{margin:0 6px 16px}
 .progress .bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden}
 .progress .bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
@@ -80,11 +80,12 @@ main{padding:36px 40px 120px;min-width:0}
 
 .tbl{overflow-x:auto;margin:10px 0 16px;border:1px solid var(--line);border-radius:12px}
 table{border-collapse:collapse;width:100%;font-size:14.5px}
+td code{word-break:break-word}
 th,td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}
 th{background:var(--code-bg);font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 tr:last-child td{border-bottom:0}
 
-pre{position:relative;background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.55;margin:10px 0 16px}
+pre{position:relative;background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:38px 16px 14px;overflow:auto;font-size:13.5px;line-height:1.55;margin:10px 0 16px}
 pre code{background:none;padding:0;font-size:inherit}
 .copy{position:absolute;top:8px;right:8px;font-size:12px;padding:3px 9px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
 .copy:hover{color:var(--accent);border-color:var(--accent)}
@@ -101,16 +102,47 @@ pre code{background:none;padding:0;font-size:inherit}
 
 .empty{display:none;text-align:center;color:var(--muted);padding:60px 0}
 .src a{display:block;padding:3px 0}
+.hide-sm{display:inline}
+.scrim{display:none;position:fixed;inset:var(--topbar-h) 0 0 0;background:rgba(0,0,0,.4);z-index:25}
 footer{color:var(--muted);font-size:13px;margin-top:30px}
 
+@media (min-width:1500px){
+  .layout{max-width:1480px;grid-template-columns:310px minmax(0,1fr)}
+  main{padding:44px 64px 140px}
+  body{font-size:17px}
+}
 @media (max-width:900px){
   .layout{grid-template-columns:1fr}
-  nav.side{position:fixed;inset:57px auto 0 0;width:290px;z-index:30;transform:translateX(-100%);transition:transform .2s;height:auto}
+  nav.side{position:fixed;top:var(--topbar-h);left:0;bottom:0;width:min(300px,86vw);height:auto;z-index:30;transform:translateX(-100%);transition:transform .2s;padding-left:max(14px,env(safe-area-inset-left))}
   nav.side.open{transform:none;box-shadow:6px 0 30px rgba(0,0,0,.18)}
+  nav.side.open ~ .scrim, .scrim.show{display:block}
+  nav.side a{padding:10px 8px}
   .menu-btn{display:inline-block}
-  main{padding:24px 16px 100px}
+  .topbar{padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));gap:8px}
+  .spacer{display:none}
+  .search{max-width:none}
+  main{padding:24px max(16px,env(safe-area-inset-right)) 100px max(16px,env(safe-area-inset-left))}
   .card{padding:20px 18px}
-  .brand{font-size:15px}
+}
+@media (max-width:560px){
+  body{font-size:15.5px}
+  .hide-sm{display:none}
+  .hero p{font-size:16px}
+  .card{padding:18px 14px;border-radius:14px;margin-bottom:16px}
+  .card h2{font-size:22px}
+  .card h3{font-size:16px}
+  .card ul,.card ol{padding-left:20px}
+  th,td{padding:8px 10px}
+  table{font-size:13.5px}
+  pre{font-size:12.5px;padding-left:12px;padding-right:12px}
+  .callout{padding:10px 12px}
+  .flow,.loop{flex-direction:column;align-items:stretch}
+  .flow .arrow,.loop .arrow{transform:rotate(90deg);align-self:center;line-height:1}
+  .flow .step,.loop .step{min-width:0}
+}
+@media (max-width:420px){
+  .brand{display:none}
+  .btn{padding:7px 10px}
 }
 @media print{
   .topbar,nav.side,.copy,.done-row{display:none!important}
@@ -123,10 +155,10 @@ footer{color:var(--muted);font-size:13px;margin-top:30px}
 
 <div class="topbar">
   <button class="btn menu-btn" id="menuBtn" aria-label="Open lesson list">☰</button>
-  <div class="brand">Claude Code <span>101</span> · Notes</div>
+  <div class="brand">Claude Code <span>101</span><span class="hide-sm"> · Notes</span></div>
   <div class="search">
     <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-    <input id="q" type="search" placeholder="Search the notes (press / to focus)" autocomplete="off">
+    <input id="q" type="search" placeholder="Search notes" title="Press / to focus" autocomplete="off">
   </div>
   <div class="spacer"></div>
   <button class="btn" id="themeBtn">Dark</button>
@@ -164,6 +196,7 @@ footer{color:var(--muted);font-size:13px;margin-top:30px}
   <a href="#cheatsheet" data-sec="cheatsheet"><span class="n">⌘</span>Cheat sheet</a>
   <a href="#sources" data-sec="sources"><span class="n">↗</span>Sources</a>
 </nav>
+<div class="scrim" id="scrim"></div>
 
 <main id="main">
 
@@ -734,9 +767,13 @@ This is a Next.js 15 app using the App Router, Tailwind, and Drizzle ORM.
   });
 
   /* mobile menu */
-  var side = document.getElementById('side');
-  document.getElementById('menuBtn').addEventListener('click', function(){ side.classList.toggle('open'); });
-  side.addEventListener('click', function(e){ if (e.target.closest('a')) side.classList.remove('open'); });
+  var side = document.getElementById('side'), scrim = document.getElementById('scrim');
+  function setMenu(open){ side.classList.toggle('open', open); scrim.classList.toggle('show', open); }
+  document.getElementById('menuBtn').addEventListener('click', function(){ setMenu(!side.classList.contains('open')); });
+  scrim.addEventListener('click', function(){ setMenu(false); });
+  side.addEventListener('click', function(e){ if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setMenu(false); });
+  window.addEventListener('resize', function(){ if (window.innerWidth > 900) setMenu(false); });
 })();
 </script>
 </body>
