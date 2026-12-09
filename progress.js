@@ -36,6 +36,33 @@
         report('Saved progress has an invalid format. It was not changed.');
         return null;
       }
+      if (base === 'afn2-seen') {
+        var legacyPages = {
+          framework: ['lesson-1', 'lesson-2', 'lesson-3'],
+          genai: ['lesson-4', 'lesson-5'],
+          delegation: ['lesson-6', 'lesson-7'],
+          description: ['lesson-8', 'lesson-9'],
+          discernment: ['lesson-10', 'lesson-11'],
+          diligence: ['lesson-12', 'lesson-13'],
+          practice: ['lesson-14']
+        };
+        var migrated = false;
+        Object.keys(legacyPages).forEach(function (legacyPage) {
+          if (value[legacyPage] !== true && value[legacyPage] !== 1) return;
+          legacyPages[legacyPage].forEach(function (lessonPage) {
+            if (value[lessonPage] === true || value[lessonPage] === 1) return;
+            value[lessonPage] = 1;
+            migrated = true;
+          });
+        });
+        if (migrated) {
+          try {
+            localStorage.setItem(keyFor(base, profile === undefined ? current : profile), JSON.stringify(value));
+          } catch (error) {
+            report('Could not update saved AI Fluency progress. Check browser storage settings or available space.');
+          }
+        }
+      }
       return value;
     } catch (error) {
       report('Could not read saved progress. Check browser storage settings.');
@@ -94,7 +121,7 @@
     var keys = ['cc101-done', 'afn2-seen'];
     var allowed = [
       ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
-      ['home', 'framework', 'genai', 'delegation', 'description', 'discernment', 'diligence', 'workflow', 'practice']
+      ['home', 'lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'lesson-8', 'lesson-9', 'lesson-10', 'lesson-11', 'lesson-12', 'lesson-13', 'lesson-14', 'workflow', 'framework', 'genai', 'delegation', 'description', 'discernment', 'diligence', 'practice']
     ];
     var targets = [];
     var imported = false;
