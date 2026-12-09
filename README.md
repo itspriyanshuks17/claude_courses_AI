@@ -34,6 +34,8 @@ No build step or installation is required. GitHub displays HTML files as source;
 
 The AI Fluency notes embed confirmed YouTube videos when opened; playback connects to YouTube. Links remain available if an embed cannot play.
 
+Claude Code 101 displays one topic at a time. Use the lesson sidebar or previous/next links to navigate; search finds matching topics across the notes. Lesson links such as `claude_code_101.html#l9` open the corresponding topic directly.
+
 ## Track your learning
 
 Open **Learning progress** on the dashboard or either course page, enter a username, and select **Use profile**. Enter the same name to return to that profile or a different name to switch. Names are case-insensitive. Choose **Use guest progress** to return to progress saved without a profile.

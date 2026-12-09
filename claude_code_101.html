@@ -55,6 +55,12 @@ nav.side a.done .n::after{content:"✓";color:var(--ok);margin-left:2px}
 nav.side a.hidden{display:none}
 
 main{padding:36px 40px 120px;min-width:0}
+.page-nav{display:flex;justify-content:space-between;gap:14px;margin:24px 0;padding-top:16px;border-top:1px dashed var(--line)}
+.page-nav[hidden]{display:none}
+.page-nav a{color:var(--accent);font-weight:600;text-decoration:none}
+.page-nav a:last-child{margin-left:auto;text-align:right}
+.search-results a{display:block;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none;font-weight:600}
+.search-results a:last-child{border-bottom:0}
 .hero{margin-bottom:28px;padding:28px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
 .hero h1{font:400 clamp(30px,4vw,44px)/1.12 Georgia,"Times New Roman",serif;margin:0 0 10px;letter-spacing:-.035em}
 .hero p{color:var(--muted);margin:0;max-width:62ch;font-size:17px}
@@ -170,7 +176,7 @@ footer{color:var(--muted);font-size:13px;margin-top:30px}
   .btn{padding:7px 10px}
 }
 @media print{
-  .topbar,nav.side,.copy,.done-row{display:none!important}
+  .topbar,nav.side,.page-nav,.copy,.done-row{display:none!important}
   .layout{display:block}
   .card{break-inside:avoid;box-shadow:none}
 }
@@ -235,6 +241,7 @@ footer{color:var(--muted);font-size:13px;margin-top:30px}
 </section>
 
 <div class="empty" id="empty">No lessons match your search.</div>
+<section class="card search-results" id="search-results" aria-label="Search results" hidden></section>
 
 <!-- COURSE MAP -->
 <article class="card" id="overview">
@@ -629,16 +636,67 @@ This is a Next.js 15 app using the App Router, Tailwind, and Drizzle ORM.
   <p>Claude can delegate tasks to <b>subagents</b> that run component tasks in parallel, each in its own isolated context window.</p>
   <h3>How it works</h3>
   <p>Exploring a codebase or researching on the web eats context that is not relevant to the feature you are building. Claude spawns a subagent for something like "explore this codebase for me". It does all the exploration in its own context, then returns a summary. You get the answer without the whole journey cluttering the main context.</p>
+  <div class="flow">
+    <div class="step">Delegate<small>give a focused task</small></div><span class="arrow">→</span>
+    <div class="step">Investigate<small>separate context</small></div><span class="arrow">→</span>
+    <div class="step">Report back<small>return the findings</small></div>
+  </div>
+  <p>Independent tasks can run in parallel. The main conversation receives the result rather than every intermediate tool call; review the returned evidence before acting on it. A separate context window does not by itself guarantee read-only access: configure the agent's tools for the task.</p>
+  <h3>Why a separate context helps</h3>
+  <ol>
+    <li><b>Define the question.</b> Give the subagent a bounded task, such as locating where a feature handles errors.</li>
+    <li><b>Let it investigate.</b> The subagent reads files or uses its permitted tools in its own context window. Its intermediate searches and file contents do not all need to fill the main conversation.</li>
+    <li><b>Use the result.</b> It returns its findings to the main conversation. Ask for relevant file locations and evidence so you can check the answer.</li>
+  </ol>
+  <p>This saves space in the main conversation, but the subagent still consumes context and usage of its own. Parallel work is helpful for independent questions; tasks that depend on each other's results may need to run in order.</p>
+  <h3>When to delegate</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Situation</th><th>Useful task to delegate</th></tr></thead>
+    <tbody>
+      <tr><td>Exploring a large codebase</td><td>Find the files involved in a specific feature and summarize their responsibilities.</td></tr>
+      <tr><td>Checking a change</td><td>Ask a read-only reviewer to inspect selected files and report possible problems.</td></tr>
+      <tr><td>Investigating independent questions</td><td>Ask separate subagents to research different, non-overlapping questions and report their evidence.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Keep a small, direct question in the main conversation when delegation would add more overhead than value. A subagent is useful for focused work; it is not a replacement for checking its findings.</p>
   <h3>Creating your own</h3>
-  <p>Subagents are Markdown files with YAML frontmatter. The easiest way to start is to run:</p>
+  <p>Subagents are defined in Markdown files with YAML frontmatter. You can describe the agent you need, where to save it, and which actions it should be allowed to perform. For example:</p>
+  <pre><button class="copy">Copy</button><code>Create a read-only agent in .claude/agents/ to inspect changes for
+bugs and readability. Have it report findings without editing files.</code></pre>
+  <p>The project directory <code>.claude/agents/</code> makes an agent available in that project; <code>~/.claude/agents/</code> makes it available across your projects. If the chosen directory did not exist when the session started, restart Claude Code so it can load the new agent.</p>
+  <p>Claude generates a name, description and instructions. The description helps it decide when the agent is relevant. You can also use:</p>
   <pre><button class="copy">Copy</button><code>/agents</code></pre>
-  <p>Choose "Create new agent". You walk through the scope, purpose, tools it can use and even a color. Claude generates the name, description and prompt, which also tells Claude when to call the subagent.</p>
+  <p>The <code>/agents</code> interface depends on your Claude Code version: it may offer a creation interface or direct you to ask Claude or edit the agent files. In either case, check the saved file and restrict its tools to match the job.</p>
+  <h3>Inside an agent file</h3>
+  <p>A definition has YAML frontmatter between the opening <code>---</code> lines, followed by Markdown instructions. For example, a project-level file at <code>.claude/agents/notes-reviewer.md</code> could look like this:</p>
+  <pre><button class="copy">Copy</button><code>---
+name: notes-reviewer
+description: Inspect requested files and report bugs and unclear code.
+tools: Read, Grep, Glob
+---
+
+Review the files requested by the user.
+Report concrete problems with file locations and supporting evidence.
+Do not edit files.</code></pre>
+  <ul>
+    <li><b><code>name</code>:</b> the agent's identifier. Use a distinct, descriptive name.</li>
+    <li><b><code>description</code>:</b> explains the work it handles, helping Claude decide when to delegate to it.</li>
+    <li><b><code>tools</code>:</b> limits the tools available to this example. <code>Read</code>, <code>Grep</code> and <code>Glob</code> support inspection without giving it editing or shell tools. If <code>tools</code> is omitted, the subagent inherits the available tools.</li>
+    <li><b>Markdown body:</b> instructions the subagent follows when it runs, including what to inspect and what to return.</li>
+  </ul>
+  <p>Only <code>name</code> and <code>description</code> are required in the frontmatter. Review the generated file yourself: a read-only instruction is not the same as restricting the tools, and permissions still apply.</p>
+  <h3>Try the agent</h3>
+  <p>After saving the definition, ask Claude to use it with a specific scope and expected result:</p>
+  <pre><button class="copy">Copy</button><code>Use the notes-reviewer agent to inspect the form component and its tests.
+Report possible bugs with file locations and evidence. Do not edit anything.</code></pre>
+  <p>Claude delegates the request and returns the agent's findings. Check the cited files and decide which findings matter; if the agent cannot be found, check the filename and frontmatter and restart Claude Code if necessary.</p>
   <h3>Further customization</h3>
   <ul>
-    <li><b>Persistent memory</b> lets a subagent retain memory across conversations, useful when you use it consistently on the same projects.</li>
-    <li><b>Preload skills</b> by adding the <code>skills</code> key and listing skills by name. Unlike skills in your main conversation, the entire skill is loaded into context here.</li>
+    <li><b>Persistent memory:</b> configure the optional <code>memory</code> field to retain information across sessions. Its scope can be <code>user</code>, <code>project</code>, or <code>local</code>; choose a scope that fits who should share it.</li>
+    <li><b>Preload skills:</b> add the <code>skills</code> key and list skills by name when the agent needs their instructions from the start. The full content of each preloaded skill enters the subagent's context, so preload only what is useful.</li>
   </ul>
-  <p class="recap"><b>Recap:</b> run an agent in the background for the heavy lifting and get back just the answer. Want more? Take the dedicated course, <a href="https://academy.claude.com/courses/introduction-to-subagents" target="_blank" rel="noopener">Introduction to subagents</a>.</p>
+  <div class="callout"><b>Remember:</b> an isolated context window is not necessarily an isolated copy of your files. Check tool permissions and the agent's instructions before delegating work that could make changes.</div>
+  <p class="recap"><b>Recap:</b> delegate focused work to preserve main-conversation context, choose the right scope and tools, and verify the returned findings. Explore the <a href="https://academy.claude.com/courses/introduction-to-subagents" target="_blank" rel="noopener">Introduction to subagents</a> course or the <a href="https://code.claude.com/docs/en/sub-agents" target="_blank" rel="noopener">official subagent documentation</a> for more.</p>
 </article>
 
 <!-- LESSON 10 -->
@@ -812,6 +870,9 @@ This is a Next.js 15 app using the App Router, Tailwind, and Drizzle ORM.
   <a href="https://academy.claude.com/courses/claude-code-101/hooks" target="_blank" rel="noopener">12. Hooks</a>
 </article>
 
+<nav class="page-nav" id="page-nav" aria-label="Lesson navigation" hidden>
+  <a id="page-prev" href="#overview"></a><a id="page-next" href="#l1"></a>
+</nav>
 <footer>Personal study notes. Course content © Anthropic PBC.</footer>
 </main>
 </div>
@@ -915,33 +976,69 @@ This is a Next.js 15 app using the App Router, Tailwind, and Drizzle ORM.
     });
   });
 
-  /* nav highlight */
+  /* topic navigation and search */
   var links = {};
   document.querySelectorAll('nav.side a').forEach(function(a){ links[a.getAttribute('data-sec')] = a; });
-  var sections = document.querySelectorAll('article.card');
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function(entries){
-      entries.forEach(function(e){
-        if (e.isIntersecting) {
-          Object.keys(links).forEach(function(k){ links[k].classList.remove('active'); });
-          if (links[e.target.id]) links[e.target.id].classList.add('active');
-        }
-      });
-    }, { rootMargin: '-20% 0px -70% 0px' });
-    sections.forEach(function(s){ io.observe(s); });
-  }
-
-  /* search */
+  var sections = Array.from(document.querySelectorAll('article.card'));
   var q = document.getElementById('q'), empty = document.getElementById('empty');
-  q.addEventListener('input', function(){
-    var term = q.value.trim().toLowerCase(), shown = 0;
+  var results = document.getElementById('search-results');
+  var pageNav = document.getElementById('page-nav'), prev = document.getElementById('page-prev'), next = document.getElementById('page-next');
+  var hero = document.getElementById('top');
+  function showTopic(){
+    var id = (location.hash || '#overview').slice(1);
+    var target = document.getElementById(id);
+    var article = target && target.closest('article.card');
+    var current = article || sections[0];
+    var index = sections.indexOf(current);
+    var term = q.value.trim().toLowerCase();
+    var count = 0;
+    results.textContent = '';
     sections.forEach(function(s){
       var hit = !term || s.textContent.toLowerCase().indexOf(term) !== -1;
-      s.style.display = hit ? '' : 'none';
+      s.hidden = !!term || s !== current;
       if (links[s.id]) links[s.id].classList.toggle('hidden', !hit);
-      if (hit) shown++;
+      if (links[s.id]) {
+        links[s.id].classList.toggle('active', !term && s === current);
+        if (!term && s === current) links[s.id].setAttribute('aria-current', 'page');
+        else links[s.id].removeAttribute('aria-current');
+      }
+      if (term && hit) {
+        var result = document.createElement('a');
+        result.href = '#' + s.id;
+        result.textContent = s.querySelector('h2').textContent;
+        results.appendChild(result);
+        count++;
+      }
     });
-    empty.style.display = shown ? 'none' : 'block';
+    hero.hidden = !!term || current.id !== 'overview';
+    results.hidden = !term || count === 0;
+    empty.style.display = term && count === 0 ? 'block' : 'none';
+    pageNav.hidden = !!term;
+    prev.hidden = index === 0;
+    next.hidden = index === sections.length - 1;
+    if (index > 0) {
+      prev.href = '#' + sections[index - 1].id;
+      prev.textContent = '← ' + sections[index - 1].querySelector('h2').textContent;
+    }
+    if (index < sections.length - 1) {
+      next.href = '#' + sections[index + 1].id;
+      next.textContent = sections[index + 1].querySelector('h2').textContent + ' →';
+    }
+  }
+  q.addEventListener('input', showTopic);
+  window.addEventListener('hashchange', function(){
+    q.value = '';
+    showTopic();
+    window.scrollTo(0, 0);
+    var target = document.getElementById(location.hash.slice(1));
+    if (target && !target.matches('article.card') && target.closest('article.card')) target.scrollIntoView();
+  });
+  document.addEventListener('click', function(e){
+    var anchor = e.target.closest('a[href^="#"]');
+    if (anchor && anchor.hash === location.hash && q.value) {
+      q.value = '';
+      showTopic();
+    }
   });
   document.addEventListener('keydown', function(e){
     if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && !document.activeElement.isContentEditable) { e.preventDefault(); q.focus(); }
@@ -956,6 +1053,7 @@ This is a Next.js 15 app using the App Router, Tailwind, and Drizzle ORM.
   side.addEventListener('click', function(e){ if (e.target.closest('a')) setMenu(false); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setMenu(false); });
   window.addEventListener('resize', function(){ if (window.innerWidth > 900) setMenu(false); });
+  showTopic();
 })();
 </script>
 </body>
