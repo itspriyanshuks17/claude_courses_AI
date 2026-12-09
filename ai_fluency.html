@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>AI Fluency: Framework &amp; Foundations Notes</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="progress.css">
     <meta name="claude:search"
         content="Multi-page study notes site for the Claude Academy course AI Fluency: Framework and Foundations. Eight pages covering the 4D framework (Delegation, Description, Discernment, Diligence) with workflow diagrams, generative AI basics, prompting, exercises and YouTube lesson links. Includes dark mode and page navigation.">
     <style>
@@ -615,6 +616,7 @@
     <div class="layout">
         <nav class="side" id="side" aria-label="Course lessons"></nav>
         <main>
+            <div id="learner-profile"></div>
 
             <section class="pg" id="p-home">
                 <h1>AI Fluency: Framework &amp; Foundations</h1>
@@ -1025,6 +1027,7 @@ final work reflects my understanding. I take full responsibility for its accurac
         </main>
     </div>
     <div class="scrim" id="scrim"></div>
+    <script src="progress.js"></script>
     <script>
         (function () {
             var R = document.documentElement, P = [['home', 'Home'], ['framework', 'Framework'], ['genai', 'Generative AI'], ['delegation', 'Delegation'], ['description', 'Description'], ['discernment', 'Discernment'], ['diligence', 'Diligence'], ['workflow', 'Workflow'], ['practice', 'Practice']];
@@ -1078,10 +1081,18 @@ final work reflects my understanding. I take full responsibility for its accurac
             }
             document.querySelectorAll('.dg').forEach(flow);
             var side = document.getElementById('side'), sc = document.getElementById('scrim'), NM = {}, SUB = { home: 'Overview', framework: 'Lessons 1–3', genai: 'Lessons 4–5', delegation: 'Lessons 6–7', description: 'Lessons 8–9', discernment: 'Lessons 10–11', diligence: 'Lessons 12–13', workflow: 'End to end', practice: 'Lesson 14' }, seen = {};
-            P.forEach(function (p) { NM[p[0]] = p[1] }); try { seen = JSON.parse(localStorage.getItem('afn2-seen') || '{}') } catch (e) { }
+            P.forEach(function (p) { NM[p[0]] = p[1] });
             [['Start', ['home']], ['Foundations', ['framework', 'genai']], ['The 4Ds', ['delegation', 'description', 'discernment', 'diligence']], ['Apply', ['workflow', 'practice']]].forEach(function (g) { var h = document.createElement('div'); h.className = 'grp'; h.textContent = g[0]; side.appendChild(h); g[1].forEach(function (k) { var a = document.createElement('a'), s = document.createElement('span'), m = document.createElement('small'); a.href = '#' + k; a.id = 's-' + k; s.textContent = NM[k]; m.textContent = SUB[k]; a.appendChild(s); a.appendChild(m); side.appendChild(a) }) });
             function sm(o) { side.classList.toggle('open', o); sc.classList.toggle('show', o); document.getElementById('mb').setAttribute('aria-expanded', String(o)) }
             document.getElementById('mb').addEventListener('click', function () { sm(!side.classList.contains('open')) }); sc.addEventListener('click', function () { sm(false) }); document.addEventListener('keydown', function (e) { if (e.key === 'Escape') sm(false) });
+            function renderSeen() {
+                var stored = LearningProfiles.read('afn2-seen');
+                seen = stored === null ? {} : stored;
+                var active = (location.hash || '#home').slice(1);
+                P.forEach(function (p) { document.getElementById('s-' + p[0]).classList.toggle('seen', !!seen[p[0]] && p[0] !== active) });
+            }
+            window.addEventListener('learner-change', renderSeen);
+            window.addEventListener('learning-progress-change', renderSeen);
             function route() {
                 var h = (location.hash || '#home').slice(1), i = P.map(function (p) { return p[0] }).indexOf(h); if (i < 0) { i = 0; h = 'home' }
                 document.querySelectorAll('.pg').forEach(function (s) {
@@ -1089,7 +1100,9 @@ final work reflects my understanding. I take full responsibility for its accurac
                     s.classList.toggle('on', active);
                     if (!active) s.querySelectorAll('details.video[open]').forEach(function (video) { video.open = false });
                 });
-                seen[h] = 1; try { localStorage.setItem('afn2-seen', JSON.stringify(seen)) } catch (e) { }
+                var stored = LearningProfiles.read('afn2-seen');
+                if (stored !== null && !stored[h]) { stored[h] = 1; LearningProfiles.write('afn2-seen', stored) }
+                renderSeen();
                 P.forEach(function (p) { document.getElementById('t-' + p[0]).classList.toggle('on', p[0] === h); var sa = document.getElementById('s-' + p[0]); sa.classList.toggle('on', p[0] === h); sa.classList.toggle('seen', !!seen[p[0]] && p[0] !== h) }); sm(false);
                 var pv = document.getElementById('prev'), nx = document.getElementById('next');
                 pv.style.visibility = i ? 'visible' : 'hidden'; nx.style.visibility = i < P.length - 1 ? 'visible' : 'hidden';

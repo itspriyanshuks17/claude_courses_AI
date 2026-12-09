@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Claude Code 101 Notes</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="progress.css">
 <style>
 :root{
   --bg:#f8f6f1; --panel:#fffefa; --ink:#26332e; --muted:#686e66; --line:#e8e4da;
@@ -204,6 +205,7 @@ footer{color:var(--muted);font-size:13px;margin-top:30px}
 <div class="scrim" id="scrim"></div>
 
 <main id="main">
+<div id="learner-profile"></div>
 
 <section class="hero" id="top">
   <h1>Claude Code 101: Course Notes</h1>
@@ -686,6 +688,7 @@ This is a Next.js 15 app using the App Router, Tailwind, and Drizzle ORM.
 </main>
 </div>
 
+<script src="progress.js"></script>
 <script>
 (function(){
   var root = document.documentElement;
@@ -702,11 +705,18 @@ This is a Next.js 15 app using the App Router, Tailwind, and Drizzle ORM.
   themeBtn.addEventListener('click', function(){ theme = theme === 'dark' ? 'light' : 'dark'; save(KEY_THEME, theme); applyTheme(); });
 
   /* progress */
-  var done = load(KEY_DONE, {});
   var boxes = document.querySelectorAll('input[data-done]');
   function renderProgress(){
+    var done = LearningProfiles.read(KEY_DONE);
+    if (done === null) {
+      boxes.forEach(function(b){ b.disabled = true; });
+      document.getElementById('bar').style.width = '0%';
+      document.getElementById('barText').textContent = 'Progress unavailable';
+      return;
+    }
     var n = 0;
     boxes.forEach(function(b){
+      b.disabled = false;
       var id = b.getAttribute('data-done');
       b.checked = !!done[id];
       if (done[id]) n++;
@@ -718,10 +728,16 @@ This is a Next.js 15 app using the App Router, Tailwind, and Drizzle ORM.
   }
   boxes.forEach(function(b){
     b.addEventListener('change', function(){
+      var done = LearningProfiles.read(KEY_DONE);
+      if (done === null) { renderProgress(); return; }
+      var previous = !!done[b.getAttribute('data-done')];
       done[b.getAttribute('data-done')] = b.checked;
-      save(KEY_DONE, done); renderProgress();
+      if (!LearningProfiles.write(KEY_DONE, done)) b.checked = previous;
+      renderProgress();
     });
   });
+  window.addEventListener('learner-change', renderProgress);
+  window.addEventListener('learning-progress-change', renderProgress);
   renderProgress();
 
   /* copy buttons */

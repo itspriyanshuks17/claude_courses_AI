@@ -7,6 +7,7 @@
   <meta name="description" content="A personal library of notes from Anthropic's Claude courses.">
   <title>Claude Course Notes | Learning Library</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="progress.css">
   <style>
     :root {
       color-scheme: light;
@@ -920,6 +921,7 @@
       </header>
 
       <div class="content" id="home">
+        <div id="learner-profile"></div>
         <section class="hero" aria-labelledby="hero-title">
           <div class="hero-copy">
             <div class="eyebrow">A personal learning library</div>
@@ -963,6 +965,7 @@
               </div>
               <h3>Claude Code 101</h3>
               <p>From your first prompt to workflows, customization, and the tools behind Claude Code.</p>
+              <p class="course-progress" id="claude-progress">Loading progress…</p>
               <div class="card-bottom"><span class="card-meta">12 lessons · HTML notes</span><a class="card-link"
                   href="claude_code_101.html">Open notes <span aria-hidden="true">↗</span></a></div>
             </article>
@@ -976,6 +979,7 @@
               </div>
               <h3>AI Fluency: Framework &amp; Foundations</h3>
               <p>Explore the AI fluency framework, generative AI, and the 4Ds of working with AI.</p>
+              <p class="course-progress" id="fluency-progress">Loading progress…</p>
               <div class="card-bottom"><span class="card-meta">14 lessons · HTML notes</span><a class="card-link"
                   href="ai_fluency.html">Open notes <span aria-hidden="true">↗</span></a></div>
             </article>
@@ -1047,7 +1051,21 @@
       </div>
     </main>
   </div>
+  <script src="progress.js"></script>
   <script>
+    const fluencyPages = ['framework', 'genai', 'delegation', 'description', 'discernment', 'diligence', 'workflow', 'practice'];
+    function renderLearningProgress() {
+      const done = LearningProfiles.read('cc101-done');
+      const seen = LearningProfiles.read('afn2-seen');
+      document.getElementById('claude-progress').textContent = done === null ? 'Progress unavailable' :
+        `${Array.from({ length: 12 }, (_, i) => String(i + 1)).filter((id) => done[id]).length} of 12 lessons marked done`;
+      document.getElementById('fluency-progress').textContent = seen === null ? 'Progress unavailable' :
+        `${fluencyPages.filter((id) => seen[id]).length} of 8 note pages visited`;
+    }
+    window.addEventListener('learner-change', renderLearningProgress);
+    window.addEventListener('learning-progress-change', renderLearningProgress);
+    renderLearningProgress();
+
     const search = document.getElementById('search');
     const filters = document.querySelectorAll('.filter');
     const cards = document.querySelectorAll('.resource-card');
