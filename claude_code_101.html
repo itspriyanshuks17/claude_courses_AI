@@ -33,6 +33,7 @@ kbd{font-family:ui-monospace,Menlo,monospace;font-size:.85em;background:var(--pa
 .spacer{flex:1}
 .btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
 .btn:hover{border-color:var(--accent)}
+.library-link{text-decoration:none;white-space:nowrap}
 .menu-btn{display:none}
 
 /* layout */
@@ -155,6 +156,7 @@ footer{color:var(--muted);font-size:13px;margin-top:30px}
 
 <div class="topbar">
   <button class="btn menu-btn" id="menuBtn" aria-label="Open lesson list">☰</button>
+  <a class="btn library-link" href="index.html">← Library</a>
   <div class="brand">Claude Code <span>101</span><span class="hide-sm"> · Notes</span></div>
   <div class="search">
     <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>

@@ -156,6 +156,15 @@
             cursor: pointer
         }
 
+        .library-link {
+            text-decoration: none;
+            white-space: nowrap
+        }
+
+        .library-link:hover {
+            border-color: var(--ac)
+        }
+
         .row {
             max-width: 1240px
         }
@@ -567,6 +576,7 @@
 <body>
     <div class="top">
         <div class="row"><button class="btn menu" id="mb" aria-label="Open menu">☰</button>
+            <a class="btn library-link" href="index.html">← Library</a>
             <div class="brand">AI Fluency <span>Notes</span></div>
             <nav class="tabs" id="tabs"></nav>
             <div class="sp"></div><button class="btn" id="tb">Dark</button>
