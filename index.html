@@ -791,6 +791,10 @@
         display: flex;
         gap: 4px;
         overflow-x: auto;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: #b6aaa0 #383632;
         margin-top: 15px;
       }
 
@@ -885,7 +889,7 @@
         <span class="brand-mark" aria-hidden="true">✳</span>
         <span><strong>Claude Course Notes</strong><small>YOUR LEARNING LIBRARY</small></span>
       </a>
-      <nav aria-label="Main navigation">
+      <nav aria-label="Main navigation" tabindex="0">
         <div class="nav-label">Workspace</div>
         <a class="nav-link active" href="#home"><svg viewBox="0 0 24 24" aria-hidden="true">
             <rect x="3" y="3" width="7" height="7" rx="1" />
