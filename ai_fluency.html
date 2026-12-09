@@ -423,6 +423,62 @@
             color: var(--ac)
         }
 
+        .exercise {
+            margin: 18px 0;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            overflow: hidden;
+            background: var(--panel)
+        }
+
+        .exercise-tabs {
+            display: flex;
+            gap: 6px;
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--line);
+            overflow-x: auto
+        }
+
+        .exercise-tab {
+            border: 1px solid transparent;
+            border-radius: 8px;
+            padding: 6px 11px;
+            background: transparent;
+            color: var(--ink);
+            font: inherit;
+            font-size: 14px;
+            white-space: nowrap;
+            cursor: pointer
+        }
+
+        .exercise-tab:hover {
+            background: var(--soft)
+        }
+
+        .exercise-tab[aria-selected="true"] {
+            background: var(--ac);
+            color: #fff;
+            font-weight: 600
+        }
+
+        .exercise-panel {
+            padding: 18px
+        }
+
+        .exercise-panel h3 {
+            margin: 0 0 8px;
+            font-size: 19px
+        }
+
+        .exercise-panel h4 {
+            margin: 16px 0 4px;
+            font-size: 15px
+        }
+
+        .exercise-panel ul {
+            margin-bottom: 12px
+        }
+
         .try {
             border-color: var(--ok);
             background: color-mix(in srgb, var(--ok) 12%, transparent)
@@ -725,9 +781,76 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="call try"><b>Exercise.</b> Pick (a) marketing emails, (b) dataset analysis for a paper, or
-                    (c) story characters. For each D, answer: what do I keep, how do I brief the AI, how do I judge it,
-                    how do I disclose AI’s role?</div>
+                <h2>Practice the 4Ds</h2>
+                <p>Choose a scenario and think through the decisions you would make at each stage of working with AI.</p>
+                <div class="exercise">
+                    <div class="exercise-tabs" role="tablist" aria-label="4D practice scenarios">
+                        <button class="exercise-tab" id="exercise-tab-1" type="button" role="tab"
+                            aria-selected="true" aria-controls="exercise-panel-1" tabindex="0">Exercise 1</button>
+                        <button class="exercise-tab" id="exercise-tab-2" type="button" role="tab"
+                            aria-selected="false" aria-controls="exercise-panel-2" tabindex="-1">Exercise 2</button>
+                        <button class="exercise-tab" id="exercise-tab-3" type="button" role="tab"
+                            aria-selected="false" aria-controls="exercise-panel-3" tabindex="-1">Exercise 3</button>
+                    </div>
+                    <section class="exercise-panel" id="exercise-panel-1" role="tabpanel"
+                        aria-labelledby="exercise-tab-1" tabindex="0">
+                        <h3>Apply the 4Ds</h3>
+                        <p>Pick one project below. For each D, consider what you would do and what you would ask of AI.</p>
+                        <h4>Campaign emails</h4>
+                        <p>You’re preparing a set of marketing emails with an AI assistant.</p>
+                        <ul>
+                            <li><b>Delegation:</b> Which parts need your judgment, and which could AI help draft?</li>
+                            <li><b>Description:</b> What audience, purpose, voice, and outcomes should you explain?</li>
+                            <li><b>Discernment:</b> How will you check accuracy, tone, and usefulness before sending?</li>
+                            <li><b>Diligence:</b> What privacy, transparency, or approval checks are needed?</li>
+                        </ul>
+                        <h4>Research analysis</h4>
+                        <p>You’re using AI to explore a dataset for a research paper.</p>
+                        <ul>
+                            <li><b>Delegation:</b> Which analysis steps can AI assist with, and what should remain yours?</li>
+                            <li><b>Description:</b> What research question, data definitions, and constraints does it need?</li>
+                            <li><b>Discernment:</b> How will you reproduce the analysis and verify its conclusions?</li>
+                            <li><b>Diligence:</b> What consent, privacy, attribution, and disclosure issues matter?</li>
+                        </ul>
+                        <h4>Story characters</h4>
+                        <p>You’re collaborating with AI to explore character ideas for a story.</p>
+                        <ul>
+                            <li><b>Delegation:</b> Which ideas do you want to brainstorm together, and which are yours to shape?</li>
+                            <li><b>Description:</b> What details about the story world and character goals will guide it?</li>
+                            <li><b>Discernment:</b> Which suggestions fit, and which should you revise or leave behind?</li>
+                            <li><b>Diligence:</b> How will you handle originality and acknowledge AI assistance where appropriate?</li>
+                        </ul>
+                    </section>
+                    <section class="exercise-panel" id="exercise-panel-2" role="tabpanel"
+                        aria-labelledby="exercise-tab-2" tabindex="0" hidden>
+                        <h3>Explore something you love</h3>
+                        <p>Spend a few minutes having a natural conversation with an AI assistant about something you know well and enjoy.</p>
+                        <ol>
+                            <li>Choose a familiar interest, such as a hobby, subject, or favorite story.</li>
+                            <li>Discuss it conversationally, as you would with someone who shares your interest.</li>
+                            <li>Notice when AI adds a useful perspective, when you need to correct its understanding, and how your own knowledge helps you judge its replies.</li>
+                        </ol>
+                        <p class="cap">You can repeat this with another AI assistant and compare how each conversation feels.</p>
+                    </section>
+                    <section class="exercise-panel" id="exercise-panel-3" role="tabpanel"
+                        aria-labelledby="exercise-tab-3" tabindex="0" hidden>
+                        <h3>Learn something new</h3>
+                        <p>Ask an AI assistant to introduce a topic you’re curious about but don’t know much about yet.</p>
+                        <ol>
+                            <li>Pick a subject you’d like to understand better.</li>
+                            <li>Ask questions naturally and let the conversation follow your curiosity.</li>
+                            <li>Notice whether explanations are clear, examples help, and follow-up questions receive useful answers.</li>
+                            <li>Identify claims you would want to verify with reliable sources.</li>
+                        </ol>
+                    </section>
+                </div>
+                <h2>Reflect</h2>
+                <ul>
+                    <li>Which D do you already use confidently, and which one would you like to strengthen?</li>
+                    <li>Think of a recent AI interaction: where could one of the 4Ds have improved the result?</li>
+                    <li>What small habit would help you work with AI more effectively and responsibly?</li>
+                </ul>
+                <div class="call"><b>Next:</b> Explore how generative AI works and what it can and cannot do. That background helps you decide what to delegate and what to verify.</div>
                 <p><b>Setup:</b> use a free account at claude.ai, or any chatbot; the principles transfer.</p>
             </section>
 
@@ -740,6 +863,34 @@
                         target="_blank" rel="noopener">▶ Lesson 3B <small>search on YouTube</small></a></div>
                 <p>Generative AI <b>creates new content</b>. Older AI might label an email as spam; generative AI writes
                     one.</p>
+                <p>A <b>large language model (LLM)</b> is a generative AI trained to work with language. Its learned
+                    parameters are numerical values that shape how it recognizes patterns and generates text.</p>
+                <h2>Why this generation became possible</h2>
+                <p>Modern generative AI grew out of several advances arriving together:</p>
+                <div class="tbl">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Advance</th>
+                                <th>Why it matters</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><b>Transformer architecture</b></td>
+                                <td>Introduced in 2017, it helps models process relationships among words across a text sequence.</td>
+                            </tr>
+                            <tr>
+                                <td><b>Large collections of digital text</b></td>
+                                <td>Provide diverse examples from which models can learn patterns in language and concepts.</td>
+                            </tr>
+                            <tr>
+                                <td><b>More computing capacity</b></td>
+                                <td>Specialized processors and distributed computers make training very large models practical.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
                 <h2>From ingredients to answer</h2>
                 <div class="dg"
                     data-f="Ingredients~transformer, text data, compute|Pre-training~predict what comes next|Fine-tuning~follow instructions, be helpful|Your prompt~lands in the context window|Response~generated as it goes">
@@ -755,53 +906,78 @@
                         <tbody>
                             <tr>
                                 <td><b>Pre-training</b></td>
-                                <td>Learns patterns across billions of examples</td>
+                                <td>Practices predicting what text comes next across many examples, gradually learning statistical patterns</td>
                             </tr>
                             <tr>
                                 <td><b>Fine-tuning</b></td>
-                                <td>Learns instruction-following and helpfulness</td>
+                                <td>Further training shapes instruction-following and helpful behavior; feedback may be used</td>
                             </tr>
                             <tr>
                                 <td><b>Use</b></td>
-                                <td>The model writes text that follows from your prompt; it does not look up a stored
-                                    answer</td>
+                                <td>The model generates a response from its learned patterns and your prompt rather than retrieving a prewritten answer</td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
-                <p>The <b>context window</b> is working memory: the model uses only what fits, unless tools such as web
-                    search add information. Scale also brings <b>emergent capabilities</b>.</p>
-                <h2>Strengths and limits</h2>
+                <p>When generating, the model produces text in sequence, guided by the prompt and the patterns it learned.
+                    Instructions and examples in the prompt can help it adapt to a task without retraining; this is called
+                    <b>in-context learning</b>.</p>
+                <h2>Scale and new capabilities</h2>
+                <p>Research has observed predictable performance improvements as model size, training data, and computing
+                    resources increase. At some scales, models can also show abilities that were not directly specified
+                    as individual features. These are often called <b>emergent capabilities</b>; their appearance does
+                    not mean every answer is reliable.</p>
+                <p>The <b>context window</b> is the information the model can consider at one time, including the current
+                    conversation. It is limited, and the model cannot use information outside it unless available tools,
+                    such as web search, bring that information in.</p>
+                <h2>Generative AI fundamentals recap</h2>
+                <ul>
+                    <li>Generative AI makes new content; other AI systems may instead classify or analyze existing data.</li>
+                    <li>Transformers, extensive digital data, and greater computing power helped enable modern LLMs.</li>
+                    <li>Pre-training learns patterns; later training can shape how a model follows instructions.</li>
+                    <li>Responses are generated from the prompt and learned patterns, within a limited context window.</li>
+                </ul>
+                <h2>Lesson 5 · Capabilities and limitations</h2>
                 <div class="tbl">
                     <table>
                         <thead>
                             <tr>
-                                <th>Strengths</th>
-                                <th>Limits</th>
+                                <th>What generative AI can do</th>
+                                <th>Where to be careful</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr>
-                                <td>Versatile across language tasks</td>
-                                <td>Knowledge cutoff</td>
+                                <td>Work across many language tasks; some systems also create images or code</td>
+                                <td>Knowledge may be out of date unless current sources or tools are available</td>
                             </tr>
                             <tr>
-                                <td>Keeps conversational flow</td>
-                                <td>Hallucinations: confident but wrong</td>
+                                <td>Follow conversational flow using information in the current context</td>
+                                <td>Produce fluent-sounding but incorrect or unsupported claims</td>
                             </tr>
                             <tr>
-                                <td>Switches tasks without retraining</td>
-                                <td>Context window limits</td>
+                                <td>Adapt to new tasks from instructions or examples without retraining</td>
+                                <td>Lose track of details when context is too long or exceeds its limits</td>
                             </tr>
                             <tr>
-                                <td>Connects to external tools</td>
-                                <td>Complex reasoning challenges</td>
+                                <td>Use connected tools when a system provides them</td>
+                                <td>Make mistakes on complex reasoning, ambiguous tasks, or precise calculations</td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
-                <div class="call"><b>Takeaway.</b> Best results pair AI’s breadth with human judgment, creativity and
-                    ethics. Reflect: how does knowing the training process change how you’d check an answer?</div>
+                <h2>Key takeaways</h2>
+                <ul>
+                    <li>Generative AI is flexible and conversational, but its output still needs to be checked.</li>
+                    <li>Human judgment, critical thinking, creativity, and ethical oversight complement AI’s strengths.</li>
+                    <li>Choose work that fits the system’s capabilities, and verify important or high-impact results.</li>
+                </ul>
+                <h2>Reflect</h2>
+                <ul>
+                    <li>How does knowing that models learn patterns from data affect how you judge their answers?</li>
+                    <li>What ethical considerations follow from their training process and limitations?</li>
+                </ul>
+                <div class="call"><b>Next:</b> Learn Delegation: deciding when AI is a good fit for a task and how to divide the work between you and the system.</div>
             </section>
 
             <section class="pg" id="p-delegation">
@@ -810,6 +986,31 @@
                 <p><a class="vid"
                         href="https://www.youtube.com/results?search_query=Lesson+4+A+closer+look+at+Delegation+AI+Fluency+Framework+%26+Foundations+Course"
                         target="_blank" rel="noopener">▶ Lesson 4 <small>search on YouTube</small></a></p>
+                <h2>Three parts of delegation</h2>
+                <div class="tbl">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Competency</th>
+                                <th>Ask yourself</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><b>Problem awareness</b></td>
+                                <td>What is the goal, what work will it take, and what would a successful result look like?</td>
+                            </tr>
+                            <tr>
+                                <td><b>Platform awareness</b></td>
+                                <td>Which AI system or tools are available, and what are their strengths and limits for this work?</td>
+                            </tr>
+                            <tr>
+                                <td><b>Task delegation</b></td>
+                                <td>Which parts should I do, do with AI, or delegate to AI, and why?</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
                 <h2>Delegation workflow</h2>
                 <div class="dg"
                     data-f="Problem awareness~goal and the work needed|Platform awareness~what can this AI do?|Task delegation~assign each piece">
@@ -818,9 +1019,59 @@
                     data-f="Human~judgment, creativity, values|Together~brainstorm, draft, critique|AI~well-specified, repeatable work"
                     data-noarrow="1"></div>
                 <p class="cap">Good delegation needs domain expertise plus understanding of AI capability.</p>
-                <div class="call try"><b>Exercise: delegation plan.</b> Pick a small task. Ask Claude to help decide
-                    what to delegate, and have a real back-and-forth: what does a good result look like, what pieces of
-                    work exist, which need your judgment?</div>
+                <h2>Try it: plan a small task</h2>
+                <p>Choose a manageable task, such as drafting a message, outlining a presentation, or planning a meeting.
+                    Use a back-and-forth conversation to map the work rather than asking AI to decide everything at once.</p>
+                <div class="call try"><b>Conversation starter:</b> “I’m working on [task]. Help me figure out what a good
+                    result looks like and break the work into parts. Ask me questions as we go so we can decide which
+                    parts I should handle, which we should do together, and which you could take on.”</div>
+                <ol>
+                    <li>Clarify the goal, intended audience, and what “done well” means.</li>
+                    <li>List the steps needed to complete the task.</li>
+                    <li>For each step, consider where your expertise or judgment matters and what the AI can reasonably do.</li>
+                    <li>Agree on who does each part and how you will check the result.</li>
+                </ol>
+                <div class="tbl">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Part of the work</th>
+                                <th>Who leads?</th>
+                                <th>Reason and review</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Define the goal and audience</td>
+                                <td>You, with AI questions if useful</td>
+                                <td>Your context sets the direction</td>
+                            </tr>
+                            <tr>
+                                <td>Generate a first draft or options</td>
+                                <td>AI or together</td>
+                                <td>Choose based on the task; review for fit and accuracy</td>
+                            </tr>
+                            <tr>
+                                <td>Make final decisions and approve</td>
+                                <td>You</td>
+                                <td>Keep human accountability for the outcome</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <h2>Check your understanding</h2>
+                <p>Try answering these in your own words, then discuss your reasoning with an AI assistant or another person:</p>
+                <ol>
+                    <li>What does delegation mean beyond simply automating a task?</li>
+                    <li>How do problem awareness and platform awareness differ?</li>
+                    <li>For a task you know well, name one part to keep, one to do together, and one AI might handle.</li>
+                    <li>What knowledge would help you judge whether the AI’s contribution is good enough?</li>
+                </ol>
+                <h2>Reflect</h2>
+                <ul>
+                    <li>Think of a recent project where you used AI. What might you have assigned differently after mapping the work first?</li>
+                    <li>Which tasks in your work or studies seem like good candidates for AI collaboration, and what makes them suitable?</li>
+                </ul>
                 <h2>Project planning (lesson 7)</h2>
                 <ol>
                     <li><b>Choose</b> a multi-step project doable in about 1 hour that you care about (presentation,
@@ -831,6 +1082,7 @@
                         does well, where collaboration helps.</li>
                     <li><b>Save the plan</b> for the Description, Discernment and Diligence work.</li>
                 </ol>
+                <div class="call"><b>Next:</b> Turn a project you care about into a clear vision, task list, and delegation plan you can use throughout the rest of the course.</div>
             </section>
 
             <section class="pg" id="p-description">
@@ -1025,6 +1277,31 @@ final work reflects my understanding. I take full responsibility for its accurac
     <script>
         (function () {
             var R = document.documentElement, P = [['home', 'Home'], ['framework', 'Framework'], ['genai', 'Generative AI'], ['delegation', 'Delegation'], ['description', 'Description'], ['discernment', 'Discernment'], ['diligence', 'Diligence'], ['workflow', 'Workflow'], ['practice', 'Practice']];
+            document.querySelectorAll('.exercise').forEach(function (exercise) {
+                var tabs = Array.prototype.slice.call(exercise.querySelectorAll('[role="tab"]'));
+                function selectTab(tab, focus) {
+                    tabs.forEach(function (item) {
+                        var selected = item === tab;
+                        item.setAttribute('aria-selected', String(selected));
+                        item.tabIndex = selected ? 0 : -1;
+                        exercise.querySelector('#' + item.getAttribute('aria-controls')).hidden = !selected;
+                    });
+                    if (focus) tab.focus();
+                }
+                tabs.forEach(function (tab, index) {
+                    tab.addEventListener('click', function () { selectTab(tab, false) });
+                    tab.addEventListener('keydown', function (event) {
+                        var next = index;
+                        if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+                        else if (event.key === 'ArrowLeft') next = (index + tabs.length - 1) % tabs.length;
+                        else if (event.key === 'Home') next = 0;
+                        else if (event.key === 'End') next = tabs.length - 1;
+                        else return;
+                        event.preventDefault();
+                        selectTab(tabs[next], true);
+                    });
+                });
+            });
             document.querySelectorAll('.video-links a.vid').forEach(function (link) {
                 var url = new URL(link.href), videoId = url.searchParams.get('v');
                 if (url.hostname !== 'www.youtube.com' || url.pathname !== '/watch' || !videoId) return;
