@@ -261,7 +261,7 @@ footer{color:var(--muted);font-size:13px;margin-top:30px}
       <tr><td>9</td><td><a href="#l9">Subagents</a></td><td>6 min</td><td>Delegated work in a separate context window</td></tr>
       <tr><td>10</td><td><a href="#l10">Skills</a></td><td>3 min</td><td>On-demand, task-specific instructions in <code>SKILL.md</code></td></tr>
       <tr><td>11</td><td><a href="#l11">MCP</a></td><td>6 min</td><td>Connect external tools and data sources</td></tr>
-      <tr><td>12</td><td><a href="#l12">Hooks</a></td><td>6 min</td><td>Deterministic commands that always run</td></tr>
+      <tr><td>12</td><td><a href="#l12">Hooks</a></td><td>6 min</td><td>Automate actions for matching events</td></tr>
     </tbody>
   </table></div>
 </article>
@@ -704,23 +704,67 @@ Report possible bugs with file locations and evidence. Do not edit anything.</co
   <header><span class="tag">Lesson 10</span><span class="time">3 min</span>
     <span class="done-row"><label><input type="checkbox" data-done="10"> Done</label></span>
     <h2>Skills</h2></header>
-  <p>If you keep re-explaining coding standards, PR feedback structure or commit message format, that is a <b>skill</b> waiting to be written. A skill is a folder of instructions, scripts and resources that teaches Claude how to do something once; Claude then applies it automatically when relevant.</p>
-  <p>In Claude Code the entry point is <code>SKILL.md</code>. Its <b>description</b> is how Claude decides whether to use it: Claude compares your request to all available skill descriptions and activates the matches (e.g. "review this PR").</p>
+  <p>If you keep re-explaining coding standards, PR feedback structure or commit message format, those instructions may be a good candidate for a <b>skill</b>. A skill packages task-specific instructions that Claude can use again, rather than asking you to repeat them in every conversation.</p>
+  <div class="callout"><b>Think of a skill as a reusable playbook.</b> It tells Claude when a workflow is relevant and what to do when the workflow is needed. A skill can also include supporting files, such as reference documents or scripts.</div>
+  <h3>How a skill works</h3>
+  <ol>
+    <li><b>Define the task.</b> Write a <code>SKILL.md</code> file with a name, a description and instructions.</li>
+    <li><b>Make it discoverable.</b> Save the skill in a supported location. Claude uses the description to judge whether the skill fits the request.</li>
+    <li><b>Use the playbook.</b> When appropriate, Claude can load the skill's instructions; you can also invoke it directly by typing its slash name.</li>
+    <li><b>Check the result.</b> Review the output against your standards. A skill guides the work; it does not guarantee a correct result.</li>
+  </ol>
+  <p>For example, a review skill can describe which kinds of problems to look for and how to organize findings. Its description should name the situations where the checklist is useful, so Claude can distinguish a review request from unrelated work.</p>
   <h3>Where skills live</h3>
   <div class="tbl"><table>
     <thead><tr><th>Type</th><th>Location</th><th>Use</th></tr></thead>
     <tbody>
-      <tr><td><b>Personal</b></td><td><code>.claude/skills</code> in your home directory</td><td>Follows you across projects: commit message style, doc format, how you like code explained</td></tr>
-      <tr><td><b>Project</b></td><td><code>.claude/skills</code> in the repo root</td><td>Anyone who clones the repo gets them: team standards, brand guidelines, fonts and colors</td></tr>
+      <tr><td><b>Personal</b></td><td><code>~/.claude/skills/</code></td><td>Available across your projects on this machine; useful for personal writing or commit-message preferences.</td></tr>
+      <tr><td><b>Project</b></td><td><code>.claude/skills/</code> in the repository</td><td>Available in that project; commit the files to share standards or workflows with the team.</td></tr>
     </tbody>
   </table></div>
-  <h3>Skills vs CLAUDE.md vs slash commands</h3>
+  <p>Each skill normally has its own directory, with <code>SKILL.md</code> as the entry point. A project skill can include additional reference files or scripts alongside it; keep shared instructions suitable for everyone who uses the repository.</p>
+  <h3>Example: a project review skill</h3>
+  <p>A fictional file at <code>.claude/skills/review-notes/SKILL.md</code> might contain:</p>
+  <pre><button class="copy">Copy</button><code>---
+name: review-notes
+description: Review requested files for correctness and clarity.
+  Use when asked to assess a code change.
+---
+
+Inspect the requested files and identify concrete problems.
+For each finding, include a location, impact, and supporting evidence.
+Report findings before proposing changes.</code></pre>
   <ul>
-    <li><b>CLAUDE.md</b> loads into every conversation (e.g. "always use TypeScript strict mode").</li>
-    <li><b>Skills</b> load on demand when they match the request. Only the name and description are loaded up front, so they do not fill your context. A PR review checklist is not needed while debugging.</li>
-    <li><b>Slash commands</b> require you to type them; skills do not.</li>
+    <li><b><code>name</code>:</b> the skill's identifier and slash invocation name. If omitted, the directory name is used.</li>
+    <li><b><code>description</code>:</b> describes what the skill does and when it should be used. Specific descriptions make matching more useful.</li>
+    <li><b>Instructions:</b> the Markdown below the frontmatter explains the procedure and desired output.</li>
   </ul>
-  <p class="recap"><b>Best for:</b> specialized knowledge tied to specific tasks. Want more? Take <a href="https://academy.claude.com/courses/introduction-to-agent-skills" target="_blank" rel="noopener">Introduction to agent skills</a>.</p>
+  <p>After creating the file, try a normal request that matches its description, or invoke it explicitly:</p>
+  <pre><button class="copy">Copy</button><code>/review-notes</code></pre>
+  <p>Test the skill with representative tasks and adjust its instructions if the results are incomplete or overly broad. The example is illustrative; creating the file is a separate step.</p>
+  <h3>Skills and CLAUDE.md</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Mechanism</th><th>Best suited to</th><th>Context behavior</th></tr></thead>
+    <tbody>
+      <tr><td><b>CLAUDE.md</b></td><td>Broad project guidance that should apply throughout relevant work.</td><td>Applicable files are loaded as session instructions.</td></tr>
+      <tr><td><b>Skills</b></td><td>Specific tasks, checklists and workflows that are useful only sometimes.</td><td>By default, skill descriptions are available for discovery; the full instructions load when the skill is used.</td></tr>
+    </tbody>
+  </table></div>
+  <p>For example, general project conventions belong in applicable <code>CLAUDE.md</code> guidance, while a detailed PR-review checklist can stay in a review skill until it is needed. Descriptions still use some context; the saving comes from not loading every full procedure up front.</p>
+  <h3>Skills and custom slash commands</h3>
+  <div class="callout"><b>Correction to the course video:</b> custom commands have been merged into skills. Both can be invoked by typing their slash name, and Claude can also invoke them when appropriate. Existing files in <code>.claude/commands/</code> continue to work.</div>
+  <p>Automatic invocation depends on the skill's configuration. To make a skill or custom command user-invoked rather than automatically invoked by Claude, set this in its frontmatter:</p>
+  <pre><button class="copy">Copy</button><code>---
+disable-model-invocation: true
+---</code></pre>
+  <p>This setting leaves direct slash invocation available. It is useful when a workflow should only run on an explicit request. Built-in commands are not all the same as custom commands or skills, so check the documentation for their individual behavior.</p>
+  <h3>Choosing what to turn into a skill</h3>
+  <ul>
+    <li><b>Team review process:</b> a checklist and a consistent format for findings.</li>
+    <li><b>Personal workflow:</b> preferred commit-message or documentation structure.</li>
+    <li><b>Design work:</b> project-specific guidelines and supporting brand references.</li>
+  </ul>
+  <p class="recap"><b>Recap:</b> put repeatable task instructions in a skill, write a clear description, choose a personal or project scope, and test both invocation and output. Learn more in <a href="https://academy.claude.com/courses/introduction-to-agent-skills" target="_blank" rel="noopener">Introduction to agent skills</a> and the <a href="https://code.claude.com/docs/en/skills" target="_blank" rel="noopener">official skills documentation</a>.</p>
 </article>
 
 <!-- LESSON 11 -->
@@ -728,38 +772,68 @@ Report possible bugs with file locations and evidence. Do not edit anything.</co
   <header><span class="tag">Lesson 11</span><span class="time">6 min</span>
     <span class="done-row"><label><input type="checkbox" data-done="11"> Done</label></span>
     <h2>MCP (Model Context Protocol)</h2></header>
-  <p>MCP is an <b>open standard</b> that connects Claude Code to external tools and data sources. Claude automatically understands when to use those tools. A lot of context lives outside your codebase (databases, productivity apps, public repositories), and MCP bridges that gap.</p>
-  <h3>Examples</h3>
+  <p><b>Model Context Protocol (MCP)</b> is an open standard for connecting AI applications to external tools and data sources. In Claude Code, an MCP server can expose capabilities that help Claude work with information outside the repository, such as issue trackers, documentation or databases.</p>
+  <div class="callout"><b>Why it matters:</b> the information needed for a task may live outside your code. MCP gives Claude a structured way to access a connected service instead of relying only on information pasted into the conversation.</div>
+  <h3>Tools and servers</h3>
+  <ol>
+    <li><b>Server:</b> provides capabilities for a service or data source.</li>
+    <li><b>Tool:</b> an operation the server makes available, such as looking up an issue or searching documentation.</li>
+    <li><b>Claude Code:</b> connects to configured servers and can choose an appropriate tool when it helps answer a request, subject to permissions and availability.</li>
+  </ol>
+  <p>A tool call can read data or perform an action, depending on what the server offers. The result comes back to Claude for the current task. Connection alone does not guarantee that Claude will pick the right tool, that the data is current, or that every requested operation is permitted.</p>
+  <h3>Examples of MCP use</h3>
   <div class="terminal-example">
   <ul>
-    <li>A <b>Linear</b> MCP server brings in your team's issue details.</li>
-    <li>A docs server like <b>Context7</b> gives up-to-date documentation for a dependency.</li>
+    <li>An issue-tracker server can retrieve details of a task your team is discussing.</li>
+    <li>A documentation server such as <b>Context7</b> can help find relevant library documentation.</li>
+    <li>A database server may provide tools for inspecting or querying data, subject to its permissions.</li>
   </ul>
   </div>
-  <h3>Adding and managing servers</h3>
-  <pre><button class="copy">Copy</button><code>claude mcp add ...</code></pre>
-  <ul>
-    <li><b>HTTP servers:</b> remote services hosted by the provider, connected over the network.</li>
-    <li><b>Stdio servers:</b> local processes on your machine.</li>
-    <li><code>/mcp</code> inside a session shows what is connected and its status, and lets you disable servers you do not need.</li>
-  </ul>
-  <h3>Scoping</h3>
+  <p>For example, after connecting a documentation server, you might ask:</p>
+  <pre><button class="copy">Copy</button><code>Find the current documentation for the library used in this project.
+Summarize the relevant API and include links to the sources.</code></pre>
+  <h3>Adding a server</h3>
+  <p>Run <code>claude mcp add</code> in your terminal, outside the Claude conversation. Choose a server and follow its own installation and authentication instructions. The two main transports in the course are:</p>
   <div class="tbl"><table>
-    <thead><tr><th>Scope</th><th>Availability</th></tr></thead>
+    <thead><tr><th>Transport</th><th>How it connects</th><th>Typical use</th></tr></thead>
     <tbody>
-      <tr><td><b>Local</b></td><td>Current project only, just for you</td></tr>
-      <tr><td><b>User</b></td><td>All your projects</td></tr>
-      <tr><td><b>Project</b></td><td>A <code>.mcp.json</code> file checked into version control, so everyone on the codebase gets the same servers</td></tr>
+      <tr><td><b>HTTP</b></td><td>Connects over the network to an MCP endpoint.</td><td>A remote service hosted by a provider or your organization.</td></tr>
+      <tr><td><b>Stdio</b></td><td>Starts a local process and communicates through its standard input and output.</td><td>A local tool or server running on your machine.</td></tr>
     </tbody>
   </table></div>
-  <h3>Context costs</h3>
+  <p>These are syntax examples, not ready-to-run server addresses or packages. Replace the placeholders with details from a server you trust:</p>
+  <pre><button class="copy">Copy</button><code>claude mcp add --transport http &lt;name&gt; &lt;server-url&gt;
+claude mcp add --transport stdio &lt;name&gt; -- &lt;command&gt; [arguments]</code></pre>
+  <p>For stdio, <code>--</code> separates Claude Code's options from the command and arguments used to start the server. Authentication, runtime requirements and available tools vary by server; adding its configuration does not necessarily mean it is connected or authorized.</p>
+  <h3>Checking and managing connections</h3>
+  <p>Inside a Claude Code session, open the MCP panel to inspect servers, check their status, authenticate when needed, and disable or reconnect a server:</p>
+  <pre><button class="copy">Copy</button><code>/mcp</code></pre>
+  <p>From the terminal, you can also list configurations or inspect one server:</p>
+  <pre><button class="copy">Copy</button><code>claude mcp list
+claude mcp get &lt;name&gt;</code></pre>
+  <p>If a server fails, check its connection status, authentication, required runtime and provider instructions. If it is unnecessary for the current work, disable it rather than assuming it is harmless or that it must always be connected.</p>
+  <h3>Choose a scope</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Scope</th><th>Availability</th><th>When to use it</th></tr></thead>
+    <tbody>
+      <tr><td><b>Local</b></td><td>Only you, in the current project; the default scope.</td><td>Try a server for one project without sharing its configuration.</td></tr>
+      <tr><td><b>User</b></td><td>Only you, across your projects.</td><td>Reuse a personal integration across repositories.</td></tr>
+      <tr><td><b>Project</b></td><td>Configuration is stored in the project's <code>.mcp.json</code>.</td><td>Share a common server configuration through version control.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Use <code>--scope local</code>, <code>--scope user</code>, or <code>--scope project</code> when adding a server. A shared file distributes configuration, not each person's credentials or access: team members may still need to approve and authenticate the server.</p>
+  <div class="callout"><b>Protect access:</b> trust the server and review its permissions before connecting. Do not commit credentials or tokens in <code>.mcp.json</code>. External content can also contain misleading instructions, so verify tool results before acting on them.</div>
+  <h3>Context costs and tool search</h3>
+  <p>Server instructions, available tool information and tool results can consume context. Use <code>/mcp</code> to review connections and disable servers that are not useful for the task.</p>
+  <p>Current Claude Code documentation says <b>tool search is on by default</b> in supported configurations. It defers full tool definitions and discovers relevant tools when needed, although discovery information and returned results still have a context cost. Availability and configuration can vary by version, model or environment.</p>
+  <p>The older video mentions a 10% threshold. That threshold applies to the configurable <code>auto</code> tool-search mode, rather than describing every current default. Check the documentation for your version before relying on a particular threshold.</p>
+  <h3>CLIs, skills and MCP</h3>
   <ul>
-    <li>Servers add tool names and instructions to context even when idle. Run <code>/mcp</code> and disable what you are not using.</li>
-    <li>Tool search is on by default, so full MCP tool definitions stay out of context until needed.</li>
-    <li>If a tool has a CLI equivalent (<code>gh</code> for GitHub, <code>aws</code> for AWS), the CLI is more context-efficient.</li>
-    <li>Pair a server with a <b>Skill</b> that teaches Claude to use its tools well; only the skill's name and description sit in context until it is needed.</li>
+    <li><b>CLI:</b> a command-line tool such as <code>gh</code> or <code>aws</code> may be more context-efficient for a supported task because it does not require persistent MCP tool definitions. Check that the CLI has the capability and permissions you need.</li>
+    <li><b>Skill:</b> reusable instructions can teach Claude how to use a CLI or a server effectively. By default, a skill's description supports discovery while its full instructions load when used.</li>
+    <li><b>MCP:</b> provides structured tools and integration with external services. Choose it when those capabilities fit the task; it is not automatically better for every workflow.</li>
   </ul>
-  <p class="recap"><b>Recap:</b> add servers with <code>claude mcp add</code>, scope them with <code>.mcp.json</code> for your team, and disable servers you are not using.</p>
+  <p class="recap"><b>Recap:</b> connect a trusted server, choose its transport and scope, check its status and permissions, and manage its context cost. See the <a href="https://code.claude.com/docs/en/mcp" target="_blank" rel="noopener">official MCP documentation</a> for current setup details.</p>
 </article>
 
 <!-- LESSON 12 -->
@@ -767,29 +841,40 @@ Report possible bugs with file locations and evidence. Do not edit anything.</co
   <header><span class="tag">Lesson 12</span><span class="time">6 min</span>
     <span class="done-row"><label><input type="checkbox" data-done="12"> Done</label></span>
     <h2>Hooks</h2></header>
-  <p>Hooks run commands at specific points in Claude Code's lifecycle. Unlike everything else in the course, hooks are <b>deterministic: they always run</b>. A CLAUDE.md line telling Claude to run Prettier after edits works most of the time; a hook makes it happen every time.</p>
+  <p>Hooks let Claude Code run configured actions at specific points in its lifecycle. Unlike an instruction that Claude must remember to follow, a hook is triggered by the application's event and matcher, not by the model deciding to run it.</p>
+  <div class="callout"><b>Important correction:</b> a hook runs when its configured event occurs and its matcher applies, not after every possible file change. An edit made through a shell command does not trigger a hook matching only the <code>Edit</code> and <code>Write</code> tools.</div>
+  <p>Hooks still need correct configuration, permission to run, and a working command. They can fail, be disabled, or miss actions outside their event and matcher. Test them and check their errors rather than treating a hook as a universal guarantee.</p>
   <h3>Common uses</h3>
   <ul>
-    <li>Auto-format after file edits</li>
-    <li>Log every executed command for compliance</li>
-    <li>Block dangerous operations, like modifying production files</li>
-    <li>Notify yourself when Claude finishes a task</li>
+    <li>Format files after matching edit tools complete.</li>
+    <li>Record selected tool calls for an audit trail.</li>
+    <li>Block matched tool calls that violate a policy.</li>
+    <li>Respond to a notification or the end of a Claude response.</li>
   </ul>
-  <h3>Events and configuration</h3>
-  <p>Configure hooks in <code>settings.json</code>: pick an event, optionally a matcher for which tools it applies to, and a command. <code>/hooks</code> opens a read-only list so you can confirm a new hook shows up.</p>
+  <h3>Events, matchers and handlers</h3>
+  <p>A command hook configuration has three parts: choose an <b>event</b>, optionally filter it with a <b>matcher</b>, and define the <b>command</b> to run when they match. Hooks are configured in settings files; the event determines what input the handler receives and whether it can affect the action.</p>
+  <div class="flow">
+    <div class="step">Event<small>lifecycle point</small></div><span class="arrow">→</span>
+    <div class="step">Matcher<small>filter tool or event</small></div><span class="arrow">→</span>
+    <div class="step">Handler<small>run configured action</small></div>
+  </div>
   <div class="tbl"><table>
     <thead><tr><th>Event</th><th>Runs</th></tr></thead>
     <tbody>
       <tr><td><code>PreToolUse</code></td><td>Before a tool call</td></tr>
-      <tr><td><code>PostToolUse</code></td><td>After a tool call completes</td></tr>
+      <tr><td><code>PostToolUse</code></td><td>After a tool call succeeds</td></tr>
+      <tr><td><code>PostToolUseFailure</code></td><td>After a tool call fails</td></tr>
       <tr><td><code>UserPromptSubmit</code></td><td>When you submit a prompt, before Claude processes it</td></tr>
       <tr><td><code>Stop</code></td><td>When Claude finishes responding</td></tr>
       <tr><td><code>Notification</code></td><td>When Claude sends a notification</td></tr>
     </tbody>
   </table></div>
   <p class="note">These are just a few; Claude Code supports many more. See the <a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">hooks reference</a>.</p>
+  <p>After configuring a hook, inspect the read-only list in a Claude Code session:</p>
+  <pre><button class="copy">Copy</button><code>/hooks</code></pre>
+  <p>Find the event and confirm the matcher and command. Seeing a hook in the list does not prove that its command succeeds; test the event as well.</p>
   <h3>Example: auto-format with Prettier</h3>
-  <p>A <code>PostToolUse</code> hook with matcher <code>Edit|Write</code> in <code>.claude/settings.json</code> (needs <code>jq</code>):</p>
+  <p>This illustrative <code>PostToolUse</code> hook in <code>.claude/settings.json</code> matches successful <code>Edit</code> and <code>Write</code> tool calls, extracts the file path from the hook input, and runs Prettier. It requires a POSIX-compatible shell, <code>jq</code>, Node.js and the project's Prettier setup; use a platform-appropriate script on Windows.</p>
   <pre><button class="copy">Copy</button><code>{
   "hooks": {
     "PostToolUse": [
@@ -798,28 +883,34 @@ Report possible bugs with file locations and evidence. Do not edit anything.</co
         "hooks": [
           {
             "type": "command",
-            "command": "file=$(jq -r '.tool_input.file_path') &amp;&amp; npx prettier --write -- \"$file\""
+            "command": "file=$(jq -er '.tool_input.file_path // empty') &amp;&amp; npx prettier --write --ignore-unknown -- \"$file\""
           }
         ]
       }
     ]
   }
 }</code></pre>
-  <p>Test it: ask Claude to edit a file and check that it was reformatted.</p>
+  <ol>
+    <li>Check the configuration with <code>/hooks</code>, then ask Claude to modify a suitable file using an <code>Edit</code> or <code>Write</code> tool.</li>
+    <li>Inspect the resulting file and any hook output to confirm formatting actually succeeded.</li>
+    <li>Remember that a shell edit, such as a <code>sed</code> command, is a different tool call and does not match <code>Edit|Write</code>.</li>
+  </ol>
+  <p><code>--ignore-unknown</code> tells Prettier to skip file types it does not recognize. Review the formatter's behavior and dependencies before enabling a shared hook: running a formatter changes files.</p>
   <h3>Blocking with PreToolUse</h3>
-  <p>The hook receives the tool name and input as JSON on stdin; the exit code decides what happens.</p>
+  <p>A <code>PreToolUse</code> command hook receives information about the pending tool call as JSON on standard input. It can inspect the tool name and arguments before the call runs. For this event, the command's exit code controls the following behavior:</p>
   <div class="tbl"><table>
     <thead><tr><th>Exit code</th><th>Result</th></tr></thead>
     <tbody>
-      <tr><td><code>0</code></td><td>Proceed normally</td></tr>
+      <tr><td><code>0</code></td><td>No blocking decision from the exit code; the normal permission flow still applies.</td></tr>
       <tr><td><code>2</code></td><td>Block the action. The stderr message goes back to Claude so it knows why and can adjust</td></tr>
       <tr><td>Anything else</td><td>Non-blocking error shown to you; nothing is stopped</td></tr>
     </tbody>
   </table></div>
-  <p>Use it for rules that must be <i>guaranteed</i>: block writes to a production config directory, block bash commands containing <code>rm -rf</code>, block commits to main.</p>
+  <p>A policy hook can reject a matched call and explain the reason on standard error. Match all relevant tools and test realistic variants: a simple string check is not a comprehensive safety boundary, and a tool event hook does not control changes made outside Claude Code.</p>
   <h3>Sharing with your team</h3>
-  <p>Hooks in <code>.claude/settings.json</code> are project-level and can be checked into the repo. Use the <code>CLAUDE_PROJECT_DIR</code> environment variable in commands to reference scripts in your project so they work from any working directory.</p>
-  <p class="recap"><b>Rule of thumb:</b> if something needs to happen every time without fail, do not put it in a prompt. Put it in a hook.</p>
+  <p>Hooks in <code>.claude/settings.json</code> are project-level and can be checked into the repo. Team members receive the configuration, but still need compatible tools, permissions and any required dependencies. Review shared commands before running them.</p>
+  <p>Use the <code>CLAUDE_PROJECT_DIR</code> environment variable to locate project scripts independently of Claude's current working directory. Write the command for the shell and operating systems your team actually uses.</p>
+  <p class="recap"><b>Recap:</b> hooks automate actions for matching lifecycle events; use <code>PostToolUse</code> for work after a successful call and <code>PreToolUse</code> for checks before one. Verify the matcher, dependencies, permissions and failure behavior.</p>
 </article>
 
 <!-- CHEAT SHEET -->
