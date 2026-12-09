@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>AI Fluency: Framework &amp; Foundations Notes</title>
+    <meta name="claude:search"
+        content="Multi-page study notes site for the Claude Academy course AI Fluency: Framework and Foundations. Eight pages covering the 4D framework (Delegation, Description, Discernment, Diligence) with workflow diagrams, generative AI basics, prompting, exercises and YouTube lesson links. Includes dark mode and page navigation.">
+    <style>
+        :root {
+            --bg: #faf9f5;
+            --panel: #fff;
+            --ink: #1f1e1d;
+            --muted: #6b6963;
+            --line: #e7e4dc;
+            --ac: #c15f3c;
+            --soft: #f6e6de;
+            --code: #f1efe8;
+            --ok: #3b7a57;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px)
+        }
+
+        @media (prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #1b1a18;
+                --panel: #242321;
+                --ink: #ece9e1;
+                --muted: #a29e94;
+                --line: #38362f;
+                --ac: #e08a67;
+                --soft: #3a2a22;
+                --code: #2d2b27;
+                --ok: #6fbf8f
+            }
+        }
+
+        :root[data-theme="dark"] {
+            --bg: #1b1a18;
+            --panel: #242321;
+            --ink: #ece9e1;
+            --muted: #a29e94;
+            --line: #38362f;
+            --ac: #e08a67;
+            --soft: #3a2a22;
+            --code: #2d2b27;
+            --ok: #6fbf8f
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+            height: 100%
+        }
+
+        body {
+            margin: 0;
+            min-height: 100%;
+            background: var(--bg);
+            color: var(--ink);
+            font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            overflow-wrap: break-word
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0 0 auto;
+            height: env(safe-area-inset-top, 0px);
+            background: var(--bg);
+            z-index: 50
+        }
+
+        a {
+            color: var(--ac)
+        }
+
+        code {
+            font-family: ui-monospace, Menlo, monospace;
+            font-size: .88em;
+            background: var(--code);
+            padding: .1em .35em;
+            border-radius: 5px
+        }
+
+        .top {
+            position: sticky;
+            top: env(safe-area-inset-top, 0px);
+            z-index: 40;
+            background: var(--bg);
+            border-bottom: 1px solid var(--line)
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 8px 16px
+        }
+
+        .brand {
+            font-weight: 700;
+            white-space: nowrap
+        }
+
+        .brand span {
+            color: var(--ac)
+        }
+
+        .tabs {
+            display: none
+        }
+
+        .sp {
+            flex: 1
+        }
+
+        .menu {
+            display: none
+        }
+
+        .tabs a {
+            white-space: nowrap;
+            padding: 6px 12px;
+            border-radius: 99px;
+            text-decoration: none;
+            color: var(--ink);
+            font-size: 14.5px
+        }
+
+        .tabs a:hover {
+            background: var(--soft)
+        }
+
+        .tabs a.on {
+            background: var(--ac);
+            color: #fff;
+            font-weight: 600
+        }
+
+        .btn {
+            border: 1px solid var(--line);
+            background: var(--panel);
+            color: var(--ink);
+            border-radius: 10px;
+            padding: 6px 11px;
+            font: inherit;
+            font-size: 14px;
+            cursor: pointer
+        }
+
+        .row {
+            max-width: 1240px
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 260px minmax(0, 1fr);
+            max-width: 1240px;
+            margin: 0 auto
+        }
+
+        main {
+            max-width: 900px;
+            min-width: 0;
+            padding: 30px 32px 80px
+        }
+
+        nav.side {
+            position: sticky;
+            top: calc(52px + env(safe-area-inset-top, 0px));
+            align-self: start;
+            height: calc(100vh - 52px);
+            height: calc(100dvh - 52px);
+            overflow: auto;
+            padding: 16px 12px 40px;
+            background: var(--panel);
+            border-right: 1px solid var(--line)
+        }
+
+        nav.side .grp {
+            margin: 14px 8px 4px;
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--muted);
+            font-weight: 600
+        }
+
+        nav.side a {
+            display: block;
+            padding: 7px 10px;
+            border-radius: 9px;
+            text-decoration: none;
+            color: var(--ink);
+            font-size: 14.5px;
+            line-height: 1.3
+        }
+
+        nav.side a small {
+            display: block;
+            color: var(--muted);
+            font-size: 12px
+        }
+
+        nav.side a:hover {
+            background: var(--soft)
+        }
+
+        nav.side a.on {
+            background: var(--soft);
+            color: var(--ac);
+            font-weight: 600
+        }
+
+        nav.side a.seen span::after {
+            content: " ✓";
+            color: var(--ok)
+        }
+
+        .scrim {
+            display: none;
+            position: fixed;
+            inset: calc(52px + env(safe-area-inset-top, 0px)) 0 0 0;
+            background: rgba(0, 0, 0, .4);
+            z-index: 25
+        }
+
+        .scrim.show {
+            display: block
+        }
+
+        @media (max-width:900px) {
+            .layout {
+                display: block
+            }
+
+            nav.side {
+                position: fixed;
+                top: calc(52px + env(safe-area-inset-top, 0px));
+                left: 0;
+                bottom: 0;
+                width: min(290px, 86vw);
+                height: auto;
+                z-index: 30;
+                transform: translateX(-100%);
+                transition: transform .2s
+            }
+
+            nav.side.open {
+                transform: none;
+                box-shadow: 6px 0 30px rgba(0, 0, 0, .18)
+            }
+
+            .menu {
+                display: inline-block
+            }
+
+            main {
+                padding: 24px 16px 80px
+            }
+        }
+
+        @media print {
+            nav.side {
+                display: none
+            }
+        }
+
+        .pg {
+            display: none
+        }
+
+        .pg.on {
+            display: block
+        }
+
+        h1 {
+            font-size: clamp(28px, 4vw, 40px);
+            line-height: 1.15;
+            margin: 0 0 10px;
+            letter-spacing: -.02em
+        }
+
+        h2 {
+            font-size: 23px;
+            margin: 30px 0 10px
+        }
+
+        h3 {
+            font-size: 17px;
+            margin: 20px 0 6px
+        }
+
+        p {
+            margin: 0 0 12px
+        }
+
+        ul,
+        ol {
+            padding-left: 22px;
+            margin: 0 0 14px
+        }
+
+        li {
+            margin: 4px 0
+        }
+
+        li::marker {
+            color: var(--ac)
+        }
+
+        .lead {
+            color: var(--muted);
+            font-size: 17px;
+            max-width: 64ch
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 20px 22px;
+            margin: 14px 0
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px
+        }
+
+        .grid a.card {
+            text-decoration: none;
+            color: var(--ink);
+            margin: 0
+        }
+
+        .grid a.card:hover {
+            border-color: var(--ac)
+        }
+
+        .grid b {
+            color: var(--ac)
+        }
+
+        .grid small {
+            display: block;
+            color: var(--muted)
+        }
+
+        .chip {
+            display: inline-block;
+            background: var(--soft);
+            color: var(--ac);
+            border-radius: 99px;
+            padding: 2px 11px;
+            font-size: 13px;
+            font-weight: 600;
+            margin: 0 6px 6px 0
+        }
+
+        .vid {
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
+            margin: 4px 8px 8px 0;
+            padding: 8px 14px;
+            border: 1px solid var(--ac);
+            background: var(--soft);
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14.5px
+        }
+
+        .vid small {
+            font-weight: 400;
+            color: var(--muted)
+        }
+
+        .call {
+            border-left: 3px solid var(--ac);
+            background: var(--soft);
+            border-radius: 0 10px 10px 0;
+            padding: 12px 16px;
+            margin: 14px 0
+        }
+
+        .call b:first-child {
+            color: var(--ac)
+        }
+
+        .try {
+            border-color: var(--ok);
+            background: color-mix(in srgb, var(--ok) 12%, transparent)
+        }
+
+        .try b:first-child {
+            color: var(--ok)
+        }
+
+        .tbl {
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            margin: 10px 0 16px
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 14.5px
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 9px 14px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top
+        }
+
+        th {
+            background: var(--code);
+            font-size: 12.5px;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            color: var(--muted)
+        }
+
+        tr:last-child td {
+            border-bottom: 0
+        }
+
+        pre {
+            background: var(--code);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 14px 16px;
+            overflow: auto;
+            font-size: 13.5px;
+            white-space: pre-wrap;
+            margin: 10px 0 16px
+        }
+
+        .dg {
+            overflow-x: auto;
+            margin: 14px 0;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 10px
+        }
+
+        .dg svg {
+            display: block;
+            min-width: 600px;
+            width: 100%;
+            height: auto
+        }
+
+        .dg .bx {
+            fill: var(--soft);
+            stroke: var(--ac);
+            stroke-width: 1.5
+        }
+
+        .dg .bx2 {
+            fill: var(--code);
+            stroke: var(--line);
+            stroke-width: 1.5
+        }
+
+        .dg text {
+            fill: var(--ink);
+            font: 600 13px -apple-system, Segoe UI, Arial, sans-serif;
+            text-anchor: middle
+        }
+
+        .dg text.s {
+            font-weight: 400;
+            font-size: 11px;
+            fill: var(--muted)
+        }
+
+        .dg path {
+            fill: none;
+            stroke: var(--muted);
+            stroke-width: 1.6
+        }
+
+        .dg .lp {
+            stroke: var(--ac);
+            stroke-dasharray: 5 4
+        }
+
+        .dg polygon {
+            fill: var(--muted)
+        }
+
+        .cap {
+            font-size: 13px;
+            color: var(--muted);
+            margin: -8px 0 14px
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 34px;
+            padding-top: 16px;
+            border-top: 1px dashed var(--line)
+        }
+
+        .nav a {
+            text-decoration: none;
+            font-weight: 600
+        }
+
+        @media (max-width:560px) {
+            body {
+                font-size: 15.5px
+            }
+
+            .brand {
+                display: none
+            }
+
+            h2 {
+                font-size: 21px
+            }
+
+            th,
+            td {
+                padding: 8px 10px
+            }
+
+            table {
+                font-size: 13.5px
+            }
+        }
+
+        @media print {
+
+            .top,
+            .nav {
+                display: none
+            }
+
+            .pg {
+                display: block;
+                break-after: page
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="top">
+        <div class="row"><button class="btn menu" id="mb" aria-label="Open menu">☰</button>
+            <div class="brand">AI Fluency <span>Notes</span></div>
+            <nav class="tabs" id="tabs"></nav>
+            <div class="sp"></div><button class="btn" id="tb">Dark</button>
+        </div>
+    </div>
+    <div class="layout">
+        <nav class="side" id="side"></nav>
+        <main>
+
+            <section class="pg" id="p-home">
+                <h1>AI Fluency: Framework &amp; Foundations</h1>
+                <p class="lead">Notes on the 14-lesson Claude Academy course (about 4 hours). Working well with AI is a
+                    skill, built on four competencies: <b>Delegation, Description, Discernment and Diligence</b>.</p>
+                <span class="chip">14 lessons</span><span class="chip">8 note pages</span><span class="chip">Notes as of
+                    Dec 2026</span>
+                <p><a class="vid" href="https://www.youtube.com/watch?v=-UN9sNqQ0t4" target="_blank" rel="noopener">▶
+                        Course trailer <small>YouTube, Anthropic</small></a></p>
+                <h2>The framework at a glance</h2>
+                <div class="dg"
+                    data-f="Delegation~what to do with AI|Description~say what you need|Discernment~judge what you get|Diligence~own the result"
+                    data-loop="1,2"></div>
+                <p class="cap">Description and Discernment loop inside the work; Delegation and Diligence run before and
+                    after it.</p>
+                <div class="call"><b>Definition.</b> AI Fluency is collaborating with AI in ways that are <b>effective,
+                        efficient, ethical and safe</b>. It outlasts tips and tricks because it is about judgment, not
+                    specific tools.</div>
+                <h2>Pages</h2>
+                <div class="grid">
+                    <a class="card" href="#framework"><b>1 Framework</b><small>Lessons 1–3: modes and the
+                            4Ds</small></a>
+                    <a class="card" href="#genai"><b>2 Generative AI</b><small>Lessons 4–5: how it works,
+                            limits</small></a>
+                    <a class="card" href="#delegation"><b>3 Delegation</b><small>Lessons 6–7: split the work</small></a>
+                    <a class="card" href="#description"><b>4 Description</b><small>Lessons 8–9: prompting</small></a>
+                    <a class="card" href="#discernment"><b>5 Discernment</b><small>Lessons 10–11: evaluate,
+                            loop</small></a>
+                    <a class="card" href="#diligence"><b>6 Diligence</b><small>Lessons 12–13: responsibility</small></a>
+                    <a class="card" href="#workflow"><b>7 Project workflow</b><small>End-to-end diagram</small></a>
+                    <a class="card" href="#practice"><b>8 Practice</b><small>Lesson 14, sources, videos</small></a>
+                </div>
+            </section>
+
+            <section class="pg" id="p-framework">
+                <h1>1 · The AI Fluency Framework</h1>
+                <p class="lead">Lessons 1–3. Focus: collaboration with AI, not AI as technology.</p>
+                <p><a class="vid" href="https://www.youtube.com/watch?v=JpGtOfSgR-c" target="_blank" rel="noopener">▶
+                        Lesson 1 <small>Introduction</small></a><a class="vid"
+                        href="https://www.youtube.com/watch?v=4szRHy_CT7s" target="_blank" rel="noopener">▶ Lesson 2A
+                        <small>Why AI Fluency?</small></a><a class="vid"
+                        href="https://www.youtube.com/watch?v=W4Ua6XFfX9w" target="_blank" rel="noopener">▶ Lesson 2B
+                        <small>The 4D Framework</small></a></p>
+                <h2>Why fluency</h2>
+                <p>Having AI tools doesn’t mean you can use them well or responsibly. Fluency combines <b>skills,
+                        knowledge, insights and values</b>, and it is not memorizing prompts. You leave the course with
+                    a framework, confidence about when and how to use AI, practical collaboration skills, and the
+                    ability to evaluate and share AI-assisted work responsibly.</p>
+                <h2>Three ways to engage with AI</h2>
+                <div class="dg"
+                    data-f="Automation~AI does a task you specify|Augmentation~you and AI think and make together|Agency~AI works for you, set up by you"
+                    data-noarrow="0"></div>
+                <div class="tbl">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Mode</th>
+                                <th>Your role</th>
+                                <th>Example</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><b>Automation</b></td>
+                                <td>Give clear instructions</td>
+                                <td>Reformat a list, summarize a page</td>
+                            </tr>
+                            <tr>
+                                <td><b>Augmentation</b></td>
+                                <td>Co-thinker and editor</td>
+                                <td>Brainstorm, draft, critique together</td>
+                            </tr>
+                            <tr>
+                                <td><b>Agency</b></td>
+                                <td>Configure knowledge and behavior</td>
+                                <td>An assistant set up with your rules that acts independently</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <h2>The 4Ds</h2>
+                <div class="tbl">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>D</th>
+                                <th>Skill</th>
+                                <th>Sub-parts</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><b>Delegation</b></td>
+                                <td>Decide what to do yourself vs. with AI</td>
+                                <td>Problem, Platform, Task</td>
+                            </tr>
+                            <tr>
+                                <td><b>Description</b></td>
+                                <td>Communicate clearly</td>
+                                <td>Product, Process, Performance</td>
+                            </tr>
+                            <tr>
+                                <td><b>Discernment</b></td>
+                                <td>Evaluate critically</td>
+                                <td>Product, Process, Performance</td>
+                            </tr>
+                            <tr>
+                                <td><b>Diligence</b></td>
+                                <td>Act responsibly</td>
+                                <td>Creation, Transparency, Deployment</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="call try"><b>Exercise.</b> Pick (a) marketing emails, (b) dataset analysis for a paper, or
+                    (c) story characters. For each D, answer: what do I keep, how do I brief the AI, how do I judge it,
+                    how do I disclose AI’s role?</div>
+                <p><b>Setup:</b> use a free account at claude.ai, or any chatbot; the principles transfer.</p>
+            </section>
+
+            <section class="pg" id="p-genai">
+                <h1>2 · How generative AI works</h1>
+                <p class="lead">Lessons 4–5. This knowledge strengthens Delegation.</p>
+                <p><a class="vid" href="https://www.youtube.com/watch?v=RyvXxApfHkk" target="_blank" rel="noopener">▶
+                        Lesson 3A <small>What is generative AI?</small></a><a class="vid"
+                        href="https://www.youtube.com/results?search_query=Lesson+3B+Capabilities+%26+limitations+AI+Fluency+Framework+%26+Foundations+Course"
+                        target="_blank" rel="noopener">▶ Lesson 3B <small>search on YouTube</small></a></p>
+                <p>Generative AI <b>creates new content</b>. Older AI might label an email as spam; generative AI writes
+                    one.</p>
+                <h2>From ingredients to answer</h2>
+                <div class="dg"
+                    data-f="Ingredients~transformer, text data, compute|Pre-training~predict what comes next|Fine-tuning~follow instructions, be helpful|Your prompt~lands in the context window|Response~generated as it goes">
+                </div>
+                <div class="tbl">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Stage</th>
+                                <th>What happens</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><b>Pre-training</b></td>
+                                <td>Learns patterns across billions of examples</td>
+                            </tr>
+                            <tr>
+                                <td><b>Fine-tuning</b></td>
+                                <td>Learns instruction-following and helpfulness</td>
+                            </tr>
+                            <tr>
+                                <td><b>Use</b></td>
+                                <td>The model writes text that follows from your prompt; it does not look up a stored
+                                    answer</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>The <b>context window</b> is working memory: the model uses only what fits, unless tools such as web
+                    search add information. Scale also brings <b>emergent capabilities</b>.</p>
+                <h2>Strengths and limits</h2>
+                <div class="tbl">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Strengths</th>
+                                <th>Limits</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Versatile across language tasks</td>
+                                <td>Knowledge cutoff</td>
+                            </tr>
+                            <tr>
+                                <td>Keeps conversational flow</td>
+                                <td>Hallucinations: confident but wrong</td>
+                            </tr>
+                            <tr>
+                                <td>Switches tasks without retraining</td>
+                                <td>Context window limits</td>
+                            </tr>
+                            <tr>
+                                <td>Connects to external tools</td>
+                                <td>Complex reasoning challenges</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="call"><b>Takeaway.</b> Best results pair AI’s breadth with human judgment, creativity and
+                    ethics. Reflect: how does knowing the training process change how you’d check an answer?</div>
+            </section>
+
+            <section class="pg" id="p-delegation">
+                <h1>3 · Delegation</h1>
+                <p class="lead">Lessons 6–7. Not “automate everything”, but the best partnership for each task.</p>
+                <p><a class="vid"
+                        href="https://www.youtube.com/results?search_query=Lesson+4+A+closer+look+at+Delegation+AI+Fluency+Framework+%26+Foundations+Course"
+                        target="_blank" rel="noopener">▶ Lesson 4 <small>search on YouTube</small></a></p>
+                <h2>Delegation workflow</h2>
+                <div class="dg"
+                    data-f="Problem awareness~goal and the work needed|Platform awareness~what can this AI do?|Task delegation~assign each piece">
+                </div>
+                <div class="dg"
+                    data-f="Human~judgment, creativity, values|Together~brainstorm, draft, critique|AI~well-specified, repeatable work"
+                    data-noarrow="1"></div>
+                <p class="cap">Good delegation needs domain expertise plus understanding of AI capability.</p>
+                <div class="call try"><b>Exercise: delegation plan.</b> Pick a small task. Ask Claude to help decide
+                    what to delegate, and have a real back-and-forth: what does a good result look like, what pieces of
+                    work exist, which need your judgment?</div>
+                <h2>Project planning (lesson 7)</h2>
+                <ol>
+                    <li><b>Choose</b> a multi-step project doable in about 1 hour that you care about (presentation,
+                        explainer post, pitch, tech summary, dataset analysis, story outline, site structure, learning
+                        plan).</li>
+                    <li><b>Vision:</b> have Claude interview you until success is clear.</li>
+                    <li><b>Break down</b> tasks; for each, ask which skills it needs, what is uniquely human, what AI
+                        does well, where collaboration helps.</li>
+                    <li><b>Save the plan</b> for the Description, Discernment and Diligence work.</li>
+                </ol>
+            </section>
+
+            <section class="pg" id="p-description">
+                <h1>4 · Description &amp; prompting</h1>
+                <p class="lead">Lessons 8–9. AI can’t read your mind; it is a partner, not a vending machine.</p>
+                <p><a class="vid"
+                        href="https://www.youtube.com/results?search_query=Lesson+6+A+closer+look+at+Description+AI+Fluency+Framework+%26+Foundations+Course"
+                        target="_blank" rel="noopener">▶ Lesson 6 <small>search on YouTube</small></a></p>
+                <div class="dg"
+                    data-f="Product~what you want: output, format, audience|Process~how to approach it|Performance~how it behaves with you">
+                </div>
+                <h2>Six prompting techniques</h2>
+                <div class="tbl">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Technique</th>
+                                <th>Do this</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><b>Give context</b></td>
+                                <td>What, why, background</td>
+                            </tr>
+                            <tr>
+                                <td><b>Show examples</b></td>
+                                <td>Demonstrate the style or format</td>
+                            </tr>
+                            <tr>
+                                <td><b>Specify constraints</b></td>
+                                <td>Format, length, requirements</td>
+                            </tr>
+                            <tr>
+                                <td><b>Break into steps</b></td>
+                                <td>Guide multi-step reasoning</td>
+                            </tr>
+                            <tr>
+                                <td><b>Think first</b></td>
+                                <td>Give it room to work it out</td>
+                            </tr>
+                            <tr>
+                                <td><b>Role or tone</b></td>
+                                <td>Say how it should communicate</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p><b>Secret weapon:</b> ask the AI to improve your prompt. Prompting is iterative.</p>
+                <pre>Illustrative: "I'm writing a post for first-year students about X. Tone: friendly,
+no jargon. Under 150 words. Here is one I liked: [...]. Think about the main point
+first, then draft. Ask me one question if anything is unclear."</pre>
+                <div class="call try"><b>Exercise: Bad Prompt Makeover.</b> Ask Claude for weak prompts, fix each with
+                    Product, Process, Performance, get feedback. After ~5 minutes swap roles.</div>
+            </section>
+
+            <section class="pg" id="p-discernment">
+                <h1>5 · Discernment &amp; the loop</h1>
+                <p class="lead">Lessons 10–11. Discernment is the flip side of Description.</p>
+                <div class="dg"
+                    data-f="Product~accurate, relevant, coherent?|Process~sound reasoning, no gaps?|Performance~was its behavior helpful?">
+                </div>
+                <h2>The Description–Discernment loop</h2>
+                <div class="dg"
+                    data-f="Describe~product, process, performance|AI responds~output and approach|Discern~judge all three|Refine~give feedback, iterate|Integrate~add your expertise, decide"
+                    data-loop="1,4"></div>
+                <p class="cap">Repeat per task until done; you make the final decisions and take responsibility.</p>
+                <div class="call try"><b>Exercise: Expert Discernment.</b> In a topic you know, ask for three
+                    explanations. Judge each on the three types, name best and worst with reasons, co-create an improved
+                    one, then reflect on how expertise helped you spot errors.</div>
+                <h2>Quick review checklist</h2>
+                <ul>
+                    <li>Do facts match what I know or can verify?</li>
+                    <li>Did it follow my instructions and constraints?</li>
+                    <li>Any skipped steps or confident guesses?</li>
+                    <li>Was the tone and level right for the audience?</li>
+                </ul>
+                <p><b>Reflect:</b> which type is hardest for you, and what signals should trigger closer scrutiny?</p>
+            </section>
+
+            <section class="pg" id="p-diligence">
+                <h1>6 · Diligence &amp; conclusion</h1>
+                <p class="lead">Lessons 12–13. The ethical and safety side of the 4Ds.</p>
+                <p><a class="vid"
+                        href="https://www.youtube.com/results?search_query=12+A+closer+look+at+Diligence+AI+Fluency+Framework+%26+Foundations+Claude+course"
+                        target="_blank" rel="noopener">▶ Diligence <small>search on YouTube</small></a><a class="vid"
+                        href="https://www.youtube.com/results?search_query=Conclusion+AI+Fluency+Framework+%26+Foundations+Course+Anthropic"
+                        target="_blank" rel="noopener">▶ Conclusion <small>search on YouTube</small></a></p>
+                <div class="dg"
+                    data-f="Creation~choose systems and data wisely|Transparency~be open about AI’s role|Deployment~verify and vouch for it">
+                </div>
+                <p>Expectations differ for personal, academic and professional contexts; you must know and meet them.
+                </p>
+                <h2>Writing a diligence statement</h2>
+                <ol>
+                    <li><b>Format:</b> name the AI, what it helped with, that you reviewed everything, and that you own
+                        the result.</li>
+                    <li><b>Reflect:</b> which tools and what data (Creation)? Who is the audience (Transparency)? How
+                        did you verify (Deployment)?</li>
+                    <li><b>Draft</b> with Claude: tools, contribution, review process, responsibility, context.</li>
+                    <li><b>Place</b> it in the project: footer, appendix or metadata.</li>
+                </ol>
+                <pre>Template: "I used [AI] for [tasks]. I reviewed all AI-generated content, and the
+final work reflects my understanding. I take full responsibility for its accuracy."</pre>
+                <h2>Conclusion</h2>
+                <ul>
+                    <li>Fluency comes from practice, not overnight mastery.</li>
+                    <li>Your expertise stays the foundation of good Delegation.</li>
+                    <li>The framework is built to stay useful as AI evolves.</li>
+                </ul>
+            </section>
+
+            <section class="pg" id="p-workflow">
+                <h1>7 · End-to-end project workflow</h1>
+                <p class="lead">How all four Ds fit one real project.</p>
+                <div class="dg"
+                    data-f="1 Delegate~choose project, split tasks|2 Describe~brief the AI|3 Discern~evaluate output|4 Refine~loop per task|5 Diligence~statement, verify, share"
+                    data-loop="1,3"></div>
+                <h2>Checklist by stage</h2>
+                <div class="tbl">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Stage</th>
+                                <th>Ask yourself</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><b>Delegate</b></td>
+                                <td>What does success look like? Which tasks are mine, shared, AI’s?</td>
+                            </tr>
+                            <tr>
+                                <td><b>Describe</b></td>
+                                <td>Did I state product, process and performance?</td>
+                            </tr>
+                            <tr>
+                                <td><b>Discern</b></td>
+                                <td>Is it correct, well reasoned and well behaved?</td>
+                            </tr>
+                            <tr>
+                                <td><b>Refine</b></td>
+                                <td>What specific feedback closes the gap?</td>
+                            </tr>
+                            <tr>
+                                <td><b>Diligence</b></td>
+                                <td>Have I verified it, disclosed AI’s role and accepted responsibility?</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="pg" id="p-practice">
+                <h1>8 · Practice, sources, videos</h1>
+                <h2>Lesson 14: additional activities</h2>
+                <ul>
+                    <li><b>Personal fluency plan:</b> rate each D (novice, developing, confident), pick 1–2, set
+                        activities, schedule and progress signs.</li>
+                    <li><b>Prompt and pattern library:</b> templates for 5–10 recurring tasks, notes on what works,
+                        example outputs.</li>
+                    <li><b>Game night:</b> swap riddles, co-operative crosswords, word association, Twenty Questions,
+                        collaborative stories, role-play, concepts and constraints. They train precise Description and
+                        sharp Discernment.</li>
+                </ul>
+                <h2>Videos</h2>
+                <p><a class="vid" href="https://www.youtube.com/watch?v=-UN9sNqQ0t4" target="_blank" rel="noopener">▶
+                        Trailer</a><a class="vid" href="https://www.youtube.com/watch?v=JpGtOfSgR-c" target="_blank"
+                        rel="noopener">▶ Lesson 1</a><a class="vid" href="https://www.youtube.com/watch?v=4szRHy_CT7s"
+                        target="_blank" rel="noopener">▶ Lesson 2A</a><a class="vid"
+                        href="https://www.youtube.com/watch?v=W4Ua6XFfX9w" target="_blank" rel="noopener">▶ Lesson
+                        2B</a><a class="vid" href="https://www.youtube.com/watch?v=RyvXxApfHkk" target="_blank"
+                        rel="noopener">▶ Lesson 3A</a></p>
+                <p class="cap">Other lessons link to YouTube searches because I couldn’t confirm their direct links.</p>
+                <h2>Sources</h2>
+                <p><a href="https://academy.claude.com/courses/ai-fluency-framework-foundations" target="_blank"
+                        rel="noopener">Course home</a> · <a
+                        href="https://www-cdn.anthropic.com/334975cdec18f744b4fa511dc8518bd8d119d29d.pdf"
+                        target="_blank" rel="noopener">Framework summary PDF</a> · <a
+                        href="https://www-cdn.anthropic.com/0e37fa9da01fab7a5478a2194d352027794c1b89.pdf"
+                        target="_blank" rel="noopener">Course diligence statement</a></p>
+                <p class="cap">Opened 2026-12-09. Quiz and badge not covered. Framework by Dakan and Feller, ©
+                    Anthropic, CC BY-NC-SA 4.0.</p>
+            </section>
+
+            <div class="nav"><a id="prev" href="#home"></a><a id="next" href="#home"></a></div>
+        </main>
+    </div>
+    <div class="scrim" id="scrim"></div>
+    <script>
+        (function () {
+            var R = document.documentElement, P = [['home', 'Home'], ['framework', 'Framework'], ['genai', 'Generative AI'], ['delegation', 'Delegation'], ['description', 'Description'], ['discernment', 'Discernment'], ['diligence', 'Diligence'], ['workflow', 'Workflow'], ['practice', 'Practice']];
+            var tabs = document.getElementById('tabs');
+            P.forEach(function (p) { var a = document.createElement('a'); a.href = '#' + p[0]; a.textContent = p[1]; a.id = 't-' + p[0]; tabs.appendChild(a) });
+            function K(n, e) { return document.createElementNS('http://www.w3.org/2000/svg', n) }
+            function at(e, o) { for (var k in o) e.setAttribute(k, o[k]); return e }
+            function flow(el) {
+                var L = el.dataset.f.split('|'), n = L.length, W = 760, g = 34, bw = (W - (n - 1) * g) / n, bh = 64, H = el.dataset.loop ? 130 : 100, y = 14;
+                var s = at(K('svg'), { viewBox: '0 0 ' + W + ' ' + H, role: 'img' }), na = el.dataset.noarrow === '1';
+                L.forEach(function (t, i) {
+                    var x = i * (bw + g), p = t.split('~');
+                    s.appendChild(at(K('rect'), { x: x, y: y, width: bw, height: bh, rx: 12, 'class': i % 2 && !na ? 'bx2' : 'bx' }));
+                    var a = at(K('text'), { x: x + bw / 2, y: y + 27 }); a.textContent = p[0]; s.appendChild(a);
+                    if (p[1]) { var b = at(K('text'), { x: x + bw / 2, y: y + 46, 'class': 's' }); b.textContent = p[1].length > 26 ? p[1].slice(0, 25) + '…' : p[1]; s.appendChild(b) }
+                    if (i < n - 1 && !na) { var x1 = x + bw + 3, x2 = x + bw + g - 3, m = y + bh / 2; s.appendChild(at(K('path'), { d: 'M' + x1 + ' ' + m + 'H' + (x2 - 5) })); s.appendChild(at(K('polygon'), { points: x2 + ',' + m + ' ' + (x2 - 7) + ',' + (m - 4) + ' ' + (x2 - 7) + ',' + (m + 4) })) }
+                });
+                if (el.dataset.loop) {
+                    var q = el.dataset.loop.split(','), f = +q[1] - 1, t = +q[0] - 1, xf = f * (bw + g) + bw / 2, xt = t * (bw + g) + bw / 2, yb = y + bh;
+                    s.appendChild(at(K('path'), { d: 'M' + xf + ' ' + yb + 'C' + xf + ' ' + (yb + 44) + ' ' + xt + ' ' + (yb + 44) + ' ' + xt + ' ' + (yb + 5), 'class': 'lp' }));
+                    s.appendChild(at(K('polygon'), { points: xt + ',' + yb + ' ' + (xt - 4) + ',' + (yb + 8) + ' ' + (xt + 4) + ',' + (yb + 8) }));
+                    var l = at(K('text'), { x: (xf + xt) / 2, y: yb + 42, 'class': 's' }); l.textContent = 'iterate'; s.appendChild(l)
+                }
+                el.appendChild(s)
+            }
+            document.querySelectorAll('.dg').forEach(flow);
+            var side = document.getElementById('side'), sc = document.getElementById('scrim'), NM = {}, SUB = { home: 'Overview', framework: 'Lessons 1–3', genai: 'Lessons 4–5', delegation: 'Lessons 6–7', description: 'Lessons 8–9', discernment: 'Lessons 10–11', diligence: 'Lessons 12–13', workflow: 'End to end', practice: 'Lesson 14' }, seen = {};
+            P.forEach(function (p) { NM[p[0]] = p[1] }); try { seen = JSON.parse(localStorage.getItem('afn2-seen') || '{}') } catch (e) { }
+            [['Start', ['home']], ['Foundations', ['framework', 'genai']], ['The 4Ds', ['delegation', 'description', 'discernment', 'diligence']], ['Apply', ['workflow', 'practice']]].forEach(function (g) { var h = document.createElement('div'); h.className = 'grp'; h.textContent = g[0]; side.appendChild(h); g[1].forEach(function (k) { var a = document.createElement('a'), s = document.createElement('span'), m = document.createElement('small'); a.href = '#' + k; a.id = 's-' + k; s.textContent = NM[k]; m.textContent = SUB[k]; a.appendChild(s); a.appendChild(m); side.appendChild(a) }) });
+            function sm(o) { side.classList.toggle('open', o); sc.classList.toggle('show', o) }
+            document.getElementById('mb').addEventListener('click', function () { sm(!side.classList.contains('open')) }); sc.addEventListener('click', function () { sm(false) }); document.addEventListener('keydown', function (e) { if (e.key === 'Escape') sm(false) });
+            function route() {
+                var h = (location.hash || '#home').slice(1), i = P.map(function (p) { return p[0] }).indexOf(h); if (i < 0) { i = 0; h = 'home' }
+                document.querySelectorAll('.pg').forEach(function (s) { s.classList.toggle('on', s.id === 'p-' + h) });
+                seen[h] = 1; try { localStorage.setItem('afn2-seen', JSON.stringify(seen)) } catch (e) { }
+                P.forEach(function (p) { document.getElementById('t-' + p[0]).classList.toggle('on', p[0] === h); var sa = document.getElementById('s-' + p[0]); sa.classList.toggle('on', p[0] === h); sa.classList.toggle('seen', !!seen[p[0]] && p[0] !== h) }); sm(false);
+                var pv = document.getElementById('prev'), nx = document.getElementById('next');
+                pv.style.visibility = i ? 'visible' : 'hidden'; nx.style.visibility = i < P.length - 1 ? 'visible' : 'hidden';
+                if (i) { pv.href = '#' + P[i - 1][0]; pv.textContent = '← ' + P[i - 1][1] } if (i < P.length - 1) { nx.href = '#' + P[i + 1][0]; nx.textContent = P[i + 1][1] + ' →' }
+                window.scrollTo(0, 0); var t = document.getElementById('t-' + h); if (t && t.scrollIntoView) t.scrollIntoView({ block: 'nearest', inline: 'center' })
+            }
+            window.addEventListener('hashchange', route); route();
+            function ld(k, d) { try { return localStorage.getItem(k) || d } catch (e) { return d } }
+            var tb = document.getElementById('tb'), th = ld('afn2-theme', window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            function ap() { R.setAttribute('data-theme', th); tb.textContent = th === 'dark' ? 'Light' : 'Dark' } ap();
+            tb.addEventListener('click', function () { th = th === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('afn2-theme', th) } catch (e) { } ap() });
+        })();
+    </script>
+</body>
+
+</html>
