@@ -783,7 +783,7 @@ This is a Next.js 15 app using the App Router, Tailwind, and Drizzle ORM.
     empty.style.display = shown ? 'none' : 'block';
   });
   document.addEventListener('keydown', function(e){
-    if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+    if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && !document.activeElement.isContentEditable) { e.preventDefault(); q.focus(); }
     if (e.key === 'Escape' && document.activeElement === q) { q.value = ''; q.dispatchEvent(new Event('input')); q.blur(); }
   });
 
