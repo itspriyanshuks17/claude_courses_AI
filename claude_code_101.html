@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code 101 Notes</title>
+<style>
+:root{
+  --bg:#faf9f5; --panel:#ffffff; --ink:#1f1e1d; --muted:#6b6963; --line:#e7e4dc;
+  --accent:#c15f3c; --accent-soft:#f6e6de; --code-bg:#f1efe8; --ok:#3b7a57;
+  --side:#f3f1ea; --shadow:0 1px 2px rgba(0,0,0,.05);
+}
+:root[data-theme="dark"]{
+  --bg:#1b1a18; --panel:#242321; --ink:#ece9e1; --muted:#a29e94; --line:#38362f;
+  --accent:#e08a67; --accent-soft:#3a2a22; --code-bg:#2d2b27; --ok:#6fbf8f;
+  --side:#201f1d; --shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--code-bg);padding:.12em .38em;border-radius:5px}
+kbd{font-family:ui-monospace,Menlo,monospace;font-size:.85em;background:var(--panel);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:.05em .4em}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.brand span{color:var(--accent)}
+.search{flex:1;max-width:460px;position:relative}
+.search input{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px}
+.search input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.menu-btn{display:none}
+
+/* layout */
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);max-width:1280px;margin:0 auto}
+nav.side{position:sticky;top:57px;align-self:start;height:calc(100vh - 57px);overflow:auto;padding:20px 14px 40px;background:var(--side);border-right:1px solid var(--line)}
+.progress{margin:0 6px 16px}
+.progress .bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+.progress .bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.progress small{color:var(--muted);font-size:12.5px}
+.group{margin:16px 6px 4px;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+nav.side a{display:flex;gap:8px;align-items:baseline;padding:6px 8px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:14.5px}
+nav.side a:hover{background:var(--accent-soft)}
+nav.side a.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav.side a .n{color:var(--muted);font-variant-numeric:tabular-nums;min-width:1.5em}
+nav.side a.done .n::after{content:"✓";color:var(--ok);margin-left:2px}
+nav.side a.hidden{display:none}
+
+main{padding:36px 40px 120px;min-width:0}
+.hero{margin-bottom:28px}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0 0 10px;letter-spacing:-.02em}
+.hero p{color:var(--muted);margin:0;max-width:62ch;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:600}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin:0 0 22px;box-shadow:var(--shadow)}
+.card header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:6px}
+.card .tag{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.card .time{font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:1px 9px}
+.card h2{font-size:26px;line-height:1.2;margin:2px 0 12px;letter-spacing:-.015em;flex-basis:100%}
+.card h3{font-size:17px;margin:22px 0 8px}
+.card p{margin:0 0 12px}
+.card ul,.card ol{margin:0 0 14px;padding-left:22px}
+.card li{margin:4px 0}
+.card li::marker{color:var(--accent)}
+.done-row{margin-left:auto}
+.done-row label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.done-row input{accent-color:var(--ok);width:16px;height:16px}
+
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:12px 16px;margin:16px 0}
+.callout b:first-child{color:var(--accent)}
+.callout.try{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.callout.try b:first-child{color:var(--ok)}
+.recap{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line);color:var(--muted);font-size:15px}
+.recap b{color:var(--ink)}
+
+.tbl{overflow-x:auto;margin:10px 0 16px;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--code-bg);font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+
+pre{position:relative;background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.55;margin:10px 0 16px}
+pre code{background:none;padding:0;font-size:inherit}
+.copy{position:absolute;top:8px;right:8px;font-size:12px;padding:3px 9px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy:hover{color:var(--accent);border-color:var(--accent)}
+
+/* flow diagram */
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 6px}
+.flow .step{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:12px;padding:10px 16px;font-weight:600;text-align:center;min-width:110px}
+.flow .step small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.flow .arrow{color:var(--muted);font-size:20px}
+.loop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 4px}
+.loop .step{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:600;font-size:14.5px}
+.loop .arrow{color:var(--muted)}
+.note{color:var(--muted);font-size:13.5px;margin:2px 0 12px}
+
+.empty{display:none;text-align:center;color:var(--muted);padding:60px 0}
+.src a{display:block;padding:3px 0}
+footer{color:var(--muted);font-size:13px;margin-top:30px}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  nav.side{position:fixed;inset:57px auto 0 0;width:290px;z-index:30;transform:translateX(-100%);transition:transform .2s;height:auto}
+  nav.side.open{transform:none;box-shadow:6px 0 30px rgba(0,0,0,.18)}
+  .menu-btn{display:inline-block}
+  main{padding:24px 16px 100px}
+  .card{padding:20px 18px}
+  .brand{font-size:15px}
+}
+@media print{
+  .topbar,nav.side,.copy,.done-row{display:none!important}
+  .layout{display:block}
+  .card{break-inside:avoid;box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="btn menu-btn" id="menuBtn" aria-label="Open lesson list">☰</button>
+  <div class="brand">Claude Code <span>101</span> · Notes</div>
+  <div class="search">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search the notes (press / to focus)" autocomplete="off">
+  </div>
+  <div class="spacer"></div>
+  <button class="btn" id="themeBtn">Dark</button>
+</div>
+
+<div class="layout">
+<nav class="side" id="side">
+  <div class="progress">
+    <div class="bar"><i id="bar"></i></div>
+    <small id="barText">0 of 12 lessons done</small>
+  </div>
+  <a href="#overview" data-sec="overview"><span class="n">★</span>Course map</a>
+
+  <div class="group">What is Claude Code?</div>
+  <a href="#l1" data-sec="l1"><span class="n">1</span>What is Claude Code?</a>
+  <a href="#l2" data-sec="l2"><span class="n">2</span>How Claude Code works</a>
+
+  <div class="group">Your first prompt</div>
+  <a href="#l3" data-sec="l3"><span class="n">3</span>Installing Claude Code</a>
+  <a href="#l4" data-sec="l4"><span class="n">4</span>Your first prompt</a>
+
+  <div class="group">Daily workflows</div>
+  <a href="#l5" data-sec="l5"><span class="n">5</span>Explore → plan → code → commit</a>
+  <a href="#l6" data-sec="l6"><span class="n">6</span>Context management</a>
+  <a href="#l7" data-sec="l7"><span class="n">7</span>Code review</a>
+
+  <div class="group">Customizing Claude Code</div>
+  <a href="#l8" data-sec="l8"><span class="n">8</span>The CLAUDE.md file</a>
+  <a href="#l9" data-sec="l9"><span class="n">9</span>Subagents</a>
+  <a href="#l10" data-sec="l10"><span class="n">10</span>Skills</a>
+  <a href="#l11" data-sec="l11"><span class="n">11</span>MCP</a>
+  <a href="#l12" data-sec="l12"><span class="n">12</span>Hooks</a>
+
+  <div class="group">Quick reference</div>
+  <a href="#cheatsheet" data-sec="cheatsheet"><span class="n">⌘</span>Cheat sheet</a>
+  <a href="#sources" data-sec="sources"><span class="n">↗</span>Sources</a>
+</nav>
+
+<main id="main">
+
+<section class="hero" id="top">
+  <h1>Claude Code 101: Course Notes</h1>
+  <p>Notes from the 12-lesson Claude Academy course. The big idea: <b>explore, plan, code, commit</b>, supported by CLAUDE.md, subagents, skills, MCP and hooks.</p>
+  <div class="chips"><span class="chip">12 lessons</span><span class="chip">~78 min total</span><span class="chip">Notes as of Dec 2026</span></div>
+</section>
+
+<div class="empty" id="empty">No lessons match your search.</div>
+
+<!-- COURSE MAP -->
+<article class="card" id="overview">
+  <header><span class="tag">Overview</span></header>
+  <h2>Course map</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Lesson</th><th>Time</th><th>Takeaway</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><a href="#l1">What is Claude Code?</a></td><td>5 min</td><td>Agentic coding tool with direct access to your files and terminal</td></tr>
+      <tr><td>2</td><td><a href="#l2">How Claude Code works</a></td><td>5 min</td><td>Agentic loop, context window, tools, permission modes</td></tr>
+      <tr><td>3</td><td><a href="#l3">Installing Claude Code</a></td><td>6 min</td><td>Terminal, VS Code, JetBrains, Desktop or web; needs a paid plan</td></tr>
+      <tr><td>4</td><td><a href="#l4">Your first prompt</a></td><td>6 min</td><td>Pick a permission mode; use Plan Mode before editing</td></tr>
+      <tr><td>5</td><td><a href="#l5">Explore → plan → code → commit</a></td><td>8 min</td><td>Plan before code, review before commit</td></tr>
+      <tr><td>6</td><td><a href="#l6">Context management</a></td><td>7 min</td><td><code>/compact</code>, <code>/clear</code>, <code>/context</code>; keep context lean</td></tr>
+      <tr><td>7</td><td><a href="#l7">Code review</a></td><td>10 min</td><td>Read the diff, then get a clean-context second opinion</td></tr>
+      <tr><td>8</td><td><a href="#l8">The CLAUDE.md file</a></td><td>10 min</td><td>Persistent project memory read every session</td></tr>
+      <tr><td>9</td><td><a href="#l9">Subagents</a></td><td>6 min</td><td>Delegated work in a separate context window</td></tr>
+      <tr><td>10</td><td><a href="#l10">Skills</a></td><td>3 min</td><td>On-demand, task-specific instructions in <code>SKILL.md</code></td></tr>
+      <tr><td>11</td><td><a href="#l11">MCP</a></td><td>6 min</td><td>Connect external tools and data sources</td></tr>
+      <tr><td>12</td><td><a href="#l12">Hooks</a></td><td>6 min</td><td>Deterministic commands that always run</td></tr>
+    </tbody>
+  </table></div>
+</article>
+
+<!-- LESSON 1 -->
+<article class="card lesson" id="l1" data-n="1">
+  <header><span class="tag">Lesson 1</span><span class="time">5 min</span>
+    <span class="done-row"><label><input type="checkbox" data-done="1"> Done</label></span>
+    <h2>What is Claude Code?</h2></header>
+  <p>Claude Code is an <b>agentic coding tool</b> that understands your codebase, edits your files, runs commands and integrates with your existing developer tools. It is available in the terminal, VS Code, JetBrains IDEs, the Claude Desktop app and on the web.</p>
+  <h3>How it differs from Claude.ai</h3>
+  <p>Claude Code has direct access to your files, terminal and codebase. Instead of copying and pasting code back and forth, it goes in and does the work itself, because it works as an <b>AI agent</b>.</p>
+  <h3>What is an agent?</h3>
+  <p>Software that can interact with its environment and take actions to complete a defined goal. At its core, a large language model runs in a loop in real time, and may have access to tools, external services or other agents.</p>
+  <h3>What it can do</h3>
+  <ul>
+    <li><b>Read and understand your codebase:</b> explain a feature or trace a bug through the code.</li>
+    <li><b>Edit files across your project:</b> refactor a function and update every file that references it.</li>
+    <li><b>Run terminal commands:</b> run builds and tests, install packages, and use the output to decide what to do next.</li>
+    <li><b>Search the web:</b> look up documentation or the latest API references.</li>
+  </ul>
+  <h3>Three ideas to keep in mind</h3>
+  <ol>
+    <li><b>The context window</b> is Claude's working memory. It holds a lot but not everything, so Claude finds strategic ways to locate answers without loading the whole codebase.</li>
+    <li><b>You control permissions.</b> Choose between asking before each change and auto mode.</li>
+    <li><b>It can make mistakes:</b> misunderstand intent, add a bug, or over-engineer. Stay in the loop.</li>
+  </ol>
+  <p class="recap"><b>Recap:</b> an agentic tool that reads your code, edits files, runs commands and connects to external tools so you ship faster.</p>
+</article>
+
+<!-- LESSON 2 -->
+<article class="card lesson" id="l2" data-n="2">
+  <header><span class="tag">Lesson 2</span><span class="time">5 min</span>
+    <span class="done-row"><label><input type="checkbox" data-done="2"> Done</label></span>
+    <h2>How Claude Code works</h2></header>
+  <h3>The agentic loop</h3>
+  <div class="loop">
+    <span class="step">1 Your prompt</span><span class="arrow">→</span>
+    <span class="step">2 Gather context</span><span class="arrow">→</span>
+    <span class="step">3 Take action</span><span class="arrow">→</span>
+    <span class="step">4 Verify results</span><span class="arrow">↺</span>
+    <span class="step">5 Done, or loop again</span>
+  </div>
+  <p class="note">You can add context, interrupt or steer at any point in the loop.</p>
+  <ol>
+    <li>You enter a prompt.</li>
+    <li>Claude gathers the context it needs; the model returns text or a tool call that Claude Code executes.</li>
+    <li>It takes action, such as editing a file or running a command.</li>
+    <li>It verifies the result against what your prompt asked for.</li>
+    <li>If complete and verifiable, it stops and waits for the next prompt. If not, it loops back and tries again.</li>
+  </ol>
+  <h3>Context</h3>
+  <p>The context window holds your conversation, file contents, command output and more. When you hit the limit, Claude Code <b>compacts</b> the conversation, deciding what to remove or summarize.</p>
+  <h3>Tools</h3>
+  <p>Tools are the backbone of agents. Most assistants take text in and return text out; tools let Claude Code decide <i>when</i> to execute code (file reading, web search and more) and how to use the output.</p>
+  <h3>Permission modes</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Mode</th><th>Behavior</th></tr></thead>
+    <tbody>
+      <tr><td><b>Manual</b></td><td>Asks before every file edit or shell command</td></tr>
+      <tr><td><b>Auto-accept</b></td><td>Edits files and runs common filesystem commands (<code>mkdir</code>, <code>mv</code>, <code>rm</code>) without asking; other commands still need approval</td></tr>
+      <tr><td><b>Plan mode</b></td><td>Reads files and runs shell commands to explore, never edits source files, and compiles a plan first</td></tr>
+      <tr><td><b>Auto mode</b></td><td>No routine prompts; a background classifier screens most actions and blocks irreversible, destructive or out-of-environment ones. When blocked, Claude finds a safer approach or asks you</td></tr>
+    </tbody>
+  </table></div>
+  <p>The starting mode depends on your Claude Code version and settings. All of it is configurable in the settings file. Be careful skipping permissions: a mistake is harder to catch before it happens.</p>
+  <p class="recap"><b>Recap:</b> agentic loop + managed context window + tools + configurable permissions. That is what separates it from a chat window.</p>
+</article>
+
+<!-- LESSON 3 -->
+<article class="card lesson" id="l3" data-n="3">
+  <header><span class="tag">Lesson 3</span><span class="time">6 min</span>
+    <span class="done-row"><label><input type="checkbox" data-done="3"> Done</label></span>
+    <h2>Installing Claude Code</h2></header>
+  <div class="callout"><b>Requirement.</b> A Pro, Max, Ultra, Team or Enterprise plan, a Claude Console account, or access through a supported cloud provider such as Amazon Bedrock. The free plan does not include Claude Code.</div>
+  <h3>Terminal</h3>
+  <p>macOS, Linux or WSL:</p>
+  <pre><button class="copy">Copy</button><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre>
+  <p>Windows PowerShell (prompt starts with <code>PS</code>):</p>
+  <pre><button class="copy">Copy</button><code>irm https://claude.ai/install.ps1 | iex</code></pre>
+  <p>Windows CMD:</p>
+  <pre><button class="copy">Copy</button><code>curl -fsSL https://claude.ai/install.cmd -o install.cmd && install.cmd &amp;&amp; del install.cmd</code></pre>
+  <p>Alternatives: <code>brew install --cask claude-code</code> or <code>winget install Anthropic.ClaudeCode</code>. Neither auto-updates by default.</p>
+  <p>Then go to your project directory and run <code>claude</code>. You pick a color theme and sign in with your Claude account or an API key (choose the Enterprise option if your org has one). Claude can access that directory and all its subfolders. If <code>claude</code> is not found, open a new terminal window.</p>
+  <h3>All the places you can use it</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Where</th><th>Setup</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><b>VS Code</b></td><td>Install the Anthropic "Claude Code" extension (blue check)</td><td>Open via <kbd>Ctrl/Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> → "Claude Code Open in New Tab"; may need a restart. Terminal experience is available in settings</td></tr>
+      <tr><td><b>JetBrains</b></td><td>Install Claude Code in the terminal first, then the plugin from JetBrains Marketplace</td><td>Restart the IDE; the Claude logo opens a pane with the terminal experience</td></tr>
+      <tr><td><b>Desktop app</b></td><td>Download for macOS, Windows or Linux (beta)</td><td>Includes Claude Code, so no terminal install needed. Use the "Code" tab (paid plan). Work in a folder, change permissions, or use a cloud environment</td></tr>
+      <tr><td><b>Web</b></td><td><code>claude.ai/code</code> or the "Code" label in the chat sidebar</td><td>Restricted to GitHub repositories</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Which one?</h3>
+  <ul>
+    <li><b>Terminal:</b> best for the cutting edge, since features ship there first.</li>
+    <li><b>IDE integrations:</b> nearly identical, feels intertwined with your editor.</li>
+    <li><b>Desktop:</b> great for letting Claude run in the background while you do other work.</li>
+    <li><b>Web:</b> good for working remotely on a GitHub repo.</li>
+  </ul>
+</article>
+
+<!-- LESSON 4 -->
+<article class="card lesson" id="l4" data-n="4">
+  <header><span class="tag">Lesson 4</span><span class="time">6 min</span>
+    <span class="done-row"><label><input type="checkbox" data-done="4"> Done</label></span>
+    <h2>Your first prompt</h2></header>
+  <h3>Choosing a permission mode</h3>
+  <p>Press <kbd>Shift</kbd>+<kbd>Tab</kbd> to cycle modes. There is no right or wrong answer; choose what you are comfortable with.</p>
+  <ul>
+    <li><b>Manual:</b> asks each time it edits a file or runs a command.</li>
+    <li><b>Auto-accept:</b> auto-approves file edits and common filesystem commands (<code>mkdir</code>, <code>mv</code>, <code>rm</code>); other commands still need permission.</li>
+    <li><b>Auto mode:</b> no routine prompts, with a background safety check; blocked actions lead Claude to find a safer approach or ask you.</li>
+  </ul>
+  <h3>Plan Mode</h3>
+  <p>Also in the <kbd>Shift</kbd>+<kbd>Tab</kbd> cycle. It reads files and runs shell commands to analyze your codebase and research your idea <b>without editing source files</b>, asks clarifying questions, then returns a detailed plan it can execute. Great for complex multi-step features and for a safe code review.</p>
+  <h3>Example: add a dark mode toggle</h3>
+  <ol>
+    <li>Open your project root and run <code>claude</code>.</li>
+    <li>Press <kbd>Shift</kbd>+<kbd>Tab</kbd> until the status bar shows <code>plan mode on</code>.</li>
+    <li>Prompt: a dark mode toggle in the header that switches between light and dark, with a contrast color based on your existing light theme.</li>
+    <li>Review the plan, accept it, and let Claude work through it. At the end you can see what it did and how it got there.</li>
+  </ol>
+  <div class="callout try"><b>Try it now.</b> In a project you know well, enter plan mode and ask for one small change. Before accepting, check the plan names the files you expected. If not, tell Claude what it missed and read the new plan.</div>
+  <p class="recap"><b>Recap:</b> be as descriptive as possible, stay in the loop as much as you like, and use Plan Mode before any code is executed.</p>
+</article>
+
+<!-- LESSON 5 -->
+<article class="card lesson" id="l5" data-n="5">
+  <header><span class="tag">Lesson 5</span><span class="time">8 min</span>
+    <span class="done-row"><label><input type="checkbox" data-done="5"> Done</label></span>
+    <h2>The explore → plan → code → commit workflow</h2></header>
+  <div class="callout"><b>The one thing to remember.</b> Without this workflow, most people jump straight to "write the code", which means more course-correcting later.</div>
+  <div class="flow">
+    <div class="step">Explore<small>Plan Mode</small></div><span class="arrow">→</span>
+    <div class="step">Plan<small>review &amp; revise</small></div><span class="arrow">→</span>
+    <div class="step">Code<small>approve &amp; iterate</small></div><span class="arrow">→</span>
+    <div class="step">Commit<small>review, then push</small></div>
+  </div>
+  <h3>Explore and Plan</h3>
+  <p>Press <kbd>Shift</kbd>+<kbd>Tab</kbd> until the status bar shows <code>plan mode on</code>. Claude cannot edit files; it reads files, runs shell commands and may search the web, then gives a plan. Example prompt:</p>
+  <pre><button class="copy">Copy</button><code>I need to add WebP conversion to our image upload pipeline. Figure out where in the
+pipeline it should happen, whether we need new dependencies, and how to approach it.</code></pre>
+  <p>Review the plan and ask for specific revisions. This is the best place to course-correct because no code exists yet. The explore subagent can also run outside plan mode when you only want a codebase summary.</p>
+  <h3>Code</h3>
+  <p>Approve the plan and Claude works through the list. Your permission mode decides whether it asks at each step, auto-accepts edits, or runs in auto mode. You still have the context of how you got to the result, which helps guide Claude's next decisions.</p>
+  <ul>
+    <li><b>Define success criteria</b> so Claude knows what "correct" looks like.</li>
+    <li><b>Add tools.</b> For web UIs, the Claude in Chrome extension lets Claude Code control a browser tab and test the UI.</li>
+    <li><b>Include a test suite</b> Claude can validate against (it can even write tests). Make sure the tests are a reliable source of truth to avoid false positives.</li>
+  </ul>
+  <div class="callout"><b>Quick tip.</b> If Claude keeps running into the same issue, ask it to save the solution to its CLAUDE.md file.</div>
+  <h3>Commit</h3>
+  <p>Test the changes yourself first. Then run a <b>subagent code reviewer</b>: a fresh pair of eyes that does not carry the main agent's bias from the session. Finally, ask Claude to write a commit message in your style. Rinse and repeat.</p>
+  <p class="recap"><b>Recap:</b> Explore gives context. Plan gives a measure of success. Code is the back and forth. Commit is review and push.</p>
+</article>
+
+<!-- LESSON 6 -->
+<article class="card lesson" id="l6" data-n="6">
+  <header><span class="tag">Lesson 6</span><span class="time">7 min</span>
+    <span class="done-row"><label><input type="checkbox" data-done="6"> Done</label></span>
+    <h2>Context management</h2></header>
+  <p>Context is Claude's working memory. Every prompt, file read, tool call and tool result adds to the context window, and the space is finite.</p>
+  <h3>When context fills up</h3>
+  <p>The window is automatically <b>compacted</b>: important details are summarized and unneeded tool results removed. This can lose details.</p>
+  <h3>Commands</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>/compact</code></td><td>Compacts everything up to that point; frees space while keeping a memory of the work</td></tr>
+      <tr><td><code>/clear</code></td><td>Removes everything; starts with no memory of the previous session</td></tr>
+      <tr><td><code>/context</code></td><td>Overview of context size, the biggest categories and a visual breakdown</td></tr>
+    </tbody>
+  </table></div>
+  <h3>When to use which</h3>
+  <ul>
+    <li><b><code>/compact</code></b> when working on one feature and nearing the limit but needing to continue. Keep context relevant to the current feature.</li>
+    <li><b><code>/clear</code></b> when starting a new feature, so the old conversation does not bias the new one. Put anything to remember across sessions in <code>CLAUDE.md</code>.</li>
+  </ul>
+  <h3>Tips for saving context</h3>
+  <ol>
+    <li><b>Be specific.</b> A vague prompt seems smaller but costs more, because Claude must explore and reason more.</li>
+    <li><b>Manage MCP servers.</b> A connected server loads its tool names and instructions (full details load when needed). Turn off servers unrelated to the project.</li>
+    <li><b>Use subagents.</b> They run in parallel with a separate context window and return only a summary, e.g. "where are the authentication endpoints?"</li>
+  </ol>
+  <div class="callout try"><b>Try it now.</b> In a long session, run <code>/context</code>, find the biggest consumer, then <code>/compact</code> (same feature) or <code>/clear</code> (new feature), and run <code>/context</code> again.</div>
+</article>
+
+<!-- LESSON 7 -->
+<article class="card lesson" id="l7" data-n="7">
+  <header><span class="tag">Lesson 7</span><span class="time">10 min</span>
+    <span class="done-row"><label><input type="checkbox" data-done="7"> Done</label></span>
+    <h2>Code review</h2></header>
+  <p>The session that wrote the code is not the best judge of it. Look at every change yourself, then have Claude review it again from a clean context.</p>
+  <h3>1. Review the actual changes</h3>
+  <p>Run <code>/diff</code> for an interactive viewer of uncommitted changes (arrows to move between files, <kbd>Enter</kbd> to open one). It can also show what each of Claude's turns changed. Always look for:</p>
+  <ul>
+    <li><b>Changes you did not ask for</b>, such as an edited config value or a rewritten helper.</li>
+    <li><b>Tests that got weaker:</b> skipped, deleted or loosened until they passed.</li>
+    <li><b>New packages and hard-coded values:</b> a dependency added for one function, a URL or key in the code.</li>
+  </ul>
+  <p>If the whole change is wrong, run <code>/rewind</code> (or press <kbd>Esc</kbd> twice on an empty prompt), pick the prompt that produced it and choose <b>Restore code and conversation</b>. Files changed by shell commands Claude ran (such as package installs) are not rolled back.</p>
+  <h3>2. Ask for a second opinion</h3>
+  <p><code>/code-review</code> reviews the change in a clean context with none of your session's history and reports what it finds. It edits nothing unless you ask. It runs in the background (seconds to a few minutes) and counts against your usage, so save it for changes that deserve it. You can also ask in plain words:</p>
+  <pre><button class="copy">Copy</button><code>Review the changes you just made. Report problems; don't fix anything yet.</code></pre>
+  <h3>3. Triage each finding</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Pile</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><b>Fix now</b></td><td>A real problem that matters</td></tr>
+      <tr><td><b>Ask why</b></td><td>You cannot verify it or it seems off. Quote the finding back and ask Claude to check again; a reviewer reading cold can miss things</td></tr>
+      <tr><td><b>Leave it</b></td><td>Real but small; batch these for a later session</td></tr>
+    </tbody>
+  </table></div>
+  <p>Whenever you ask for a fix, ask for evidence too:</p>
+  <pre><button class="copy">Copy</button><code>Fix the first finding: don't skip the empty-email test and restore the original assertion.
+Then run the tests and show me the output.</code></pre>
+  <p>If a fix grows into a large change, run the review again.</p>
+  <div class="callout"><b>When to review closely.</b> A change too big to hold in your head, anything sensitive or destructive, and before handing work to a teammate. A one-line change usually needs just a glance at the diff.</div>
+  <p class="recap"><b>Recap:</b> read the diff, get a clean-context second opinion, triage findings, ask for evidence. If the reviewer keeps flagging the same issue, write a rule for it in CLAUDE.md.</p>
+</article>
+
+<!-- LESSON 8 -->
+<article class="card lesson" id="l8" data-n="8">
+  <header><span class="tag">Lesson 8</span><span class="time">10 min</span>
+    <span class="done-row"><label><input type="checkbox" data-done="8"> Done</label></span>
+    <h2>The CLAUDE.md file</h2></header>
+  <p>CLAUDE.md gives Claude Code <b>persistent memory about your project</b>. Without it, Claude starts fresh every time: it re-explores the codebase, works out dependencies and makes assumptions. With it, Claude reads the file automatically at the start of every session, and its contents are appended to your prompt. Think of it as an onboarding script for your codebase.</p>
+  <h3>Example</h3>
+  <pre><button class="copy">Copy</button><code># Project
+
+This is a Next.js 15 app using the App Router, Tailwind, and Drizzle ORM.
+
+# Commands
+- Dev server: `pnpm dev`
+- Run tests: `pnpm test`
+- Lint: `pnpm lint`
+
+# Code Style
+- Use 2-space indentation
+- Prefer named exports
+- All API routes go in app/api/
+- Use server actions instead of API routes where possible</code></pre>
+  <h3>For teams: the memory hierarchy</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Level</th><th>Where</th><th>For</th></tr></thead>
+    <tbody>
+      <tr><td><b>Project-level</b></td><td>Project root; commit it to version control</td><td>The whole team</td></tr>
+      <tr><td><b>User-level</b></td><td>Your configuration folder</td><td>Just you, across all projects (personal preferences)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Tips</h3>
+  <ul>
+    <li><b>Save corrections to memory.</b> If you keep correcting Claude (e.g. "always use server actions"), ask it to save that rule.</li>
+    <li><b>Reference project docs</b> with <code>@</code> and a file path, e.g. <code>Please read if you need more info: @README.md</code>.</li>
+    <li><b>Start without one.</b> See where you constantly correct the model, which keeps the file compact. When ready, run <code>/init</code> to have Claude generate it.</li>
+  </ul>
+  <p class="recap"><b>Recap:</b> the gap between a frustrating and a productive session is often context. Start with your stack, preferences and commands, then build from there.</p>
+</article>
+
+<!-- LESSON 9 -->
+<article class="card lesson" id="l9" data-n="9">
+  <header><span class="tag">Lesson 9</span><span class="time">6 min</span>
+    <span class="done-row"><label><input type="checkbox" data-done="9"> Done</label></span>
+    <h2>Subagents</h2></header>
+  <p>Claude can delegate tasks to <b>subagents</b> that run component tasks in parallel, each in its own isolated context window.</p>
+  <h3>How it works</h3>
+  <p>Exploring a codebase or researching on the web eats context that is not relevant to the feature you are building. Claude spawns a subagent for something like "explore this codebase for me". It does all the exploration in its own context, then returns a summary. You get the answer without the whole journey cluttering the main context.</p>
+  <h3>Creating your own</h3>
+  <p>Subagents are Markdown files with YAML frontmatter. The easiest way to start is to run:</p>
+  <pre><button class="copy">Copy</button><code>/agents</code></pre>
+  <p>Choose "Create new agent". You walk through the scope, purpose, tools it can use and even a color. Claude generates the name, description and prompt, which also tells Claude when to call the subagent.</p>
+  <h3>Further customization</h3>
+  <ul>
+    <li><b>Persistent memory</b> lets a subagent retain memory across conversations, useful when you use it consistently on the same projects.</li>
+    <li><b>Preload skills</b> by adding the <code>skills</code> key and listing skills by name. Unlike skills in your main conversation, the entire skill is loaded into context here.</li>
+  </ul>
+  <p class="recap"><b>Recap:</b> run an agent in the background for the heavy lifting and get back just the answer. Want more? Take the dedicated course, <a href="https://academy.claude.com/courses/introduction-to-subagents" target="_blank" rel="noopener">Introduction to subagents</a>.</p>
+</article>
+
+<!-- LESSON 10 -->
+<article class="card lesson" id="l10" data-n="10">
+  <header><span class="tag">Lesson 10</span><span class="time">3 min</span>
+    <span class="done-row"><label><input type="checkbox" data-done="10"> Done</label></span>
+    <h2>Skills</h2></header>
+  <p>If you keep re-explaining coding standards, PR feedback structure or commit message format, that is a <b>skill</b> waiting to be written. A skill is a folder of instructions, scripts and resources that teaches Claude how to do something once; Claude then applies it automatically when relevant.</p>
+  <p>In Claude Code the entry point is <code>SKILL.md</code>. Its <b>description</b> is how Claude decides whether to use it: Claude compares your request to all available skill descriptions and activates the matches (e.g. "review this PR").</p>
+  <h3>Where skills live</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Type</th><th>Location</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td><b>Personal</b></td><td><code>.claude/skills</code> in your home directory</td><td>Follows you across projects: commit message style, doc format, how you like code explained</td></tr>
+      <tr><td><b>Project</b></td><td><code>.claude/skills</code> in the repo root</td><td>Anyone who clones the repo gets them: team standards, brand guidelines, fonts and colors</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Skills vs CLAUDE.md vs slash commands</h3>
+  <ul>
+    <li><b>CLAUDE.md</b> loads into every conversation (e.g. "always use TypeScript strict mode").</li>
+    <li><b>Skills</b> load on demand when they match the request. Only the name and description are loaded up front, so they do not fill your context. A PR review checklist is not needed while debugging.</li>
+    <li><b>Slash commands</b> require you to type them; skills do not.</li>
+  </ul>
+  <p class="recap"><b>Best for:</b> specialized knowledge tied to specific tasks. Want more? Take <a href="https://academy.claude.com/courses/introduction-to-agent-skills" target="_blank" rel="noopener">Introduction to agent skills</a>.</p>
+</article>
+
+<!-- LESSON 11 -->
+<article class="card lesson" id="l11" data-n="11">
+  <header><span class="tag">Lesson 11</span><span class="time">6 min</span>
+    <span class="done-row"><label><input type="checkbox" data-done="11"> Done</label></span>
+    <h2>MCP (Model Context Protocol)</h2></header>
+  <p>MCP is an <b>open standard</b> that connects Claude Code to external tools and data sources. Claude automatically understands when to use those tools. A lot of context lives outside your codebase (databases, productivity apps, public repositories), and MCP bridges that gap.</p>
+  <h3>Examples</h3>
+  <ul>
+    <li>A <b>Linear</b> MCP server brings in your team's issue details.</li>
+    <li>A docs server like <b>Context7</b> gives up-to-date documentation for a dependency.</li>
+  </ul>
+  <h3>Adding and managing servers</h3>
+  <pre><button class="copy">Copy</button><code>claude mcp add ...</code></pre>
+  <ul>
+    <li><b>HTTP servers:</b> remote services hosted by the provider, connected over the network.</li>
+    <li><b>Stdio servers:</b> local processes on your machine.</li>
+    <li><code>/mcp</code> inside a session shows what is connected and its status, and lets you disable servers you do not need.</li>
+  </ul>
+  <h3>Scoping</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Scope</th><th>Availability</th></tr></thead>
+    <tbody>
+      <tr><td><b>Local</b></td><td>Current project only, just for you</td></tr>
+      <tr><td><b>User</b></td><td>All your projects</td></tr>
+      <tr><td><b>Project</b></td><td>A <code>.mcp.json</code> file checked into version control, so everyone on the codebase gets the same servers</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Context costs</h3>
+  <ul>
+    <li>Servers add tool names and instructions to context even when idle. Run <code>/mcp</code> and disable what you are not using.</li>
+    <li>Tool search is on by default, so full MCP tool definitions stay out of context until needed.</li>
+    <li>If a tool has a CLI equivalent (<code>gh</code> for GitHub, <code>aws</code> for AWS), the CLI is more context-efficient.</li>
+    <li>Pair a server with a <b>Skill</b> that teaches Claude to use its tools well; only the skill's name and description sit in context until it is needed.</li>
+  </ul>
+  <p class="recap"><b>Recap:</b> add servers with <code>claude mcp add</code>, scope them with <code>.mcp.json</code> for your team, and disable servers you are not using.</p>
+</article>
+
+<!-- LESSON 12 -->
+<article class="card lesson" id="l12" data-n="12">
+  <header><span class="tag">Lesson 12</span><span class="time">6 min</span>
+    <span class="done-row"><label><input type="checkbox" data-done="12"> Done</label></span>
+    <h2>Hooks</h2></header>
+  <p>Hooks run commands at specific points in Claude Code's lifecycle. Unlike everything else in the course, hooks are <b>deterministic: they always run</b>. A CLAUDE.md line telling Claude to run Prettier after edits works most of the time; a hook makes it happen every time.</p>
+  <h3>Common uses</h3>
+  <ul>
+    <li>Auto-format after file edits</li>
+    <li>Log every executed command for compliance</li>
+    <li>Block dangerous operations, like modifying production files</li>
+    <li>Notify yourself when Claude finishes a task</li>
+  </ul>
+  <h3>Events and configuration</h3>
+  <p>Configure hooks in <code>settings.json</code>: pick an event, optionally a matcher for which tools it applies to, and a command. <code>/hooks</code> opens a read-only list so you can confirm a new hook shows up.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Event</th><th>Runs</th></tr></thead>
+    <tbody>
+      <tr><td><code>PreToolUse</code></td><td>Before a tool call</td></tr>
+      <tr><td><code>PostToolUse</code></td><td>After a tool call completes</td></tr>
+      <tr><td><code>UserPromptSubmit</code></td><td>When you submit a prompt, before Claude processes it</td></tr>
+      <tr><td><code>Stop</code></td><td>When Claude finishes responding</td></tr>
+      <tr><td><code>Notification</code></td><td>When Claude sends a notification</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">These are just a few; Claude Code supports many more. See the <a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">hooks reference</a>.</p>
+  <h3>Example: auto-format with Prettier</h3>
+  <p>A <code>PostToolUse</code> hook with matcher <code>Edit|Write</code> in <code>.claude/settings.json</code> (needs <code>jq</code>):</p>
+  <pre><button class="copy">Copy</button><code>{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "file=$(jq -r '.tool_input.file_path') &amp;&amp; npx prettier --write -- \"$file\""
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+  <p>Test it: ask Claude to edit a file and check that it was reformatted.</p>
+  <h3>Blocking with PreToolUse</h3>
+  <p>The hook receives the tool name and input as JSON on stdin; the exit code decides what happens.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Exit code</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td><code>0</code></td><td>Proceed normally</td></tr>
+      <tr><td><code>2</code></td><td>Block the action. The stderr message goes back to Claude so it knows why and can adjust</td></tr>
+      <tr><td>Anything else</td><td>Non-blocking error shown to you; nothing is stopped</td></tr>
+    </tbody>
+  </table></div>
+  <p>Use it for rules that must be <i>guaranteed</i>: block writes to a production config directory, block bash commands containing <code>rm -rf</code>, block commits to main.</p>
+  <h3>Sharing with your team</h3>
+  <p>Hooks in <code>.claude/settings.json</code> are project-level and can be checked into the repo. Use the <code>CLAUDE_PROJECT_DIR</code> environment variable in commands to reference scripts in your project so they work from any working directory.</p>
+  <p class="recap"><b>Rule of thumb:</b> if something needs to happen every time without fail, do not put it in a prompt. Put it in a hook.</p>
+</article>
+
+<!-- CHEAT SHEET -->
+<article class="card" id="cheatsheet">
+  <header><span class="tag">Quick reference</span></header>
+  <h2>Cheat sheet</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Command / key</th><th>What it does</th><th>Lesson</th></tr></thead>
+    <tbody>
+      <tr><td><code>claude</code></td><td>Start Claude Code in the current directory</td><td>3</td></tr>
+      <tr><td><kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Cycle permission modes (manual, auto-accept, auto, plan)</td><td>4</td></tr>
+      <tr><td><code>/context</code></td><td>Show what is using your context window</td><td>6</td></tr>
+      <tr><td><code>/compact</code></td><td>Summarize the session to free context, keeping a memory</td><td>6</td></tr>
+      <tr><td><code>/clear</code></td><td>Wipe the session and start fresh</td><td>6</td></tr>
+      <tr><td><code>/diff</code></td><td>Interactive viewer of uncommitted and per-turn changes</td><td>7</td></tr>
+      <tr><td><code>/rewind</code> or <kbd>Esc</kbd> <kbd>Esc</kbd></td><td>Roll back to an earlier prompt, restoring code and conversation</td><td>7</td></tr>
+      <tr><td><code>/code-review</code></td><td>Clean-context second opinion; reports, does not edit</td><td>7</td></tr>
+      <tr><td><code>/init</code></td><td>Generate a CLAUDE.md for the project</td><td>8</td></tr>
+      <tr><td><code>@path/to/file</code></td><td>Reference a file from CLAUDE.md or a prompt</td><td>8</td></tr>
+      <tr><td><code>/agents</code></td><td>Create and manage subagents</td><td>9</td></tr>
+      <tr><td><code>SKILL.md</code></td><td>File that defines a skill (name, description, instructions)</td><td>10</td></tr>
+      <tr><td><code>claude mcp add</code></td><td>Add an MCP server (HTTP or stdio)</td><td>11</td></tr>
+      <tr><td><code>/mcp</code></td><td>See connected servers and status; disable unused ones</td><td>11</td></tr>
+      <tr><td><code>.mcp.json</code></td><td>Project-scoped MCP servers shared via version control</td><td>11</td></tr>
+      <tr><td><code>settings.json</code></td><td>Where hooks are configured</td><td>12</td></tr>
+      <tr><td><code>/hooks</code></td><td>Read-only list of configured hooks</td><td>12</td></tr>
+    </tbody>
+  </table></div>
+</article>
+
+<!-- SOURCES -->
+<article class="card src" id="sources">
+  <header><span class="tag">Sources</span></header>
+  <h2>Where these notes come from</h2>
+  <p>Claude Academy course pages, opened on 2026-12-09. The course quiz and completion badge are not covered.</p>
+  <a href="https://academy.claude.com/courses/claude-code-101" target="_blank" rel="noopener">Claude Code 101 (course home)</a>
+  <a href="https://academy.claude.com/courses/claude-code-101/what-is-claude-code" target="_blank" rel="noopener">1. What is Claude Code?</a>
+  <a href="https://academy.claude.com/courses/claude-code-101/how-claude-code-works" target="_blank" rel="noopener">2. How Claude Code works</a>
+  <a href="https://academy.claude.com/courses/claude-code-101/installing-claude-code" target="_blank" rel="noopener">3. Installing Claude Code</a>
+  <a href="https://academy.claude.com/courses/claude-code-101/your-first-prompt" target="_blank" rel="noopener">4. Your first prompt</a>
+  <a href="https://academy.claude.com/courses/claude-code-101/the-explore-plan-code-commit-workflow" target="_blank" rel="noopener">5. The explore → plan → code → commit workflow</a>
+  <a href="https://academy.claude.com/courses/claude-code-101/context-management" target="_blank" rel="noopener">6. Context management</a>
+  <a href="https://academy.claude.com/courses/claude-code-101/code-review" target="_blank" rel="noopener">7. Code review</a>
+  <a href="https://academy.claude.com/courses/claude-code-101/the-claude-md-file" target="_blank" rel="noopener">8. The CLAUDE.md file</a>
+  <a href="https://academy.claude.com/courses/claude-code-101/subagents" target="_blank" rel="noopener">9. Subagents</a>
+  <a href="https://academy.claude.com/courses/claude-code-101/skills" target="_blank" rel="noopener">10. Skills</a>
+  <a href="https://academy.claude.com/courses/claude-code-101/mcp" target="_blank" rel="noopener">11. MCP</a>
+  <a href="https://academy.claude.com/courses/claude-code-101/hooks" target="_blank" rel="noopener">12. Hooks</a>
+</article>
+
+<footer>Personal study notes. Course content © Anthropic PBC.</footer>
+</main>
+</div>
+
+<script>
+(function(){
+  var root = document.documentElement;
+  var KEY_DONE = 'cc101-done', KEY_THEME = 'cc101-theme';
+
+  function load(k, d){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } }
+  function save(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+
+  /* theme */
+  var themeBtn = document.getElementById('themeBtn');
+  var theme = load(KEY_THEME, window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  function applyTheme(){ root.setAttribute('data-theme', theme); themeBtn.textContent = theme === 'dark' ? 'Light' : 'Dark'; }
+  applyTheme();
+  themeBtn.addEventListener('click', function(){ theme = theme === 'dark' ? 'light' : 'dark'; save(KEY_THEME, theme); applyTheme(); });
+
+  /* progress */
+  var done = load(KEY_DONE, {});
+  var boxes = document.querySelectorAll('input[data-done]');
+  function renderProgress(){
+    var n = 0;
+    boxes.forEach(function(b){
+      var id = b.getAttribute('data-done');
+      b.checked = !!done[id];
+      if (done[id]) n++;
+      var link = document.querySelector('nav.side a[data-sec="l' + id + '"]');
+      if (link) link.classList.toggle('done', !!done[id]);
+    });
+    document.getElementById('bar').style.width = (n / 12 * 100) + '%';
+    document.getElementById('barText').textContent = n + ' of 12 lessons done';
+  }
+  boxes.forEach(function(b){
+    b.addEventListener('change', function(){
+      done[b.getAttribute('data-done')] = b.checked;
+      save(KEY_DONE, done); renderProgress();
+    });
+  });
+  renderProgress();
+
+  /* copy buttons */
+  document.querySelectorAll('pre .copy').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var code = btn.parentElement.querySelector('code').innerText;
+      var ok = function(){ btn.textContent = 'Copied'; setTimeout(function(){ btn.textContent = 'Copy'; }, 1400); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(ok, function(){});
+      } else {
+        var ta = document.createElement('textarea'); ta.value = code; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); ok(); } catch(e){} document.body.removeChild(ta);
+      }
+    });
+  });
+
+  /* nav highlight */
+  var links = {};
+  document.querySelectorAll('nav.side a').forEach(function(a){ links[a.getAttribute('data-sec')] = a; });
+  var sections = document.querySelectorAll('article.card');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) {
+          Object.keys(links).forEach(function(k){ links[k].classList.remove('active'); });
+          if (links[e.target.id]) links[e.target.id].classList.add('active');
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    sections.forEach(function(s){ io.observe(s); });
+  }
+
+  /* search */
+  var q = document.getElementById('q'), empty = document.getElementById('empty');
+  q.addEventListener('input', function(){
+    var term = q.value.trim().toLowerCase(), shown = 0;
+    sections.forEach(function(s){
+      var hit = !term || s.textContent.toLowerCase().indexOf(term) !== -1;
+      s.style.display = hit ? '' : 'none';
+      if (links[s.id]) links[s.id].classList.toggle('hidden', !hit);
+      if (hit) shown++;
+    });
+    empty.style.display = shown ? 'none' : 'block';
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+    if (e.key === 'Escape' && document.activeElement === q) { q.value = ''; q.dispatchEvent(new Event('input')); q.blur(); }
+  });
+
+  /* mobile menu */
+  var side = document.getElementById('side');
+  document.getElementById('menuBtn').addEventListener('click', function(){ side.classList.toggle('open'); });
+  side.addEventListener('click', function(e){ if (e.target.closest('a')) side.classList.remove('open'); });
+})();
+</script>
+</body>
+</html>
