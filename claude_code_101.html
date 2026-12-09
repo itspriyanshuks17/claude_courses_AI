@@ -182,13 +182,14 @@ footer{color:var(--muted);font-size:13px;margin-top:30px;text-align:center}
 }
 </style>
 <link rel="stylesheet" href="examples.css">
+<link rel="stylesheet" href="claude_code_101.css">
 </head>
 <body>
 
 <div class="topbar">
   <button class="btn menu-btn" id="menuBtn" aria-label="Open lesson list" aria-controls="side" aria-expanded="false">☰</button>
-  <a class="btn library-link" href="index.html">← Library</a>
-  <div class="brand">Claude Code <span>101</span><span class="hide-sm"> · Notes</span></div>
+  <a class="btn library-link" href="index.html" aria-label="Back to library">← <span>Library</span></a>
+  <div class="brand"><span class="brand-mark" aria-hidden="true">✳</span><span class="brand-name">Claude Code <small>FIELD NOTES</small></span></div>
   <div class="search">
     <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Search notes" title="Press / to focus" autocomplete="off">
@@ -200,6 +201,7 @@ footer{color:var(--muted);font-size:13px;margin-top:30px;text-align:center}
 <div class="layout">
 <nav class="side" id="side" aria-label="Course lessons">
   <div class="progress">
+    <strong>Your learning path</strong>
     <div class="bar"><i id="bar"></i></div>
     <small id="barText">0 of 12 lessons done</small>
   </div>
@@ -235,9 +237,26 @@ footer{color:var(--muted);font-size:13px;margin-top:30px;text-align:center}
 <div id="learner-profile"></div>
 
 <section class="hero" id="top">
-  <h1>Claude Code 101: Course Notes</h1>
-  <p>Notes from the 12-lesson Claude Academy course. The big idea: <b>explore, plan, code, commit</b>, supported by CLAUDE.md, subagents, skills, MCP and hooks.</p>
-  <div class="chips"><span class="chip">12 lessons</span><span class="chip">~78 min total</span><span class="chip">Notes as of Dec 2026</span></div>
+  <div class="hero-copy">
+    <p class="eyebrow"><span aria-hidden="true">✳</span> A FIELD GUIDE TO BUILDING WITH AI</p>
+    <h1>Build with clarity.<br><em>Ship with confidence.</em></h1>
+    <p class="hero-subtitle">Claude Code 101: Course Notes</p>
+    <p>Explore, plan, code, and commit—with practical notes on Claude Code and its tools.</p>
+    <div class="hero-actions">
+      <a class="hero-button" href="#l1">Start exploring <span aria-hidden="true">↗</span></a>
+      <a class="hero-text-link" href="#l5">See the workflow <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="hero-meta"><span>12 lessons</span><span>~78 min total</span><span>Notes as of Dec 2026</span></div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+    <div class="orbit-core"><span>CLAUDE</span><strong>code</strong><span>WORKFLOW</span></div>
+    <span class="orbit-label orbit-explore">01 / EXPLORE</span>
+    <span class="orbit-label orbit-plan">02 / PLAN</span>
+    <span class="orbit-label orbit-code">03 / CODE</span>
+    <span class="orbit-label orbit-commit">04 / COMMIT</span>
+    <span class="orbit-spark spark-one">✳</span><span class="orbit-spark spark-two">✦</span>
+  </div>
 </section>
 
 <div class="empty" id="empty">No lessons match your search.</div>
@@ -1138,7 +1157,14 @@ claude mcp get &lt;name&gt;</code></pre>
 
   /* mobile menu */
   var side = document.getElementById('side'), scrim = document.getElementById('scrim');
-  function setMenu(open){ side.classList.toggle('open', open); scrim.classList.toggle('show', open); document.getElementById('menuBtn').setAttribute('aria-expanded', String(open)); }
+  function setMenu(open){
+    var menuBtn = document.getElementById('menuBtn');
+    var restoreFocus = !open && side.classList.contains('open') && window.innerWidth <= 900 && side.contains(document.activeElement);
+    side.classList.toggle('open', open);
+    scrim.classList.toggle('show', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+    if (restoreFocus) menuBtn.focus();
+  }
   document.getElementById('menuBtn').addEventListener('click', function(){ setMenu(!side.classList.contains('open')); });
   scrim.addEventListener('click', function(){ setMenu(false); });
   side.addEventListener('click', function(e){ if (e.target.closest('a')) setMenu(false); });
