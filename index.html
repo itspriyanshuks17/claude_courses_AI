@@ -9,11 +9,11 @@
   <style>
     :root {
       color-scheme: light;
-      --paper: #f8f6f1;
+      --paper: #f8f7f3;
       --white: #fffefa;
-      --ink: #26332e;
-      --muted: #696f67;
-      --line: #e8e4da;
+      --ink: #292824;
+      --muted: #6f6b65;
+      --line: #e8e5de;
       --orange: #c3684b;
       --orange-dark: #9e4e36;
       --peach: #f4e3d9;
@@ -82,9 +82,9 @@
       height: 100vh;
       height: 100dvh;
       overflow-y: auto;
-      background: #293b34;
+      background: #242321;
       color: #f8f6ed;
-      border-right: 1px solid #354940;
+      border-right: 1px solid #383632;
       padding: 34px 20px;
       display: flex;
       flex-direction: column;
@@ -105,7 +105,7 @@
       place-items: center;
       border-radius: 12px;
       background: #e4a181;
-      color: #293b34;
+      color: #242321;
       font-size: 23px;
     }
 
@@ -117,7 +117,7 @@
 
     .brand small {
       display: block;
-      color: #b6c3b9;
+      color: #c2bdb4;
       font-size: 11px;
       margin-top: 4px;
     }
@@ -133,7 +133,7 @@
 
     .nav-label {
       margin: 54px 10px 12px;
-      color: #a7b9ad;
+      color: #bdb6ac;
     }
 
     .nav-link {
@@ -143,14 +143,14 @@
       padding: 11px 12px;
       border-radius: 10px;
       text-decoration: none;
-      color: #d3ded5;
+      color: #e0ddd7;
       font-size: 13px;
       font-weight: 600;
     }
 
     .nav-link:hover,
     .nav-link.active {
-      background: #40594b;
+      background: #3c3935;
       color: #fff;
     }
 
@@ -173,10 +173,10 @@
     .sidebar-bottom {
       margin-top: auto;
       padding: 18px;
-      border: 1px solid #53695c;
+      border: 1px solid #514b43;
       border-radius: 14px;
-      background: #344a3f;
-      color: #c4d1c6;
+      background: #302e2a;
+      color: #cfc8bd;
       font-size: 12px;
     }
 
@@ -214,8 +214,14 @@
     }
 
     .topbar-note {
-      color: var(--muted);
+      color: var(--orange-dark);
       font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .topbar-note:hover {
+      text-decoration: underline;
     }
 
     .content {
@@ -227,9 +233,9 @@
       overflow: hidden;
       min-height: 310px;
       padding: 48px 50px;
-      border: 1px solid #e4d7c6;
-      border-radius: 20px;
-      background: radial-gradient(circle at 87% 20%, #faf4e5 0, transparent 38%), linear-gradient(120deg, #f3e5d7, #e5e9db);
+      border: 1px solid #e9e3da;
+      border-radius: 24px;
+      background: radial-gradient(circle at 88% 20%, #fffaf1 0, transparent 38%), #f1ede5;
       display: flex;
       align-items: center;
     }
@@ -268,8 +274,8 @@
       align-items: center;
       gap: 24px;
       padding: 11px 16px;
-      border-radius: 9px;
-      background: var(--ink);
+      border-radius: 99px;
+      background: var(--orange-dark);
       color: white;
       text-decoration: none;
       font-size: 12px;
@@ -277,7 +283,7 @@
     }
 
     .primary-link:hover {
-      background: var(--orange-dark);
+      background: var(--ink);
     }
 
     .hero-art {
@@ -346,12 +352,12 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      width: min(100%, 260px);
+      width: min(100%, 340px);
       background: var(--white);
       border: 1px solid var(--line);
-      border-radius: 11px;
+      border-radius: 99px;
       color: #999a90;
-      padding: 0 12px;
+      padding: 0 18px;
     }
 
     .search:focus-within {
@@ -365,8 +371,8 @@
       outline: 0;
       background: transparent;
       color: var(--ink);
-      padding: 10px 0;
-      font-size: 12px;
+      padding: 13px 0;
+      font-size: 14px;
     }
 
     .search input::placeholder {
@@ -414,7 +420,7 @@
       padding: 25px;
       background: var(--white);
       border: 1px solid var(--line);
-      border-radius: 16px;
+      border-radius: 20px;
       box-shadow: 0 8px 26px rgba(49, 55, 42, .04);
       transition: border-color .2s, box-shadow .2s, transform .2s;
     }
@@ -453,8 +459,8 @@
     }
 
     .badge {
-      color: var(--green);
-      background: #edf1e9;
+      color: #766052;
+      background: #f4ede7;
       padding: 4px 8px;
       border-radius: 4px;
       font-size: 10px;
@@ -540,7 +546,7 @@
     .topic {
       min-height: 100px;
       padding: 16px;
-      background: #f0efe9;
+      background: #f1efea;
       border: 1px solid #eae9e1;
       border-radius: 12px;
       text-decoration: none;
@@ -571,7 +577,7 @@
       gap: 24px;
       margin-top: 54px;
       padding: 25px 28px;
-      background: #e8ebe2;
+      background: #eeeae2;
       border-radius: 16px;
     }
 
@@ -598,9 +604,9 @@
       gap: 24px;
       margin-top: 55px;
       padding: 28px;
-      border: 1px solid #e8dfd5;
+      border: 1px solid #e8e2d9;
       border-radius: 16px;
-      background: linear-gradient(120deg, #f3ece4, #f0f1e9);
+      background: #f1eee8;
     }
 
     .footer-title {
@@ -639,6 +645,12 @@
       color: var(--orange-dark);
     }
 
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
     @media (min-width: 1200px) {
       .resource-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -675,7 +687,7 @@
         overflow-y: visible;
         padding: 16px 5%;
         border-right: 0;
-        border-bottom: 1px solid #354940;
+        border-bottom: 1px solid #383632;
       }
 
       .sidebar nav {
@@ -811,7 +823,7 @@
     <main class="main" id="main">
       <header class="topbar">
         <div class="topbar-title">Learning library <span>/</span> Overview</div>
-        <div class="topbar-note">A space to learn, reference, and return to.</div>
+        <a class="topbar-note" href="https://academy.claude.com/">Visit Claude Academy ↗</a>
       </header>
 
       <div class="content" id="home">
@@ -819,7 +831,7 @@
           <div class="hero-copy">
             <div class="eyebrow">A personal learning library</div>
             <h1 id="hero-title">A little more <em>clarity,</em><br>one lesson at a time.</h1>
-            <p>A home for course notes, useful ideas, and everything worth coming back to as you learn with Claude.</p>
+            <p>A personal collection of notes inspired by Anthropic's Claude Academy. Learn, revisit, and find ideas worth keeping.</p>
             <a class="primary-link" href="#library">Explore the library <span aria-hidden="true">↗</span></a>
           </div>
           <div class="hero-art" aria-hidden="true"><span class="art-star">✳</span><span class="art-dot"></span></div>
@@ -925,7 +937,10 @@
             <div class="footer-title">Made with <span class="footer-heart" aria-label="love">♥</span> by PriyanshuKSharma</div>
             <p class="footer-copy">Created for educational purposes, personal understanding, and saving notes. Independent of Anthropic.</p>
           </div>
-          <a class="footer-link" href="https://github.com/PriyanshuKSharma">GitHub profile <span aria-hidden="true">↗</span></a>
+          <div class="footer-links">
+            <a class="footer-link" href="https://academy.claude.com/">Original website: Claude Academy <span aria-hidden="true">↗</span></a>
+            <a class="footer-link" href="https://github.com/PriyanshuKSharma">GitHub profile <span aria-hidden="true">↗</span></a>
+          </div>
         </footer>
       </div>
     </main>
