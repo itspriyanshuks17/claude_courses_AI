@@ -70,14 +70,18 @@
     }
 
     .shell {
-      max-width: 1540px;
-      margin: auto;
       display: grid;
       grid-template-columns: 248px minmax(0, 1fr);
       min-height: 100vh;
     }
 
     .sidebar {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      height: 100vh;
+      height: 100dvh;
+      overflow-y: auto;
       background: #293b34;
       color: #f8f6ed;
       border-right: 1px solid #354940;
@@ -189,7 +193,7 @@
 
     .topbar {
       height: 80px;
-      padding: 0 6%;
+      padding: 0 clamp(24px, 3vw, 48px);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -215,9 +219,7 @@
     }
 
     .content {
-      max-width: 1200px;
-      margin: auto;
-      padding: 42px 6% 60px;
+      padding: 42px clamp(24px, 3vw, 48px) 60px;
     }
 
     .hero {
@@ -637,6 +639,12 @@
       color: var(--orange-dark);
     }
 
+    @media (min-width: 1200px) {
+      .resource-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
     @media (max-width: 1000px) {
       .shell {
         grid-template-columns: 200px minmax(0, 1fr);
@@ -662,6 +670,9 @@
       }
 
       .sidebar {
+        position: static;
+        height: auto;
+        overflow-y: visible;
         padding: 16px 5%;
         border-right: 0;
         border-bottom: 1px solid #354940;

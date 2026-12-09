@@ -38,7 +38,7 @@ kbd{font-family:ui-monospace,Menlo,monospace;font-size:.85em;background:var(--pa
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 
 /* layout */
-.layout{display:grid;grid-template-columns:290px minmax(0,1fr);max-width:1280px;margin:0 auto}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr)}
 nav.side{position:sticky;top:var(--topbar-h);align-self:start;height:calc(100vh - var(--topbar-h));height:calc(100dvh - var(--topbar-h));overflow:auto;overscroll-behavior:contain;padding:24px 16px 40px;background:var(--side);border-right:1px solid var(--line)}
 .progress{margin:0 0 20px;padding:15px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
 .progress .bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden}
@@ -109,7 +109,7 @@ pre code{background:none;padding:0;font-size:inherit}
 footer{color:var(--muted);font-size:13px;margin-top:30px}
 
 @media (min-width:1500px){
-  .layout{max-width:1480px;grid-template-columns:310px minmax(0,1fr)}
+  .layout{grid-template-columns:310px minmax(0,1fr)}
   main{padding:44px 64px 140px}
   body{font-size:17px}
 }
