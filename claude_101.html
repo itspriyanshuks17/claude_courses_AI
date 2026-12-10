@@ -182,15 +182,41 @@ details.check p{margin:0 0 12px}
 .card h4{margin:16px 0 6px;font-size:15.5px}
 
 /* Exercise styles */
+.exercise-intro-head {
+  margin: 26px 0 14px;
+}
+.exercise-kicker {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 4px;
+}
+.exercise-title {
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+  margin: 0;
+}
 .exercise-box {
   border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 24px;
+  border-radius: 16px;
+  padding: 24px 26px;
   background: var(--panel);
-  margin: 18px 0 20px;
+  margin: 0 0 22px;
+  box-shadow: var(--shadow);
+}
+.exercise-lead {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ink);
+  margin: 0 0 20px;
 }
 .exercise-section {
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 .exercise-section:last-child {
   margin-bottom: 0;
@@ -198,17 +224,17 @@ details.check p{margin:0 0 12px}
 .exercise-label {
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: .08em;
+  letter-spacing: .07em;
   text-transform: uppercase;
   color: var(--muted);
-  margin: 0 0 12px;
+  margin: 0 0 10px;
 }
 .request-display {
-  background: var(--code-bg);
+  background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 16px;
-  margin-bottom: 10px;
+  border-radius: 16px;
+  padding: 18px 20px 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .04);
 }
 .request-display p {
   margin: 0;
@@ -216,95 +242,172 @@ details.check p{margin:0 0 12px}
   color: var(--ink);
   line-height: 1.6;
 }
+.req-addition {
+  border-radius: 4px;
+  padding: 1px 3px;
+  transition: background 0.2s;
+}
+.req-addition--cloud-storage {
+  background: rgba(107, 147, 189, 0.14);
+}
+.req-addition--email {
+  background: rgba(201, 109, 83, 0.14);
+}
+.req-addition--team-chat {
+  background: rgba(121, 140, 88, 0.16);
+}
+.request-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18px;
+  color: var(--muted);
+}
+.request-toolbar-left {
+  display: inline-flex;
+  align-items: center;
+  font-size: 18px;
+  line-height: 1;
+}
+.request-toolbar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+}
+.request-model {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
 .exercise-hint {
   color: var(--muted);
-  font-size: 14px;
-  margin: 8px 0 0;
+  font-size: 13px;
+  margin: 10px 0 0;
+  line-height: 1.5;
 }
 .source-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
   margin-bottom: 10px;
 }
 .source-btn {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 13px 15px;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--code-bg);
+  border-radius: 12px;
+  background: var(--bg);
   cursor: pointer;
   user-select: none;
-  transition: all 0.2s;
+  transition: border-color 0.18s, background 0.18s, box-shadow 0.18s;
 }
 .source-btn:hover {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 5%, transparent);
+  border-color: color-mix(in srgb, var(--muted) 55%, var(--line));
 }
 .source-btn input[type="checkbox"] {
   display: none;
 }
-.source-btn input[type="checkbox"]:checked ~ .status-dot {
-  background: var(--ok);
-}
-.source-btn input[type="checkbox"]:checked ~ .status-text {
-  color: var(--ok);
-  text-transform: uppercase;
-  font-weight: 500;
+.source-btn-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 .btn-label {
-  flex: 1;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink);
-  font-size: 15px;
+  font-size: 14.5px;
 }
 .status-dot {
-  width: 12px;
-  height: 12px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: var(--line);
   flex-shrink: 0;
-  transition: background 0.2s;
 }
+.status-dot--cloud-storage { background: #6b93bd; }
+.status-dot--email { background: #c96d53; }
+.status-dot--team-chat { background: #798c58; }
 .status-text {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: .05em;
+  text-transform: uppercase;
   color: var(--muted);
-  min-width: 110px;
-  text-align: right;
-  transition: color 0.2s;
+  transition: color 0.18s;
+}
+.source-btn.is-connected[data-source="cloud-storage"] {
+  border-color: #6b93bd;
+  background: rgba(107, 147, 189, 0.08);
+}
+.source-btn.is-connected[data-source="cloud-storage"] .status-text {
+  color: #4f77a3;
+}
+.source-btn.is-connected[data-source="email"] {
+  border-color: #c96d53;
+  background: rgba(201, 109, 83, 0.08);
+}
+.source-btn.is-connected[data-source="email"] .status-text {
+  color: #b5583e;
+}
+.source-btn.is-connected[data-source="team-chat"] {
+  border-color: #798c58;
+  background: rgba(121, 140, 88, 0.1);
+}
+.source-btn.is-connected[data-source="team-chat"] .status-text {
+  color: #5d6f3f;
+}
+.exercise-divider {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 20px 0;
+}
+.capabilities-list {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.capabilities-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin: 0;
 }
 .btn-reset {
   background: var(--panel);
   color: var(--ink);
   border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 8px 14px;
-  font-size: 14px;
+  border-radius: 999px;
+  padding: 7px 18px;
+  font-family: inherit;
+  font-size: 13.5px;
   cursor: pointer;
   font-weight: 500;
-  transition: all 0.2s;
+  margin-top: 14px;
+  transition: border-color 0.18s, color 0.18s, background 0.18s;
 }
 .btn-reset:hover {
   border-color: var(--accent);
   color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 3%, transparent);
 }
 
 @media (max-width: 640px) {
   .exercise-box {
-    padding: 16px;
+    padding: 18px 16px;
   }
-  .source-btn {
-    padding: 10px 12px;
-    font-size: 14px;
+  .source-buttons {
+    grid-template-columns: 1fr;
   }
-  .status-text {
-    min-width: auto;
-    font-size: 11px;
+  .request-display {
+    padding: 14px 16px 10px;
   }
 }
 
@@ -1237,48 +1340,70 @@ Use current web research with citations, and write it as a professional report o
   </ol>
 
   <h3>Finding and connecting tools</h3>
-  <div class="callout try"><b>Try it.</b> Connect a source, ask for more</div>
-  
-  <p>Below is a request Claude can already handle—everything it needs is in the words you typed. Nothing else is connected yet. <b>Turn on a source and watch the request grow:</b> each connection lets you ask for something that lives outside your message.</p>
-  
+  <div class="exercise-intro-head">
+    <p class="exercise-kicker">TRY IT</p>
+    <h4 class="exercise-title">Connect a source, ask for more</h4>
+  </div>
+
   <div class="exercise-box">
+    <p class="exercise-lead">Below is a request Claude can already handle—everything it needs is in the words you typed. Nothing else is connected yet. <b>Turn on a source and watch the request grow:</b> each connection lets you ask for something that lives outside your message.</p>
+
     <div class="exercise-section">
       <p class="exercise-label">YOUR REQUEST TO CLAUDE</p>
       <div class="request-display">
         <p id="request-text">Draft a short status update on the budget project for my manager.</p>
+        <div class="request-toolbar" aria-hidden="true">
+          <span class="request-toolbar-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+          <span class="request-toolbar-right">
+            <span class="request-model">Sonnet <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg>
+          </span>
+        </div>
       </div>
-      <p class="exercise-hint">One sentence—that's a complete request. Claude drafts it from your words alone.</p>
+      <p class="exercise-hint" id="request-hint">One sentence—that's a complete request. Claude drafts it from your words alone.</p>
     </div>
 
     <div class="exercise-section">
       <p class="exercise-label">TURN A SOURCE ON OR OFF</p>
       <div class="source-buttons">
-        <label class="source-btn">
+        <label class="source-btn" data-source="cloud-storage">
           <input type="checkbox" class="source-toggle" data-source="cloud-storage" onchange="updateRequest()">
-          <span class="btn-label">Cloud storage</span>
-          <span class="status-dot" id="dot-cloud-storage"></span>
+          <span class="source-btn-top">
+            <span class="btn-label">Cloud storage</span>
+            <span class="status-dot status-dot--cloud-storage" id="dot-cloud-storage"></span>
+          </span>
           <span class="status-text" id="status-cloud-storage">NOT CONNECTED</span>
         </label>
-        <label class="source-btn">
+        <label class="source-btn" data-source="email">
           <input type="checkbox" class="source-toggle" data-source="email" onchange="updateRequest()">
-          <span class="btn-label">Email</span>
-          <span class="status-dot" id="dot-email"></span>
+          <span class="source-btn-top">
+            <span class="btn-label">Email</span>
+            <span class="status-dot status-dot--email" id="dot-email"></span>
+          </span>
           <span class="status-text" id="status-email">NOT CONNECTED</span>
         </label>
-        <label class="source-btn">
+        <label class="source-btn" data-source="team-chat">
           <input type="checkbox" class="source-toggle" data-source="team-chat" onchange="updateRequest()">
-          <span class="btn-label">Team chat</span>
-          <span class="status-dot" id="dot-team-chat"></span>
+          <span class="source-btn-top">
+            <span class="btn-label">Team chat</span>
+            <span class="status-dot status-dot--team-chat" id="dot-team-chat"></span>
+          </span>
           <span class="status-text" id="status-team-chat">NOT CONNECTED</span>
         </label>
       </div>
       <p class="exercise-hint">Same request underneath the whole time. What changes is what you're able to ask it to draw on.</p>
     </div>
 
+    <hr class="exercise-divider">
+
     <div class="exercise-section">
       <p class="exercise-label">WHAT EACH CONNECTION LETS YOU ASK FOR</p>
-      <p class="exercise-hint">Right now: only what's in your message. Turn a source on to add to it.</p>
-      <button class="btn-reset" onclick="resetSources()">Turn everything off</button>
+      <div id="connection-capabilities">
+        <p class="exercise-hint" style="margin-top:0">Right now: only what's in your message. Turn a source on to add to it.</p>
+      </div>
+      <button class="btn-reset" type="button" onclick="resetSources()">Turn everything off</button>
     </div>
   </div>
 
@@ -1934,28 +2059,85 @@ Structure the report with an executive summary, a comparison table of the top fi
   /* Exercise: Connect a source, ask for more */
   window.updateRequest = function() {
     var baseRequest = "Draft a short status update on the budget project for my manager.";
-    var additions = [];
     var sources = {
-      'cloud-storage': " Can you check the latest budget spreadsheet in my Google Drive?",
-      'email': " Can you check the latest emails about the project?",
-      'team-chat': " Can you check our team chat for recent updates?"
+      'cloud-storage': {
+        label: 'Cloud storage',
+        addition: ' Pull the latest numbers from the budget spreadsheet in my drive.',
+        capability: 'Pull figures, tables, and notes from your files and spreadsheets.'
+      },
+      'email': {
+        label: 'Email',
+        addition: ' Include any recent budget updates from my emails.',
+        capability: 'Check recent email threads and stakeholder replies.'
+      },
+      'team-chat': {
+        label: 'Team chat',
+        addition: ' Also summarize any relevant decisions from our team chat.',
+        capability: 'Surface recent discussions and decisions from team channels.'
+      }
     };
-    
-    document.querySelectorAll('.source-toggle:checked').forEach(function(el) {
+
+    var requestEl = document.getElementById('request-text');
+    var hintEl = document.getElementById('request-hint');
+    var capsEl = document.getElementById('connection-capabilities');
+    if (!requestEl || !capsEl) return;
+
+    requestEl.textContent = baseRequest;
+    var activeSources = [];
+
+    document.querySelectorAll('.source-toggle').forEach(function(el) {
       var source = el.getAttribute('data-source');
-      if (sources[source]) additions.push(sources[source]);
+      var card = el.closest('.source-btn');
       var status = document.getElementById('status-' + source);
-      if (status) status.textContent = 'CONNECTED';
+      if (el.checked) {
+        if (card) card.classList.add('is-connected');
+        if (status) status.textContent = 'CONNECTED';
+        if (sources[source]) {
+          activeSources.push(source);
+          var span = document.createElement('span');
+          span.className = 'req-addition req-addition--' + source;
+          span.textContent = sources[source].addition;
+          requestEl.appendChild(document.createTextNode(' '));
+          span.textContent = sources[source].addition.trim();
+          requestEl.appendChild(span);
+        }
+      } else {
+        if (card) card.classList.remove('is-connected');
+        if (status) status.textContent = 'NOT CONNECTED';
+      }
     });
-    
-    document.querySelectorAll('.source-toggle:not(:checked)').forEach(function(el) {
-      var source = el.getAttribute('data-source');
-      var status = document.getElementById('status-' + source);
-      if (status) status.textContent = 'NOT CONNECTED';
-    });
-    
-    var fullRequest = baseRequest + additions.join("");
-    document.getElementById('request-text').textContent = fullRequest;
+
+    if (hintEl) {
+      hintEl.textContent = activeSources.length === 0
+        ? "One sentence\u2014that's a complete request. Claude drafts it from your words alone."
+        : "Same base request, now drawing on " + activeSources.length + (activeSources.length === 1 ? " connected source." : " connected sources.");
+    }
+
+    capsEl.innerHTML = '';
+    if (activeSources.length === 0) {
+      var p = document.createElement('p');
+      p.className = 'exercise-hint';
+      p.style.marginTop = '0';
+      p.textContent = "Right now: only what's in your message. Turn a source on to add to it.";
+      capsEl.appendChild(p);
+    } else {
+      var ul = document.createElement('ul');
+      ul.className = 'capabilities-list';
+      activeSources.forEach(function(source) {
+        var li = document.createElement('li');
+        var dot = document.createElement('span');
+        dot.className = 'status-dot status-dot--' + source;
+        var text = document.createElement('span');
+        var b = document.createElement('b');
+        b.textContent = sources[source].label + ': ';
+        text.appendChild(b);
+        text.appendChild(document.createTextNode(sources[source].capability));
+        li.appendChild(dot);
+        li.appendChild(text);
+        ul.appendChild(li);
+      });
+      capsEl.appendChild(ul);
+    }
   };
   
   window.resetSources = function() {
