@@ -541,9 +541,40 @@
       margin-bottom: 21px;
     }
 
+    .section-heading-row > div {
+      flex: 1;
+      min-width: 0;
+    }
+
     .section-aside {
       color: var(--muted);
       font-size: 11px;
+    }
+
+    .section-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+      transition: color .2s ease;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .section-link:hover {
+      color: var(--orange-dark);
+    }
+
+    .section-link:active {
+      transform: scale(0.98);
     }
 
     .topic-grid {
@@ -1085,9 +1116,9 @@
               <h2 class="section-title" id="topics-title">Explore by topic</h2>
               <p class="section-description">Discover key topics from across all courses. Each topic links to relevant lessons.</p>
             </div>
-            <span class="section-aside">Start learning ↗</span>
+            <button class="section-link" id="scroll-to-topics">Start learning ↗</button>
           </div>
-          <div class="topic-grid">
+          <div class="topic-grid" id="topics-carousel">
             <!-- AI Fluency Topics -->
             <a class="topic" href="ai_fluency.html#lesson-3">
               <span class="topic-art" aria-hidden="true"><span class="topic-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></span></span>
@@ -1255,6 +1286,29 @@
         updateLibrary();
       });
     });
+
+    // "Start learning" button functionality
+    const scrollButton = document.getElementById('scroll-to-topics');
+    const topicsCarousel = document.getElementById('topics-carousel');
+    
+    if (scrollButton && topicsCarousel) {
+      scrollButton.addEventListener('click', () => {
+        topicsCarousel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        topicsCarousel.focus();
+        // Smooth scroll the carousel to show first topic
+        setTimeout(() => {
+          topicsCarousel.scrollLeft = 0;
+        }, 500);
+      });
+
+      // Add keyboard support for the button
+      scrollButton.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          scrollButton.click();
+        }
+      });
+    }
   </script>
 </body>
 
