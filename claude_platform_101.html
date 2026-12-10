@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Claude Platform 101: Notes</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="progress.css">
+    <meta name="claude:search"
+        content="Multi-page study notes for the 13-lesson Claude Academy course Claude Platform 101. Covers the Messages API, model choice, the agent loop, tool use, extended thinking, built-in tools, Skills, MCP, context management, Managed Agents and building with Claude Code, with workflow diagrams, code snippets and a cheat sheet.">
+    <style>
+        :root {
+            --bg: #faf9f5;
+            --panel: #fff;
+            --ink: #1f1e1d;
+            --muted: #6b6963;
+            --line: #e7e4dc;
+            --ac: #c15f3c;
+            --soft: #f6e6de;
+            --code: #f1efe8;
+            --ok: #3b7a57;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px)
+        }
+
+        @media (prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #1b1a18;
+                --panel: #242321;
+                --ink: #ece9e1;
+                --muted: #a29e94;
+                --line: #38362f;
+                --ac: #e08a67;
+                --soft: #3a2a22;
+                --code: #2d2b27;
+                --ok: #6fbf8f
+            }
+        }
+
+        :root[data-theme="dark"] {
+            --bg: #1b1a18;
+            --panel: #242321;
+            --ink: #ece9e1;
+            --muted: #a29e94;
+            --line: #38362f;
+            --ac: #e08a67;
+            --soft: #3a2a22;
+            --code: #2d2b27;
+            --ok: #6fbf8f
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+            height: 100%
+        }
+
+        body {
+            margin: 0;
+            min-height: 100%;
+            background: var(--bg);
+            color: var(--ink);
+            font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            overflow-wrap: break-word
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0 0 auto;
+            height: env(safe-area-inset-top, 0px);
+            background: var(--bg);
+            z-index: 50
+        }
+
+        a {
+            color: var(--ac)
+        }
+
+        code {
+            font-family: ui-monospace, Menlo, monospace;
+            font-size: .88em;
+            background: var(--code);
+            padding: .1em .35em;
+            border-radius: 5px
+        }
+
+        .top {
+            position: sticky;
+            top: env(safe-area-inset-top, 0px);
+            z-index: 40;
+            background: var(--bg);
+            border-bottom: 1px solid var(--line)
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 8px 16px;
+            height: 52px
+        }
+
+        .brand {
+            font-weight: 700;
+            white-space: nowrap
+        }
+
+        .brand span {
+            color: var(--ac)
+        }
+
+        .sp {
+            flex: 1
+        }
+
+        .menu {
+            display: none
+        }
+
+        .btn {
+            border: 1px solid var(--line);
+            background: var(--panel);
+            color: var(--ink);
+            border-radius: 10px;
+            padding: 6px 11px;
+            font: inherit;
+            font-size: 14px;
+            cursor: pointer
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 260px minmax(0, 1fr);
+            max-width: 1240px;
+            margin: 0 auto
+        }
+
+        main {
+            max-width: 900px;
+            min-width: 0;
+            padding: 30px 32px 80px
+        }
+
+        nav.side {
+            position: sticky;
+            top: calc(52px + env(safe-area-inset-top, 0px));
+            align-self: start;
+            height: calc(100vh - 52px);
+            height: calc(100dvh - 52px);
+            overflow: auto;
+            padding: 16px 12px 40px;
+            background: var(--panel);
+            border-right: 1px solid var(--line)
+        }
+
+        nav.side .grp {
+            margin: 14px 8px 4px;
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--muted);
+            font-weight: 600
+        }
+
+        nav.side a {
+            display: block;
+            padding: 7px 10px;
+            border-radius: 9px;
+            text-decoration: none;
+            color: var(--ink);
+            font-size: 14.5px;
+            line-height: 1.3
+        }
+
+        nav.side a small {
+            display: block;
+            color: var(--muted);
+            font-size: 12px
+        }
+
+        nav.side a:hover,
+        nav.side a.on {
+            background: var(--soft)
+        }
+
+        nav.side a.on {
+            color: var(--ac);
+            font-weight: 600
+        }
+
+        nav.side a.seen span::after {
+            content: " \2713";
+            color: var(--ok)
+        }
+
+        .scrim {
+            display: none;
+            position: fixed;
+            inset: calc(52px + env(safe-area-inset-top, 0px)) 0 0 0;
+            background: rgba(0, 0, 0, .4);
+            z-index: 25
+        }
+
+        .scrim.show {
+            display: block
+        }
+
+        .pg {
+            display: none
+        }
+
+        .pg.on {
+            display: block
+        }
+
+        h1 {
+            font-size: clamp(28px, 4vw, 40px);
+            line-height: 1.15;
+            margin: 0 0 10px;
+            letter-spacing: -.02em
+        }
+
+        h2 {
+            font-size: 23px;
+            margin: 32px 0 10px;
+            padding-top: 6px
+        }
+
+        h3 {
+            font-size: 17px;
+            margin: 20px 0 6px
+        }
+
+        p {
+            margin: 0 0 12px
+        }
+
+        ul,
+        ol {
+            padding-left: 22px;
+            margin: 0 0 14px
+        }
+
+        li {
+            margin: 4px 0
+        }
+
+        li::marker {
+            color: var(--ac)
+        }
+
+        .lead {
+            color: var(--muted);
+            font-size: 17px;
+            max-width: 64ch
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 18px 22px;
+            margin: 14px 0
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px
+        }
+
+        .grid a.card {
+            text-decoration: none;
+            color: var(--ink);
+            margin: 0
+        }
+
+        .grid a.card:hover {
+            border-color: var(--ac)
+        }
+
+        .grid b {
+            color: var(--ac)
+        }
+
+        .grid small {
+            display: block;
+            color: var(--muted)
+        }
+
+        .chip {
+            display: inline-block;
+            background: var(--soft);
+            color: var(--ac);
+            border-radius: 99px;
+            padding: 2px 11px;
+            font-size: 13px;
+            font-weight: 600;
+            margin: 0 6px 6px 0
+        }
+
+        .call {
+            border-left: 3px solid var(--ac);
+            background: var(--soft);
+            border-radius: 0 10px 10px 0;
+            padding: 12px 16px;
+            margin: 14px 0
+        }
+
+        .call b:first-child {
+            color: var(--ac)
+        }
+
+        .try {
+            border-color: var(--ok);
+            background: color-mix(in srgb, var(--ok) 12%, transparent)
+        }
+
+        .try b:first-child {
+            color: var(--ok)
+        }
+
+        .tbl {
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            margin: 10px 0 16px
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 14.5px
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 9px 14px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top
+        }
+
+        th {
+            background: var(--code);
+            font-size: 12.5px;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            color: var(--muted)
+        }
+
+        tr:last-child td {
+            border-bottom: 0
+        }
+
+        pre {
+            background: var(--code);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 14px 16px;
+            overflow: auto;
+            font-size: 13px;
+            line-height: 1.5;
+            margin: 10px 0 16px
+        }
+
+        pre code {
+            background: none;
+            padding: 0
+        }
+
+        .dg {
+            overflow-x: auto;
+            margin: 14px 0;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 10px
+        }
+
+        .dg svg {
+            display: block;
+            min-width: 600px;
+            width: 100%;
+            height: auto
+        }
+
+        .dg .bx {
+            fill: var(--soft);
+            stroke: var(--ac);
+            stroke-width: 1.5
+        }
+
+        .dg .bx2 {
+            fill: var(--code);
+            stroke: var(--line);
+            stroke-width: 1.5
+        }
+
+        .dg text {
+            fill: var(--ink);
+            font: 600 13px -apple-system, Segoe UI, Arial, sans-serif;
+            text-anchor: middle
+        }
+
+        .dg text.s {
+            font-weight: 400;
+            font-size: 11px;
+            fill: var(--muted)
+        }
+
+        .dg path {
+            fill: none;
+            stroke: var(--muted);
+            stroke-width: 1.6
+        }
+
+        .dg .lp {
+            stroke: var(--ac);
+            stroke-dasharray: 5 4
+        }
+
+        .dg polygon {
+            fill: var(--muted)
+        }
+
+        .cap {
+            font-size: 13px;
+            color: var(--muted);
+            margin: -8px 0 14px
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 34px;
+            padding-top: 16px;
+            border-top: 1px dashed var(--line)
+        }
+
+        .nav a {
+            text-decoration: none;
+            font-weight: 600
+        }
+
+        @media (max-width:900px) {
+            .layout {
+                display: block
+            }
+
+            nav.side {
+                position: fixed;
+                top: calc(52px + env(safe-area-inset-top, 0px));
+                left: 0;
+                bottom: 0;
+                width: min(290px, 86vw);
+                height: auto;
+                z-index: 30;
+                transform: translateX(-100%);
+                transition: transform .2s
+            }
+
+            nav.side.open {
+                transform: none;
+                box-shadow: 6px 0 30px rgba(0, 0, 0, .18)
+            }
+
+            .menu {
+                display: inline-block
+            }
+
+            main {
+                padding: 24px 16px 80px
+            }
+        }
+
+        @media (max-width:560px) {
+            body {
+                font-size: 15.5px
+            }
+
+            .brand {
+                display: none
+            }
+
+            h2 {
+                font-size: 21px
+            }
+
+            th,
+            td {
+                padding: 8px 10px
+            }
+
+            table {
+                font-size: 13.5px
+            }
+        }
+
+        @media print {
+
+            .top,
+            .nav,
+            nav.side {
+                display: none
+            }
+
+            .pg {
+                display: block;
+                break-after: page
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="examples.css">
+    <link rel="stylesheet" href="ai_fluency.css">
+    <style>
+        .row, .layout { max-width: none; }
+        h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
+        :focus-visible { outline: 3px solid var(--ac); outline-offset: 3px; }
+        .course-credit { margin-top: 40px; color: var(--muted); text-align: center; }
+        @media (max-width: 900px) { nav.side { transition: transform .2s; } }
+    </style>
+</head>
+
+<body>
+    <div class="top">
+        <div class="row"><button class="btn menu" id="mb" aria-label="Open menu" aria-controls="side" aria-expanded="false">☰</button>
+            <a class="btn library-link" href="index.html" aria-label="Back to library">← <span>Library</span></a>
+            <div class="brand"><span class="brand-mark" aria-hidden="true">✳</span><span class="brand-name">Claude Platform 101 <small>FIELD NOTES</small></span></div>
+            <div class="sp"></div><button class="btn" id="tb">Dark</button>
+        </div>
+    </div>
+    <div class="layout">
+        <nav class="side" id="side" aria-label="Course lessons"></nav>
+        <main>
+            <div id="learner-profile"></div>
+            <p class="lesson-kicker" id="lesson-kicker" aria-hidden="true" hidden>THE CLAUDE PLATFORM FIELD GUIDE / LESSON NOTES</p>
+
+            <section class="pg" id="p-home">
+                <div class="hero">
+                    <div class="hero-copy">
+                        <p class="eyebrow"><span aria-hidden="true">✳</span> A FIELD GUIDE TO BUILDING WITH CLAUDE</p>
+                        <h1>Start with an API.<br><em>Build what comes next.</em></h1>
+                        <p class="hero-subtitle">Claude Platform 101: Course Notes</p>
+                        <p class="lead">Explore the building blocks of Claude-powered applications, from your first request to agents and tools.</p>
+                        <div class="hero-actions"><a class="hero-button" href="#l1">Start exploring <span aria-hidden="true">↗</span></a><a class="hero-text-link" href="#l4">Explore the agent loop <span aria-hidden="true">↗</span></a></div>
+                        <div class="hero-meta"><span>13 lessons</span><span>About 80 minutes</span><span>Notes as of Dec 2026</span></div>
+                    </div>
+                    <div class="hero-art" aria-hidden="true">
+                        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+                        <div class="orbit-core"><span>CLAUDE</span><strong>API</strong><span>PLATFORM</span></div>
+                        <span class="orbit-label orbit-delegate">01 / REQUEST</span><span class="orbit-label orbit-describe">02 / REASON</span>
+                        <span class="orbit-label orbit-discern">03 / ACT</span><span class="orbit-label orbit-diligence">04 / BUILD</span>
+                        <span class="orbit-spark spark-one">✳</span><span class="orbit-spark spark-two">✦</span>
+                    </div>
+                </div>
+                <p class="lead">Detailed notes on the 13-lesson Claude Academy course (about 80 minutes): from one API
+                    call to agents that Anthropic runs for you. Each lesson has its own page.</p>
+                <div class="dg"
+                    data-f="Primitives~Messages API, tools, files, MCP|Infrastructure~managed agents, retries, caching|Controls~dashboards, evals, limits">
+                </div>
+                <p class="cap">Build with primitives, scale on infrastructure, run with control.</p>
+                <div class="section-heading"><div><p class="eyebrow">YOUR LEARNING PATH</p><h2>Explore the lessons<span class="heading-dot">.</span></h2></div><span class="section-count">01 — 13</span></div>
+                <div class="grid" id="hg"></div>
+            </section>
+            <section class="pg" id="p-l1">
+                <h1>What is the Claude Platform?</h1>
+                <p class="lead">Lesson 1 of 13 · 6 min</p>
+                <p>The <b>Claude Platform</b> is Anthropic’s infrastructure for building with Claude programmatically.
+                    Instead of chatting in a browser, you send structured requests from code and get structured
+                    responses, controlling the model, token spend, tools and system instructions.</p>
+                <h2>Pieces</h2>
+                <ul>
+                    <li>A <b>REST API</b> callable from any language</li>
+                    <li><b>SDKs</b> for different languages</li>
+                    <li><b>Command line interfaces</b></li>
+                    <li>A <b>Console</b>: manage API keys, monitor usage, deploy managed agents, test prompts</li>
+                </ul>
+                <h2>The three layers</h2>
+                <div class="tbl">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Layer</th>
+                                <th>What it holds</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><b>Primitives</b></td>
+                                <td>Messages API, tool use, files, web search, code execution, MCP servers, skills. The
+                                    pieces you call from code.</td>
+                            </tr>
+                            <tr>
+                                <td><b>Infrastructure</b></td>
+                                <td>Managed agents, retries, queues, observability, prompt caching, memory. What keeps
+                                    things running when one call becomes a thousand.</td>
+                            </tr>
+                            <tr>
+                                <td><b>Controls</b></td>
+                                <td>Dashboards, evaluations, workspaces, usage and spend limits, request logs. The dials
+                                    once you’re live.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>The Console reflects this: the infrastructure and control layers live there, with sections for
+                    building, managing agents and analytics.</p>
+                <h2>Worked example: help desk replies</h2>
+                <p>Add a “Draft reply with Claude” button to a ticket app, following the team’s tone and guidelines.</p>
+                <div class="dg"
+                    data-f="Define client~anthropic.Anthropic()|Get ticket~content the chat refers to|messages.create~model, system, messages|Render~return draft to the button">
+                </div>
+                <pre><code>response = client.messages.create(
+    model="claude-haiku-4-5",
+    max_tokens=1024,
+    system=TONE_AND_GUIDELINES,
+    messages=[{"role": "user", "content": ticket_content}],
+)
+draft = response.content</code></pre>
+                <div class="tbl">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Parameter</th>
+                                <th>Job</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>model</code></td>
+                                <td>Which model handles it; Haiku since drafting is simple</td>
+                            </tr>
+                            <tr>
+                                <td><code>max_tokens</code></td>
+                                <td>Caps response length</td>
+                            </tr>
+                            <tr>
+                                <td><code>system</code></td>
+                                <td>Role Claude plays; tone and guidelines go here</td>
+                            </tr>
+                            <tr>
+                                <td><code>messages</code></td>
+                                <td>Array of role/content objects; ticket text goes in the <code>user</code> message
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>You’re not building a chatbot from scratch; you’re adding Claude to a product that already exists.
+                    The output shows a draft in the reply box with Discard and Send buttons so a human reviews it.</p>
+                <div class="call try"><b>Recap.</b>
+                    <ul>
+                        <li>The platform is a REST API, SDKs, CLIs and a Console.</li>
+                        <li>Three layers: primitives, infrastructure, controls.</li>
+                        <li>One <code>messages.create</code> call gives control over model, length, system prompt and
+                            input.</li>
+                        <li>It takes you from asking Claude questions to Claude being part of your product; managed
+                            agents even run agents for you.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="pg" id="p-l2">
+                <h1>Your first API call</h1>
+                <p class="lead">Lesson 2 of 13 · 5 min</p>
+                <h2>Get set up</h2>
+                <ol>
+                    <li>Get an <b>API key</b> at platform.claude.com. Buy some credits first; the key dialog warns it
+                        won’t be viewable again, so copy it.</li>
+                    <li>Put it in a <code>.env.local</code> file. Hardcoding keys is how they leak on GitHub.</li>
+                    <li>Install: <code>npm install @anthropic-ai/sdk</code></li>
+                </ol>
+                <h2>Anatomy of a request</h2>
+                <p>Everything goes through <code>messages.create</code> with three things: a <b>model</b>, a <b>max
+                        tokens</b> limit and a list of <b>messages</b> with <code>user</code> or <code>assistant</code>
+                    roles.</p>
+                <pre><code>const msg = await client.messages.create({
+  model: "claude-sonnet-5", max_tokens: 2048,
+  messages: [{ role: "user", content: "Hello, Claude" }],
+});</code></pre>
+                <h2>A real example: reviewing buggy code</h2>
+                <pre><code>const buggyCode = `function add(a, b) { return a - b; }`;
+const response = await client.messages.create({
+  model: "claude-sonnet-5", max_tokens: 2048,
+  system: "You are a terse senior code reviewer. Give feedback in one paragraph.",
+  messages: [{ role: "user", content: `Review this code:\n${buggyCode}` }],
+});
+for (const block of response.content) {
+  if (block.type === "text") console.log(block.text);
+}</code></pre>
+                <ol>
+                    <li>The <b>system prompt</b> shapes the persona (terse reviewer, not chatty).</li>
+                    <li><code>response.content</code> is an <b>array of blocks</b>, not a string. A text reply usually
+                        has one <code>text</code> block, but Claude can also return tool calls and thinking, so always
+                        loop and check <code>type</code>.</li>
+                </ol>
+                <p>Claude notices <code>add</code> subtracts and suggests <code>return a + b</code>, about 20 lines of
+                    code in total.</p>
+                <h2>From script to product</h2>
+                <p>The same shape powers a summarize endpoint: pull a meeting transcript from the database, send it with
+                    a system prompt like “extract insights and risks”, save the result on the row, return it to the UI.
+                    Same call, wrapped in a route handler.</p>
+                <div class="call try"><b>Recap.</b>
+                    <ul>
+                        <li>A first call is <code>messages.create</code> with model, token limit and messages.</li>
+                        <li>Keep the API key in <code>.env.local</code>.</li>
+                        <li>Add a system prompt to shape behavior.</li>
+                        <li>Response content is an array of blocks; check each <code>type</code>.</li>
+                        <li>Everything later builds on this pattern.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="pg" id="p-l3">
+                <h1>Choosing the right model</h1>
+                <p class="lead">Lesson 3 of 13 · 5 min</p>
+                <p>Default to the smartest model and the bill surprises you; pick the cheapest and quality may not hold.
+                    The choice affects <b>quality</b> and <b>cost</b>, and you make it with the <code>model</code>
+                    parameter.</p>
+                <div class="tbl">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tier</th>
+                                <th>Use for</th>
+                                <th>ID in lesson</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><b>Fable</b></td>
+                                <td>Most capable; a tier above Opus, higher cost, for work worth it</td>
+                                <td><code>claude-fable-5-1</code></td>
+                            </tr>
+                            <tr>
+                                <td><b>Opus</b></td>
+                                <td>Deep reasoning, complex analysis, multi-step coding, nuanced writing; slowest and
+                                    costliest of the core three</td>
+                                <td><code>claude-opus-5-5</code></td>
+                            </tr>
+                            <tr>
+                                <td><b>Sonnet</b></td>
+                                <td>Balance of intelligence, speed, cost; most production work</td>
+                                <td><code>claude-sonnet-5</code></td>
+                            </tr>
+                            <tr>
+                                <td><b>Haiku</b></td>
+                                <td>Fastest, lowest cost: classification, extraction, routing</td>
+                                <td><code>claude-haiku-4-5</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="cap">Fable 5.1 has been generally available since September 1, 2026; the lesson’s video and
+                    tier graphic predate it. Confirm current IDs in the docs.</p>
+                <h2>Start with a simple evaluation</h2>
+                <p>Before production code, run 20–30 representative examples from your real workload through each model
+                    and score them against what “good” means for you.</p>
+                <div class="dg"
+                    data-f="Eval set~20–30 real examples|Haiku first~quality holds? done|Sonnet~if Haiku falls short|Opus~only if the task needs it">
+                </div>
+                <h2>Comparing side by side</h2>
+                <pre><code>for model in ["claude-haiku-4-5", "claude-sonnet-5", "claude-opus-5-5"]:
+    response = client.messages.create(model=model, max_tokens=300,
+        messages=[{"role": "user", "content": prompt}])
+    print(model, response.usage)</code></pre>
+                <p>Only <code>model</code> changes. <code>response.usage</code> gives input and output tokens, what your
+                    bill is based on. For a two-sentence definition Opus is slowest and most polished (wasted), Sonnet
+                    tightens slightly, and Haiku often answers in under a second and is perfect. For a regulatory
+                    response you’d likely end on Opus.</p>
+                <h2>Route work to different models</h2>
+                <div class="dg" data-noarrow="1"
+                    data-f="Classify every file~Haiku|Draft client updates~Sonnet|RFP responses~Opus"></div>
+                <p>One queue, three models, chosen per task, in the same endpoint.</p>
+                <div class="call try"><b>Recap.</b>
+                    <ul>
+                        <li>Four tiers: Fable (top capability), Opus, Sonnet, Haiku.</li>
+                        <li>Build a 20–30 example eval before production code.</li>
+                        <li>Run Haiku upward; stop at the cheapest model whose output you’d ship.</li>
+                        <li><code>response.usage</code> reports tokens.</li>
+                        <li>Route tasks to different models instead of one for everything.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="pg" id="p-l4">
+                <h1>The agent loop explained</h1>
+                <p class="lead">Lesson 4 of 13 · 7 min</p>
+                <p>A single call returns one response. To automate a workflow Claude must act, look at the result,
+                    decide what’s next and continue: an <b>agentic workflow</b>. An <b>agent</b> is Claude running both
+                    sides of the messaging loop with no human in the middle.</p>
+                <div class="dg" data-loop="1,4"
+                    data-f="1 Send~messages + tools|2 Claude replies~answer or tool request|3 You run the tool~your code executes|4 Send result~tool_result, repeat">
+                </div>
+                <h2>Five steps</h2>
+                <ol>
+                    <li>Send a message with tools available.</li>
+                    <li>Claude returns a final answer or a request to use a tool.</li>
+                    <li>Your code runs that tool.</li>
+                    <li>Send the result back.</li>
+                    <li>Repeat while <code>stop_reason</code> is <code>tool_use</code>. <code>end_turn</code> means
+                        done; any other stop reason also ends the loop.</li>
+                </ol>
+                <h2>Minimal example: what to wear in Austin</h2>
+                <p>Claude can’t know the weather, so a fake <code>get_weather</code> tool is wired in. Three pieces: the
+                    <b>tools array</b> (name, description, JSON schema), <b>run_tool</b> (a hardcoded lookup; in real
+                    life a database or API), and the <b>loop</b>.</p>
+                <pre><code>while True:
+    response = client.messages.create(model="claude-sonnet-5", max_tokens=1024,
+                                      tools=tools, messages=messages)
+    if response.stop_reason == "end_turn":
+        for b in response.content:
+            if b.type == "text": print(b.text)
+        break
+    elif response.stop_reason == "tool_use":
+        results = [{"type": "tool_result", "tool_use_id": b.id,
+                    "content": run_tool(b.name, b.input)}
+                   for b in response.content if b.type == "tool_use"]
+        messages.append({"role": "assistant", "content": response.content})
+        messages.append({"role": "user", "content": results})
+    else:
+        print(f"Stopped early: {response.stop_reason}"); break</code></pre>
+                <div class="call"><b>Don’t drop the last branch.</b> If a reply is cut off at <code>max_tokens</code>,
+                    nothing is added to <code>messages</code>, so the loop would resend the identical request and you’d
+                    pay every time. The docs list every stop reason.</div>
+                <h2>Running it</h2>
+                <ul>
+                    <li><b>Turn 1:</b> <code>tool_use</code>; Claude asks for <code>get_weather</code> in Austin; you
+                        return 95F, sunny.</li>
+                    <li><b>Turn 2:</b> <code>end_turn</code>; Claude says wear something light and breathable.</li>
+                </ul>
+                <p>Two API calls, one tool execution, one answer. Everything you build with the API is similar.</p>
+                <h2>In production</h2>
+                <p>A compliance agent reads a structural report, looks up building codes via a tool and writes risk
+                    findings to the database as it goes (dozens of tool calls). Same loop; the differences are real
+                    tools, results streamed to the UI as server-sent events, and findings persisted.</p>
+                <div class="call try"><b>Recap.</b>
+                    <ul>
+                        <li>An agent is Claude in a loop: observe, decide, act, repeat.</li>
+                        <li>Loop until the stop reason isn’t <code>tool_use</code>.</li>
+                        <li><b>You own the loop and tools; Claude owns the reasoning.</b></li>
+                        <li>The same shape scales to production; managed agents run it for you.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="pg" id="p-l5">
+                <h1>What is tool use?</h1>
+                <p class="lead">Lesson 5 of 13 · 8 min</p>
+                <p>Claude can’t check your project tracker, database or files itself. <b>Tools</b> give it access to
+                    external data and actions. A tool is a <b>function you define and expose</b>; Claude decides when to
+                    call it.</p>
+                <div class="dg"
+                    data-f="Claude requests~stop_reason: tool_use|Your code executes~the function|Result returns~tool_result, Claude continues">
+                </div>
+                <p><b>Claude doesn’t execute the tool; your code does.</b></p>
+                <h2>Defining tools</h2>
+                <p>JSON schema with a <b>name</b>, a <b>description</b> and an <b>input schema</b>, passed as the
+                    <code>tools</code> array. The description is what Claude reads to decide; vague descriptions are the
+                    number one cause of misfires.</p>
+                <pre><code>{"name": "lookup_building_code",
+ "description": "Look up a specific building code section by its identifier. Returns the full text of that code section.",
+ "input_schema": {"type": "object",
+   "properties": {"section": {"type": "string", "description": "The building code section to look up"}},
+   "required": ["section"]}}</code></pre>
+                <p>Claude replies with <code>stop_reason: "tool_use"</code> and a <code>tool_use</code> block naming the
+                    tool and input. You return a user message with a <code>tool_result</code> block tied to that block’s
+                    id, and Claude keeps going.</p>
+                <h2>Multiple tools</h2>
+                <p>Denver packing trip: <code>get_weather</code> (today) and <code>get_forecast</code> (next days).
+                    Claude maps the prompt to the right tool(s), sometimes in the same turn. Your <code>runTool</code>
+                    dispatches on <code>name</code> with a switch; adding a tool means adding to the array and a case.
+                    Answer: pack layers, flurries today, warming through the week.</p>
+                <h2>The tool runner</h2>
+                <p>Hand-written loops and JSON schemas mean writing code twice. The <b>tool runner</b> (beta in the
+                    TypeScript, Python, Ruby, C#, Go, Java and PHP SDKs) runs the whole loop.</p>
+                <pre><code>import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { z } from "zod";   // needs Zod 3.25.0+
+
+const weatherTool = betaZodTool({
+  name: "get_weather", description: "Get today's current weather for a city.",
+  inputSchema: z.object({ city: z.string().describe("The city to check") }),
+  run: async ({ city }) => getWeather(city),
+});
+const runner = client.beta.messages.toolRunner({
+  model: "claude-sonnet-5", max_tokens: 1024,
+  messages: [{ role: "user", content: "What's the weather in Denver?" }],
+  tools: [weatherTool, forecastTool],
+});
+const finalMessage = await runner;</code></pre>
+                <ul>
+                    <li>No while loop, no stop-reason switch, no manual pushing of results.</li>
+                    <li>No handwritten JSON schemas; Zod also validates Claude’s input.</li>
+                </ul>
+                <p>Real tools wrap functions you already have, e.g. <code>lookup_building_code</code> and
+                    <code>search_building_code</code>, so the agent cites specific code sections in findings.</p>
+                <div class="call try"><b>Recap.</b>
+                    <ul>
+                        <li>Tools give Claude access to your systems; you execute them.</li>
+                        <li>Name, description, input schema; specific descriptions matter most.</li>
+                        <li><code>tool_use</code> is the signal to run the tool and return a <code>tool_result</code>.
+                        </li>
+                        <li>The tool runner handles the loop; or run it yourself.</li>
+                        <li>At the far end, managed agents delegate the whole agent to Anthropic.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="pg" id="p-l6">
+                <h1>What is thinking?</h1>
+                <p class="lead">Lesson 6 of 13 · 5 min</p>
+                <p>Ask a model a multi-step question and have it answer immediately, and it can confidently get it wrong
+                    (the lesson’s apples example answers “6.5 apples”). <b>Extended thinking</b> lets Claude reason step
+                    by step first.</p>
+                <h2>How it works</h2>
+                <p>Claude generates internal reasoning tokens (a <b>chain of thought</b>) and then answers. On Opus 5
+                    the thinking text stays hidden unless the request’s <code>thinking</code> setting includes
+                    <code>"display": "summarized"</code>; then a summary comes back with the final text.</p>
+                <h2>Adaptive thinking on Opus 5</h2>
+                <ul>
+                    <li>Adaptive and <b>on by default</b>: Claude decides when and how much to think; no token budget.
+                    </li>
+                    <li>Control depth with <b>effort</b>, placed inside <code>output_config</code>, not next to
+                        <code>thinking</code>.</li>
+                </ul>
+                <div class="tbl">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>effort</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>low</code>, <code>medium</code></td>
+                                <td>Less depth, faster, cheaper</td>
+                            </tr>
+                            <tr>
+                                <td><code>high</code></td>
+                                <td>Default</td>
+                            </tr>
+                            <tr>
+                                <td><code>xhigh</code>, <code>max</code></td>
+                                <td>Extra high and maximum</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <pre><code>response = client.messages.create(
+    model="claude-opus-5", max_tokens=16000,
+    thinking={"type": "adaptive", "display": "summarized"},
+    output_config={"effort": "high"},   # low | medium | high | xhigh | max
+    tools=[weather_tool],
+    messages=[{"role": "user", "content": "Plan a road trip out of San Francisco with two stops, weighing weather and drive time."}])</code></pre>
+                <p>Output order: <b>thinking blocks</b> (trade-offs), tool calls to check each city, then the final
+                    <b>text</b> recommendation.</p>
+                <h2>When to use it</h2>
+                <div class="tbl">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Helps</th>
+                                <th>Skip</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Math, multi-step logic, code debugging, regulatory analysis, trade-offs and
+                                    comparisons</td>
+                                <td>Simple classification, extraction, boilerplate: only adds latency and cost</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p><b>Production:</b> in the compliance app, a “Thorough review” toggle turns adaptive thinking on so
+                    the agent reasons <i>across</i> report sections, such as a wind load spec in section three that
+                    conflicts with a material spec elsewhere.</p>
+                <div class="call try"><b>Recap.</b>
+                    <ul>
+                        <li>Extended thinking gives Claude room to reason before answering.</li>
+                        <li>Opus 5: adaptive, on by default; add <code>"display": "summarized"</code> to see reasoning.
+                        </li>
+                        <li>Depth via <code>output_config</code> effort.</li>
+                        <li>Use for hard trade-off problems; skip for simple ones.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="pg" id="p-l7">
+                <h1>Built-in tools</h1>
+                <p class="lead">Lesson 7 of 13 · 6 min</p>
+                <p>Some capabilities are common enough that Anthropic ships them: you don’t write the code or host the
+                    sandbox, you declare the tool.</p>
+                <h2>Server tools: declared by you, run by Anthropic</h2>
+                <ul>
+                    <li><b>Web search:</b> searches the internet, returns results with citations</li>
+                    <li><b>Code execution:</b> writes and runs Python in a sandbox</li>
+                    <li><b>Web fetch:</b> retrieves full content from URLs</li>
+                </ul>
+                <p>No agent loop needed; Claude calls them itself and the result comes back in the same response.</p>
+                <pre><code>tools=[{"type": "web_search_20260209", "name": "web_search"}]
+tools=[{"type": "code_execution_20260120", "name": "code_execution"}]
+
+for block in response.content:
+    if block.type == "server_tool_use": print(block.name, block.input)
+    elif block.type == "bash_code_execution_tool_result": print(block.content.stdout)
+    elif block.type == "text": print(block.text)</code></pre>
+                <ol>
+                    <li>No <code>stop_reason</code> switch and no pushing results back.</li>
+                    <li>New block types: <code>server_tool_use</code> for the call, a result block for the output, plus
+                        normal text.</li>
+                </ol>
+                <p>Web search prints the call and a one-sentence answer with citations folded in; code execution shows
+                    the Python Claude wrote, sandbox stdout and a final answer.</p>
+                <h2>Client tools</h2>
+                <p>These run where <b>your code</b> runs. Anthropic publishes and trains Claude on their schemas, so you
+                    don’t define them.</p>
+                <ul>
+                    <li><b>Memory:</b> read and write memory across sessions (four SDKs ship a helper that works against
+                        storage you provide)</li>
+                    <li><b>Bash:</b> a persistent shell; your application runs it</li>
+                </ul>
+                <div class="call"><b>Caution.</b> A fact-check endpoint built on web search verifies claims against the
+                    live web, but validated on the internet doesn’t mean true. Always double-check Claude’s work.</div>
+                <div class="call try"><b>Recap.</b>
+                    <ul>
+                        <li>Server tools (web search, code execution, web fetch) are declared by you and run by
+                            Anthropic.</li>
+                        <li>No agent loop; look for <code>server_tool_use</code> and result blocks.</li>
+                        <li>Client tools (memory, bash) run in your environment with built-in schemas.</li>
+                        <li>Managed agents apply “hosted by Anthropic” to the entire agent.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="pg" id="p-l8">
+                <h1>Skills</h1>
+                <p class="lead">Lesson 8 of 13 · 6 min</p>
+                <p><b>Skills</b> are folders of instructions, scripts and resources Claude loads dynamically for
+                    specialized tasks. The core is a <code>SKILL.md</code>: a packaged set of instructions uploaded once
+                    and attached to any <code>messages.create</code> call. You teach Claude <i>how you do something</i>:
+                    status report format, review checklist, release notes.</p>
+                <h2>Skills vs. tools</h2>
+                <div class="tbl">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tools</th>
+                                <th>Skills</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Connect Claude to data and actions; something else runs</td>
+                                <td>Teach a procedure; a playbook Claude reads and follows (sometimes running bundled
+                                    scripts)</td>
+                            </tr>
+                            <tr>
+                                <td><b>What</b> Claude can do</td>
+                                <td><b>How</b> you want it done</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p><b>Progressive loading:</b> only name and description load at startup; the full Skill loads when the
+                    agent judges it relevant, keeping context lean.</p>
+                <h2>Upload once</h2>
+                <pre><code>skill = client.skills.create(display_name="Status Report Generator",
+                             files=files_from_dir("status-report-skill"))
+print(skill.id)   # reference in future requests</code></pre>
+                <p>Upload in the Platform UI or programmatically. The example holds all report rules (sections, tone,
+                    blockers) in the Skill; the activity log is just a string at request time.</p>
+                <h2>Attach to a request</h2>
+                <pre><code>response = client.messages.create(model="claude-opus-5", max_tokens=4096,
+    container={"skills": [{"type": "custom", "skill_id": skill.id, "version": "latest"}]},
+    tools=[{"type": "code_execution_20250825", "name": "code_execution"}],
+    messages=[{"role": "user", "content": f"Generate the daily status report from this activity log:\n\n{activity_log}"}])</code></pre>
+                <ul>
+                    <li>Standard <code>messages.create</code>; Skills are GA, so the <code>skills-2025-10-02</code> beta
+                        header isn’t required (old requests still work).</li>
+                    <li><code>container.skills</code> is a list: layer multiple Skills.</li>
+                    <li><b>Code execution is required</b>: on the API, Skills run inside its container.</li>
+                </ul>
+                <p>Result: a report formatted exactly as the Skill says; the user prompt is one line. In an app, every
+                    PM gets the same structure, tone and order with one-click generation.</p>
+                <div class="call try"><b>Recap.</b>
+                    <ul>
+                        <li><code>SKILL.md</code> packages your procedures.</li>
+                        <li>Tools = what, Skills = how.</li>
+                        <li>Progressive loading keeps context lean.</li>
+                        <li>Upload with <code>skills.create</code>, attach with <code>container.skills</code>.</li>
+                        <li>Pair with code execution.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="pg" id="p-l9">
+                <h1>MCP</h1>
+                <p class="lead">Lesson 9 of 13 · 6 min</p>
+                <p>With tools, skills and connectors, why MCP? Because of <b>who maintains the integration code</b>.</p>
+                <h2>The maintenance problem</h2>
+                <p>An agent that pulls Asana tasks, checks Google Calendar and searches Slack needs three custom
+                    integrations, and you maintain them every time those services change their APIs. MCP shifts that to
+                    the provider: Asana, Slack and Google publish MCP servers exposing tools, descriptions, schemas and
+                    authentication through a standard protocol. When their API changes they update the server; you
+                    change nothing.</p>
+                <div class="dg" data-noarrow="1"
+                    data-f="Tools~your stuff: you own the code|Skills~your processes: instructions|MCP~everyone else’s stuff">
+                </div>
+                <h2>Connecting</h2>
+                <p>Two pieces: <code>mcp_servers</code> declares the connection (type, URL, name, optional auth token)
+                    and a tool of type <code>mcp_toolset</code> says which tools Claude may use (default: all).</p>
+                <pre><code>response = client.beta.messages.create(
+    model="claude-opus-5", max_tokens=1024, betas=["mcp-client-2025-11-20"],
+    messages=[{"role": "user", "content": "What tools do you have available?"}],
+    mcp_servers=[{"type": "url", "url": "https://mcp.linear.app/mcp", "name": "linear",
+                  "authorization_token": os.environ["LINEAR_MCP_TOKEN"]}],
+    tools=[{"type": "mcp_toolset", "mcp_server_name": "linear"}])</code></pre>
+                <p>No tool schema is written: Claude <b>introspects</b> the server, receives the tools and schemas, then
+                    picks one. The MCP connector is in beta (note the header).</p>
+                <h2>Filtering tools</h2>
+                <p>Servers expose many tools; you may not want write access or the context cost. Disable all, enable
+                    some:</p>
+                <pre><code>{"type": "mcp_toolset", "mcp_server_name": "slack",
+ "default_config": {"enabled": False},
+ "configs": {"search_messages": {"enabled": True}, "list_channels": {"enabled": True}}}</code></pre>
+                <p>Claude can search and list but cannot post or delete. See modelcontextprotocol.io for servers and the
+                    protocol.</p>
+                <div class="call try"><b>Recap.</b>
+                    <ul>
+                        <li>MCP means you don’t maintain integrations others already built.</li>
+                        <li>Tools for your data, skills for your process, MCP for third-party services.</li>
+                        <li>Declare in <code>mcp_servers</code>, grant via <code>mcp_toolset</code>; Claude discovers
+                            tools itself.</li>
+                        <li>Scope down with <code>default_config</code> disabled plus enabled <code>configs</code>.</li>
+                        <li>The connector is in beta; send the beta header.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="pg" id="p-l10">
+                <h1>Context management</h1>
+                <p class="lead">Lesson 10 of 13 · 6 min</p>
+                <p>Every request has a <b>context window</b>. A million tokens sounds like a lot but runs out fast in a
+                    real agent. Context management keeps you inside the window without losing what matters.</p>
+                <h2>What counts as context</h2>
+                <ul>
+                    <li>The system prompt</li>
+                    <li>The message history</li>
+                    <li>Tool definitions and tool results</li>
+                    <li>Attached files and skills</li>
+                    <li>Thinking blocks</li>
+                </ul>
+                <p>It’s the input to every call; you pay for it in and out, and when the window is full the request
+                    fails. The goal isn’t to fit everything, it’s to fit the <b>right things</b>. Three of the four
+                    patterns below are API features; one is a design pattern.</p>
+                <div class="dg" data-noarrow="1"
+                    data-f="Just-in-time~load only what’s needed now|Compaction~summarize old turns|Caching~reuse stable prefix|Memory~persist across sessions">
+                </div>
+                <h2>1. Just-in-time context (design pattern)</h2>
+                <p>Don’t load everything up front; let the agent pull data via tools. The compliance agent doesn’t get
+                    the whole building code in its system prompt; it calls <code>lookup_building_code</code> for one
+                    section.</p>
+                <h2>2. Server-side compaction</h2>
+                <pre><code>client.beta.messages.create(betas=["compact-2026-01-12"], model="claude-opus-5",
+    max_tokens=1024, messages=messages,
+    context_management={"edits": [{"type": "compact_20260112"}]})</code></pre>
+                <p>Old turns are summarized into one block automatically when input crosses the trigger threshold; you
+                    don’t track length yourself.</p>
+                <h2>3. Prompt caching</h2>
+                <p>Mark stable parts (system prompt, tool definitions, a long document) and reuse them across calls at a
+                    fraction of the cost. A 4,000-token system prompt called 100 times an hour is the difference between
+                    a usable bill and a call from finance.</p>
+                <h2>4. The memory tool</h2>
+                <ul>
+                    <li>Claude reads and writes a memory directory via tool calls.</li>
+                    <li>You implement storage client-side: file system, database, encrypted store.</li>
+                    <li>Anthropic auto-injects an instruction to check the directory before starting work.</li>
+                </ul>
+                <h2>Layering</h2>
+                <p>Production apps layer all four. Each handles a different failure: <b>cost</b> (caching), <b>window
+                        size</b> (JIT, compaction), <b>statelessness</b> (memory). Pick what’s breaking for you, or use
+                    managed agents, which ship with caching and compaction on by default.</p>
+                <div class="call try"><b>Recap.</b>
+                    <ul>
+                        <li>Context is everything Claude sees on a turn; it’s finite and billed.</li>
+                        <li>Just-in-time, compaction, caching, memory.</li>
+                        <li>Match patterns to failure modes: cost, window size, statelessness.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="pg" id="p-l11">
+                <h1>What are managed agents?</h1>
+                <p class="lead">Lesson 11 of 13 · 7 min</p>
+                <p><b>Claude Managed Agents</b> is a suite of APIs for building and deploying agents at scale. You
+                    define agents with tools, personas and capabilities, configure sandbox environments with packages
+                    and network controls, and fire off sessions from your app. Claude works in an isolated container
+                    with file system access, bash and web search. It’s the same reason-call-read-repeat loop, hosted on
+                    Anthropic’s infrastructure, and has its own section in the Console.</p>
+                <h2>Example 1: a Kanban board that does the work</h2>
+                <div class="dg" data-loop="2,4"
+                    data-f="1 Ticket moved~starts a session|2 Agent works~tools stream back live|3 Grader checks~separate context, rubric|4 Fix and resubmit~until rubric passes">
+                </div>
+                <ul>
+                    <li>Drag “optimize website performance” to in-progress: your back end creates a session in an
+                        <b>environment</b> with Lighthouse and Puppeteer, with your GitHub repo mounted.</li>
+                    <li>A <b>rubric</b> defines done: Lighthouse above 90, no render-blocking resources, images lazy
+                        loaded.</li>
+                    <li>Claude audits, compresses images, inlines CSS, defers scripts; every tool call streams back
+                        through the <b>event stream</b>.</li>
+                    <li>A separate <b>grader</b> in its own context scores the output; Claude fixes and resubmits (demo
+                        reached 96).</li>
+                    <li>A second ticket runs in parallel: two sessions, two containers.</li>
+                </ul>
+                <h2>Example 2: recurring research agent with memory</h2>
+                <p>Each run: search pricing pages and plan changes, run Python cost analysis in the sandbox, use an
+                    Excel skill and write an executive summary, then post to Slack and create an Asana review task
+                    through <b>MCP servers</b>. A <b>memory store</b> is read before and written after, so next week
+                    says “compute costs are 15% lower” instead of repeating static data.</p>
+                <h2>Example 3: incident response, multiple agents</h2>
+                <ul>
+                    <li>An alert payload becomes a session’s user message; <b>custom tools</b> run on your back end and
+                        return results to the same session.</li>
+                    <li>A <b>coordinator</b> delegates to three specialists (diagnostics, log analysis, communications),
+                        each in its own context window on a shared file system, then synthesizes one summary.</li>
+                    <li>A <b>permission policy</b> pauses before the Slack post so a human approves; sensitive actions
+                        wait.</li>
+                    <li>Memory recalls a pattern like a past DNS TTL misconfiguration.</li>
+                </ul>
+                <h2>Building blocks</h2>
+                <div class="tbl">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Block</th>
+                                <th>Meaning</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Agents</td>
+                                <td>Definitions with tools, personas, capabilities</td>
+                            </tr>
+                            <tr>
+                                <td>Sessions</td>
+                                <td>Individual runs fired from your app</td>
+                            </tr>
+                            <tr>
+                                <td>Environments</td>
+                                <td>Sandboxes with packages and network controls</td>
+                            </tr>
+                            <tr>
+                                <td>Tools</td>
+                                <td>Including custom tools on your back end</td>
+                            </tr>
+                            <tr>
+                                <td>MCP</td>
+                                <td>Connections like Slack and Asana</td>
+                            </tr>
+                            <tr>
+                                <td>Memory</td>
+                                <td>Read before, written after</td>
+                            </tr>
+                            <tr>
+                                <td>Outcomes</td>
+                                <td>Rubrics and graders</td>
+                            </tr>
+                            <tr>
+                                <td>Multi-agent</td>
+                                <td>Coordinators delegating to specialists</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="call try"><b>Recap.</b>
+                    <ul>
+                        <li>Managed Agents host the agent loop on Anthropic’s infrastructure.</li>
+                        <li>Sessions run in configured environments, in parallel, streaming events live.</li>
+                        <li>Rubrics and a separate grader define success; Claude iterates.</li>
+                        <li>Memory, MCP, custom tools, permission policies and multi-agent complete it.</li>
+                        <li>You define what done looks like; Claude works until it gets there.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="pg" id="p-l12">
+                <h1>Building your first managed agent</h1>
+                <p class="lead">Lesson 12 of 13 · 8 min</p>
+                <p>Hand-built loops work, but when a loop runs minutes or hours, across many tools, with state, files
+                    and resumption after a hiccup, delegate it. A managed agent is a loop on Anthropic’s infrastructure;
+                    you describe the agent, give it an environment, start a session and stream events. Enabled by
+                    default on every API account.</p>
+                <h2>Four primitives (in order)</h2>
+                <div class="dg"
+                    data-f="1 Agent~model, system prompt, toolset|2 Environment~cloud or self-hosted, network|3 Session~one run; unit of work|4 Events~messages in and out">
+                </div>
+                <p>You’re not running a while loop: you’re sending and reading events. The goal: create a file in the
+                    temp drive, count its lines, report back, using the <b>agent toolset</b> (bundled file, bash and web
+                    tools).</p>
+                <h2>Step 1: create the agent (reusable across runs)</h2>
+                <pre><code>agent = client.beta.agents.create(name="Line Counter", model="claude-opus-5",
+    system="You are a helpful agent that completes small file tasks.",
+    tools=[{"type": "agent_toolset_20260401", "default_config": {"enabled": True}}])</code></pre>
+                <h2>Step 2: create the environment</h2>
+                <pre><code>environment = client.beta.environments.create(name="line-counter-env",
+    config={"type": "cloud", "networking": {"type": "limited"}})</code></pre>
+                <p><code>limited</code> reaches only hosts in <code>allowed_hosts</code> (none here). Use
+                    <code>unrestricted</code> only when hosts can’t be listed. Each session gets its own sandbox.</p>
+                <h2>Step 3: create the session</h2>
+                <pre><code>session = client.beta.sessions.create(agent=agent.id, environment_id=environment.id, title="Count lines demo")</code></pre>
+                <h2>Step 4: open the stream, then send the kickoff</h2>
+                <pre><code>with client.beta.sessions.events.stream(session_id=session.id) as stream:
+    client.beta.sessions.events.send(session_id=session.id, events=[
+        {"type": "user.message", "content": [{"type": "text",
+          "text": "Create a file in the temp directory, count its lines, and report back."}]}])</code></pre>
+                <p>The stream only delivers events after it opens, so open it <b>first</b>. It’s <code>events</code>,
+                    plural.</p>
+                <h2>Step 5: consume the stream</h2>
+                <div class="tbl">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Event</th>
+                                <th>Meaning</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>agent.message</code></td>
+                                <td>Claude’s text</td>
+                            </tr>
+                            <tr>
+                                <td><code>agent.tool_use</code></td>
+                                <td>Which tool it picked</td>
+                            </tr>
+                            <tr>
+                                <td><code>session.status_idle</code></td>
+                                <td>Stopped and waiting for input</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>The demo stops at the first idle event. In your app check <code>event.stop_reason.type</code>:
+                    <code>end_turn</code> = finished or interrupted; <code>requires_action</code> = a tool call needs
+                    your answer.</p>
+                <h2>The trade</h2>
+                <p>You delegate the loop, sandbox and resumability. Session history is stored server-side: if the
+                    connection drops, open a new stream, list past events and skip live events already returned. Typical
+                    use: long, file-touching tasks like a file share cleanup that sorts, archives duplicates and flags
+                    files it can’t place, streaming activity live.</p>
+                <div class="call try"><b>Recap.</b>
+                    <ul>
+                        <li>Managed agents are the agent loop run for you.</li>
+                        <li>Flow: create agent, environment, session; send events in; stream events out.</li>
+                        <li>Agent is reusable; session is one run.</li>
+                        <li>Open the stream before the kickoff message.</li>
+                        <li>Use managed agents for long, stateful work; a manual loop for full control.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="pg" id="p-l13">
+                <h1>Building with Claude Code</h1>
+                <p class="lead">Lesson 13 of 13 · 5 min</p>
+                <p>Instead of hand-writing API code, have <b>Claude Code</b> write it. The project: a TypeScript file
+                    with two stubs, <b>getWeather</b> (city in, temperature and conditions out) and <b>run</b> (should
+                    use the <b>tool runner</b> and the TypeScript SDK).</p>
+                <h2>The Claude API skill</h2>
+                <p>Claude Code has a built-in <b>Claude API</b> skill, invoked with <code>/claude-api</code> or
+                    automatically when it detects the TypeScript SDK.</p>
+                <h2>One prompt</h2>
+                <p>Open the project in a terminal, launch Claude Code. A good prompt does three things:</p>
+                <div class="dg" data-noarrow="1"
+                    data-f="Name the file~what to change|Name the pattern~e.g. tool runner|Name the end state~what you expect">
+                </div>
+                <p>Claude Code fills in both functions against the types, appends a call, runs the script and reports
+                    output. If it errors, it reads the message and patches in place.</p>
+                <h2>What it produced</h2>
+                <p>A <b>Zod tool</b> (via <code>betaZodTool</code>) parsing input and returning data by city, the tool
+                    runner, and the <code>run</code> function, printing the agent loop’s final result.</p>
+                <h2>The pattern</h2>
+                <div class="dg"
+                    data-f="1 Define a tool~name, description, schema|2 Hand it to a runner~owns the loop|3 Return the result~final message">
+                </div>
+                <p>Don’t retype it from memory: stub the file, hand it to Claude Code, review the diff.</p>
+                <div class="call try"><b>Recap.</b>
+                    <ul>
+                        <li>Claude Code is an agent that edits files and runs commands in your terminal.</li>
+                        <li>The Claude API skill loads automatically for the TypeScript SDK or via
+                            <code>/claude-api</code>.</li>
+                        <li>Prompts name the file, pattern and end state.</li>
+                        <li>Stub it, delegate it, review the diff.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="pg" id="p-cheat">
+                <h1>Cheat sheet &amp; sources</h1>
+                <p class="lead">Quick reference for the whole course.</p>
+                <div class="tbl">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Main call</td>
+                                <td><code>messages.create(model, max_tokens, messages, system, tools)</code></td>
+                            </tr>
+                            <tr>
+                                <td>Cost visibility</td>
+                                <td><code>response.usage</code> (input/output tokens)</td>
+                            </tr>
+                            <tr>
+                                <td>Loop signals</td>
+                                <td><code>tool_use</code> continue; <code>end_turn</code> done; other stop reasons end
+                                    the loop</td>
+                            </tr>
+                            <tr>
+                                <td>Tool shape</td>
+                                <td>name, description, input_schema; result is a <code>tool_result</code> with
+                                    <code>tool_use_id</code></td>
+                            </tr>
+                            <tr>
+                                <td>Thinking</td>
+                                <td><code>thinking</code> adaptive, <code>display: summarized</code>;
+                                    <code>output_config.effort</code> low to max</td>
+                            </tr>
+                            <tr>
+                                <td>Server tools</td>
+                                <td><code>web_search_20260209</code>, <code>code_execution_20260120</code>, web fetch
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Client tools</td>
+                                <td>memory, bash</td>
+                            </tr>
+                            <tr>
+                                <td>Skills</td>
+                                <td><code>skills.create</code>, <code>container.skills</code>, plus code execution</td>
+                            </tr>
+                            <tr>
+                                <td>MCP</td>
+                                <td><code>mcp_servers</code> + <code>mcp_toolset</code>; beta
+                                    <code>mcp-client-2025-11-20</code></td>
+                            </tr>
+                            <tr>
+                                <td>Compaction</td>
+                                <td>beta <code>compact-2026-01-12</code>, edit <code>compact_20260112</code></td>
+                            </tr>
+                            <tr>
+                                <td>Managed agents</td>
+                                <td>agent, environment, session, events; stream first</td>
+                            </tr>
+                            <tr>
+                                <td>Claude Code</td>
+                                <td><code>/claude-api</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p><a href="https://academy.claude.com/courses/claude-platform-101/what-is-the-claude-platform"
+                        target="_blank" rel="noopener">Course on Claude Academy</a>, lessons 1–13 opened 2026-12-10.
+                    Quiz and badge not covered. Model IDs and beta headers change; verify in the Claude docs.</p>
+            </section>
+            <div class="nav"><a id="prev" href="#home"></a><a id="next" href="#home"></a></div>
+            <footer class="course-credit">Personal study notes. Course content © Anthropic PBC.</footer>
+        </main>
+    </div>
+    <div class="scrim" id="scrim"></div>
+    <script src="progress.js"></script>
+    <script src="examples.js"></script>
+    <script>
+        (function () {
+            var R = document.documentElement, T = ['What is the Claude Platform?', 'Your first API call', 'Choosing the right model', 'The agent loop explained', 'What is tool use?', 'What is thinking?', 'Built-in tools', 'Skills', 'MCP', 'Context management', 'What are managed agents?', 'Building your first managed agent', 'Building with Claude Code'];
+            var P = [['home', 'Home', 'Overview']]; T.forEach(function (t, i) { P.push(['l' + (i + 1), t, 'Lesson ' + (i + 1)]) }); P.push(['cheat', 'Cheat sheet', 'Quick reference']);
+            var G = [['Start', ['home']], ['What is the Claude Platform?', ['l1', 'l2', 'l3']], ['Teaching your agent', ['l4', 'l5', 'l6']], ['Extending your agent', ['l7', 'l8', 'l9', 'l10']], ['Managed Agents', ['l11', 'l12']], ['Building with Claude Code', ['l13']], ['Reference', ['cheat']]];
+            var NM = {}, SUB = {}, seen = {}, side = document.getElementById('side'), sc = document.getElementById('scrim');
+            P.forEach(function (p) { NM[p[0]] = p[1]; SUB[p[0]] = p[2] });
+            function mk(k, box) { var a = document.createElement('a'), s = document.createElement('span'), m = document.createElement('small'); a.href = '#' + k; s.textContent = NM[k]; m.textContent = SUB[k]; a.appendChild(s); a.appendChild(m); return a }
+            var intro = document.createElement('div'), introTitle = document.createElement('strong'), introProgress = document.createElement('p');
+            intro.className = 'side-intro'; introTitle.textContent = 'Your learning path'; intro.appendChild(introTitle); intro.appendChild(introProgress); side.appendChild(intro);
+            G.forEach(function (g) { var h = document.createElement('div'); h.className = 'grp'; h.textContent = g[0]; side.appendChild(h); g[1].forEach(function (k) { var a = mk(k); a.id = 's-' + k; side.appendChild(a) }) });
+            var hg = document.getElementById('hg'); P.slice(1, 14).forEach(function (p) { var a = document.createElement('a'); a.className = 'card'; a.href = '#' + p[0]; var b = document.createElement('b'), s = document.createElement('small'); b.textContent = p[2]; s.textContent = p[1]; a.appendChild(b); a.appendChild(s); hg.appendChild(a) });
+            function K(n) { return document.createElementNS('http://www.w3.org/2000/svg', n) }
+            function at(e, o) { for (var k in o) e.setAttribute(k, o[k]); return e }
+            function flow(el) {
+                var L = el.dataset.f.split('|'), n = L.length, W = 760, g = 34, bw = (W - (n - 1) * g) / n, bh = 64, H = el.dataset.loop ? 130 : 100, y = 14;
+                var s = at(K('svg'), { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': L.map(function (t) { return t.replace('~', ': ') }).join('; ') }), na = el.dataset.noarrow === '1';
+                L.forEach(function (t, i) {
+                    var x = i * (bw + g), p = t.split('~');
+                    s.appendChild(at(K('rect'), { x: x, y: y, width: bw, height: bh, rx: 12, 'class': i % 2 && !na ? 'bx2' : 'bx' }));
+                    var a = at(K('text'), { x: x + bw / 2, y: y + 27 }); a.textContent = p[0]; s.appendChild(a);
+                    if (p[1]) { var b = at(K('text'), { x: x + bw / 2, y: y + 46, 'class': 's' }); b.textContent = p[1].length > 30 ? p[1].slice(0, 29) + '\u2026' : p[1]; s.appendChild(b) }
+                    if (i < n - 1 && !na) { var x1 = x + bw + 3, x2 = x + bw + g - 3, m = y + bh / 2; s.appendChild(at(K('path'), { d: 'M' + x1 + ' ' + m + 'H' + (x2 - 5) })); s.appendChild(at(K('polygon'), { points: x2 + ',' + m + ' ' + (x2 - 7) + ',' + (m - 4) + ' ' + (x2 - 7) + ',' + (m + 4) })) }
+                });
+                if (el.dataset.loop) {
+                    var q = el.dataset.loop.split(','), f = +q[1] - 1, t = +q[0] - 1, xf = f * (bw + g) + bw / 2, xt = t * (bw + g) + bw / 2, yb = y + bh;
+                    s.appendChild(at(K('path'), { d: 'M' + xf + ' ' + yb + 'C' + xf + ' ' + (yb + 44) + ' ' + xt + ' ' + (yb + 44) + ' ' + xt + ' ' + (yb + 5), 'class': 'lp' }));
+                    s.appendChild(at(K('polygon'), { points: xt + ',' + yb + ' ' + (xt - 4) + ',' + (yb + 8) + ' ' + (xt + 4) + ',' + (yb + 8) }));
+                    var l = at(K('text'), { x: (xf + xt) / 2, y: yb + 42, 'class': 's' }); l.textContent = 'repeat'; s.appendChild(l)
+                }
+                el.appendChild(s)
+            }
+            document.querySelectorAll('.dg').forEach(flow);
+            function sm(o) {
+                var button = document.getElementById('mb');
+                var restoreFocus = !o && side.classList.contains('open') && window.innerWidth <= 900 && side.contains(document.activeElement);
+                side.classList.toggle('open', o); sc.classList.toggle('show', o);
+                button.setAttribute('aria-expanded', String(o));
+                if (restoreFocus) button.focus();
+            }
+            document.getElementById('mb').addEventListener('click', function () { sm(!side.classList.contains('open')) }); sc.addEventListener('click', function () { sm(false) });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') sm(false) });
+            window.addEventListener('resize', function () { if (window.innerWidth > 900) sm(false) });
+            function renderSeen() {
+                var stored = LearningProfiles.read('cp101b-seen');
+                seen = stored === null ? {} : stored;
+                introProgress.textContent = stored === null ? 'Progress unavailable' : P.filter(function (p) { return /^l\d+$/.test(p[0]) && seen[p[0]] }).length + ' of 13 lessons visited';
+                var active = (location.hash || '#home').slice(1);
+                P.forEach(function (p) { document.getElementById('s-' + p[0]).classList.toggle('seen', !!seen[p[0]] && p[0] !== active) });
+            }
+            window.addEventListener('learner-change', renderSeen);
+            window.addEventListener('learning-progress-change', renderSeen);
+            function route() {
+                var h = (location.hash || '#home').slice(1), ks = P.map(function (p) { return p[0] }), i = ks.indexOf(h); if (i < 0) { i = 0; h = 'home' }
+                document.querySelectorAll('.pg').forEach(function (s) { s.classList.toggle('on', s.id === 'p-' + h) });
+                document.getElementById('lesson-kicker').hidden = h === 'home';
+                var stored = LearningProfiles.read('cp101b-seen');
+                if (stored !== null && !stored[h]) { stored[h] = 1; LearningProfiles.write('cp101b-seen', stored) }
+                renderSeen();
+                P.forEach(function (p) { var a = document.getElementById('s-' + p[0]); a.classList.toggle('on', p[0] === h); a.classList.toggle('seen', !!seen[p[0]] && p[0] !== h); if (p[0] === h) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') }); sm(false);
+                var pv = document.getElementById('prev'), nx = document.getElementById('next');
+                pv.style.visibility = i ? 'visible' : 'hidden'; nx.style.visibility = i < P.length - 1 ? 'visible' : 'hidden';
+                if (i) { pv.href = '#' + P[i - 1][0]; pv.textContent = '\u2190 ' + P[i - 1][1] } if (i < P.length - 1) { nx.href = '#' + P[i + 1][0]; nx.textContent = P[i + 1][1] + ' \u2192' }
+                window.scrollTo(0, 0)
+            }
+            window.addEventListener('hashchange', route); route();
+            function ld(k, d) { try { return localStorage.getItem(k) || d } catch (e) { document.querySelector('.learner-status').textContent = 'Could not read the saved theme. Check browser storage settings.'; return d } }
+            var tb = document.getElementById('tb'), th = ld('cp101-theme', window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            function ap() { R.setAttribute('data-theme', th); tb.textContent = th === 'dark' ? 'Light' : 'Dark' } ap();
+            tb.addEventListener('click', function () { th = th === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('cp101-theme', th) } catch (e) { document.querySelector('.learner-status').textContent = 'Could not save the theme. Check browser storage settings.' } ap() });
+        })();
+    </script>
+</body>
+
+</html>
