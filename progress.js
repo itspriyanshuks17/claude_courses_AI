@@ -118,10 +118,11 @@
   });
   guestButton.addEventListener('click', function () { selectProfile(''); });
   importButton.addEventListener('click', function () {
-    var keys = ['cc101-done', 'afn2-seen'];
+    var keys = ['cc101-done', 'afn2-seen', 'c101-done'];
     var allowed = [
       ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
-      ['home', 'lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'lesson-8', 'lesson-9', 'lesson-10', 'lesson-11', 'lesson-12', 'lesson-13', 'lesson-14', 'workflow', 'framework', 'genai', 'delegation', 'description', 'discernment', 'diligence', 'practice']
+      ['home', 'lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'lesson-8', 'lesson-9', 'lesson-10', 'lesson-11', 'lesson-12', 'lesson-13', 'lesson-14', 'workflow', 'framework', 'genai', 'delegation', 'description', 'discernment', 'diligence', 'practice'],
+      ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13']
     ];
     var targets = [];
     var imported = false;
@@ -154,7 +155,7 @@
     if (event.key === activeKey || event.key === null) {
       if (!restoreActive()) return;
       window.dispatchEvent(new Event('learner-change'));
-    } else if (event.key.indexOf('learning:') === 0 || ['cc101-done', 'afn2-seen'].indexOf(event.key) !== -1) {
+    } else if (event.key.indexOf('learning:') === 0 || ['cc101-done', 'afn2-seen', 'c101-done'].indexOf(event.key) !== -1) {
       window.dispatchEvent(new Event('learning-progress-change'));
     }
   });
