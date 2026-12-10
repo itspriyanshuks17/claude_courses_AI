@@ -394,6 +394,62 @@
       scrollbar-width: thin;
     }
 
+    .carousel-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .carousel-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .carousel-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border: 1px solid #d5ad9b;
+      background: white;
+      color: var(--ink);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .carousel-button:hover {
+      background: #f8f6f1;
+      border-color: #c2998d;
+      transform: scale(1.05);
+    }
+
+    .carousel-button:active {
+      transform: scale(0.95);
+    }
+
+    .carousel-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      border-color: #e8e4da;
+    }
+
+    .carousel-button:disabled:hover {
+      background: white;
+      transform: scale(1);
+    }
+
+    .carousel-content {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+    }
+
     .scroll-hint {
       margin: 0;
       color: var(--muted);
@@ -1035,7 +1091,13 @@
             <button class="filter" type="button" data-filter="notes" aria-pressed="false">Document notes</button>
           </div>
           <p class="scroll-hint" id="scroll-hint">Scroll or swipe horizontally to browse resources ↔</p>
-          <div class="resource-grid" id="resource-grid" role="region" aria-label="Learning resources" aria-describedby="scroll-hint" tabindex="0">
+          <div class="carousel-wrapper">
+            <div class="carousel-controls">
+              <button class="carousel-button" id="resources-prev" aria-label="Scroll resources left">‹</button>
+              <button class="carousel-button" id="resources-next" aria-label="Scroll resources right">›</button>
+            </div>
+            <div class="carousel-content">
+              <div class="resource-grid" id="resource-grid" role="region" aria-label="Learning resources" aria-describedby="scroll-hint" tabindex="0">
             <article class="resource-card" data-type="course"
               data-keywords="claude code coding context workflows subagents skills mcp hooks">
               <div class="card-top">
@@ -1106,6 +1168,8 @@
                   href="docs/Claude%20Code%20101%20-%20Course%20Notes.docx">Open document <span aria-hidden="true">↗</span></a></div>
             </article>
           </div>
+            </div>
+          </div>
           <p class="empty-state" id="no-results" role="status" hidden></p>
         </section>
 
@@ -1118,7 +1182,13 @@
             </div>
             <button class="section-link" id="scroll-to-topics">Start learning ↗</button>
           </div>
-          <div class="topic-grid" id="topics-carousel">
+          <div class="carousel-wrapper">
+            <div class="carousel-controls">
+              <button class="carousel-button" id="topics-prev" aria-label="Scroll topics left">‹</button>
+              <button class="carousel-button" id="topics-next" aria-label="Scroll topics right">›</button>
+            </div>
+            <div class="carousel-content">
+              <div class="topic-grid" id="topics-carousel">
             <!-- AI Fluency Topics -->
             <a class="topic" href="ai_fluency.html#lesson-3">
               <span class="topic-art" aria-hidden="true"><span class="topic-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></span></span>
@@ -1207,6 +1277,8 @@
               <span class="topic-art" aria-hidden="true"><span class="topic-icon"><svg viewBox="0 0 24 24"><path d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2.75 1.54v3.26L20 13m-14-4l2.75 1.54v3.26L6 13m7-6L9.25 6.46v3.08L13 11m0-6l2.75 1.54v3.08L13 11M9 16h6v2H9z"/></svg></span></span>
               <span class="topic-copy"><span class="topic-number">PRODUCTION</span><strong>From Script to Production</strong><span class="topic-description">Deploy and scale your Claude applications for production use.</span></span>
             </a>
+          </div>
+          </div>
           </div>
         </section>
 
@@ -1309,6 +1381,38 @@
         }
       });
     }
+
+    // Carousel navigation controls
+    function setupCarouselControls(prevBtnId, nextBtnId, carouselId) {
+      const prevBtn = document.getElementById(prevBtnId);
+      const nextBtn = document.getElementById(nextBtnId);
+      const carousel = document.getElementById(carouselId);
+
+      if (!prevBtn || !nextBtn || !carousel) return;
+
+      const scrollAmount = 320; // Match card width
+
+      function updateButtonStates() {
+        prevBtn.disabled = carousel.scrollLeft <= 0;
+        nextBtn.disabled = carousel.scrollLeft >= carousel.scrollWidth - carousel.clientWidth - 10;
+      }
+
+      prevBtn.addEventListener('click', () => {
+        carousel.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+      });
+
+      nextBtn.addEventListener('click', () => {
+        carousel.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+      });
+
+      carousel.addEventListener('scroll', updateButtonStates);
+      window.addEventListener('resize', updateButtonStates);
+      updateButtonStates(); // Initial state
+    }
+
+    // Setup carousel controls for both carousels
+    setupCarouselControls('resources-prev', 'resources-next', 'resource-grid');
+    setupCarouselControls('topics-prev', 'topics-next', 'topics-carousel');
   </script>
 </body>
 
