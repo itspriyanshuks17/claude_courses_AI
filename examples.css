@@ -39,7 +39,29 @@ pre code {
 .terminal-example ol, .terminal-example ul {
   margin: 14px 16px 0;
 }
-pre .copy { top: 5px; right: 7px; }
+pre .copy, .terminal-example .copy {
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel, #fffefa);
+  color: var(--muted);
+  font: 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+pre .copy:hover, .terminal-example .copy:hover {
+  color: var(--accent, var(--ink));
+  border-color: var(--accent, var(--ink));
+}
+pre .copy:focus-visible, .terminal-example .copy:focus-visible {
+  outline: 2px solid var(--accent, var(--ink));
+  outline-offset: 2px;
+}
+@media print {
+  pre .copy, .terminal-example .copy { display: none !important; }
+}
 @media (max-width: 560px) {
   pre { font-size: 12.5px; }
   pre code { padding: 12px 12px 0; }
