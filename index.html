@@ -399,6 +399,8 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      justify-content: space-between;
+      padding: 0 50px;
     }
 
     .carousel-controls {
@@ -420,6 +422,11 @@
       font-size: 18px;
       font-weight: 600;
       transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .carousel-button-left,
+    .carousel-button-right {
       flex-shrink: 0;
     }
 
@@ -1092,10 +1099,7 @@
           </div>
           <p class="scroll-hint" id="scroll-hint">Scroll or swipe horizontally to browse resources ↔</p>
           <div class="carousel-wrapper">
-            <div class="carousel-controls">
-              <button class="carousel-button" id="resources-prev" aria-label="Scroll resources left">‹</button>
-              <button class="carousel-button" id="resources-next" aria-label="Scroll resources right">›</button>
-            </div>
+            <button class="carousel-button carousel-button-left" id="resources-prev" aria-label="Scroll resources left">‹</button>
             <div class="carousel-content">
               <div class="resource-grid" id="resource-grid" role="region" aria-label="Learning resources" aria-describedby="scroll-hint" tabindex="0">
             <article class="resource-card" data-type="course"
@@ -1169,6 +1173,7 @@
             </article>
           </div>
             </div>
+            <button class="carousel-button carousel-button-right" id="resources-next" aria-label="Scroll resources right">›</button>
           </div>
           <p class="empty-state" id="no-results" role="status" hidden></p>
         </section>
@@ -1183,10 +1188,7 @@
             <button class="section-link" id="scroll-to-topics">Start learning ↗</button>
           </div>
           <div class="carousel-wrapper">
-            <div class="carousel-controls">
-              <button class="carousel-button" id="topics-prev" aria-label="Scroll topics left">‹</button>
-              <button class="carousel-button" id="topics-next" aria-label="Scroll topics right">›</button>
-            </div>
+            <button class="carousel-button carousel-button-left" id="topics-prev" aria-label="Scroll topics left">‹</button>
             <div class="carousel-content">
               <div class="topic-grid" id="topics-carousel">
             <!-- AI Fluency Topics -->
@@ -1278,7 +1280,8 @@
               <span class="topic-copy"><span class="topic-number">PRODUCTION</span><strong>From Script to Production</strong><span class="topic-description">Deploy and scale your Claude applications for production use.</span></span>
             </a>
           </div>
-          </div>
+            </div>
+            <button class="carousel-button carousel-button-right" id="topics-next" aria-label="Scroll topics right">›</button>
           </div>
         </section>
 
