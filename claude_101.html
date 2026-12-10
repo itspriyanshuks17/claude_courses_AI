@@ -180,6 +180,136 @@ details.check p{margin:0 0 12px}
 .card .time{white-space:nowrap}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 16px}@media(max-width:700px){.grid2{grid-template-columns:1fr}}
 .card h4{margin:16px 0 6px;font-size:15.5px}
+
+/* Exercise styles */
+.exercise-box {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 24px;
+  background: var(--panel);
+  margin: 18px 0 20px;
+}
+.exercise-section {
+  margin-bottom: 24px;
+}
+.exercise-section:last-child {
+  margin-bottom: 0;
+}
+.exercise-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+.request-display {
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 10px;
+}
+.request-display p {
+  margin: 0;
+  font-size: 15.5px;
+  color: var(--ink);
+  line-height: 1.6;
+}
+.exercise-hint {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 8px 0 0;
+}
+.source-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.source-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--code-bg);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s;
+}
+.source-btn:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+.source-btn input[type="checkbox"] {
+  display: none;
+}
+.source-btn input[type="checkbox"]:checked ~ .status-dot {
+  background: var(--ok);
+}
+.source-btn input[type="checkbox"]:checked ~ .status-text {
+  color: var(--ok);
+  text-transform: uppercase;
+  font-weight: 500;
+}
+.btn-label {
+  flex: 1;
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 15px;
+}
+.status-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--line);
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+.status-text {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .05em;
+  color: var(--muted);
+  min-width: 110px;
+  text-align: right;
+  transition: color 0.2s;
+}
+.btn-reset {
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 14px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+.btn-reset:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 3%, transparent);
+}
+
+@media (max-width: 640px) {
+  .exercise-box {
+    padding: 16px;
+  }
+  .source-btn {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+  .status-text {
+    min-width: auto;
+    font-size: 11px;
+  }
+}
+
+
+
 </style>
 <link rel="stylesheet" href="examples.css">
 <link rel="stylesheet" href="claude_code_101.css">
@@ -680,100 +810,119 @@ Use current web research with citations, and write it as a professional report o
     <li>Share projects with teammates (Team and Enterprise plans).</li>
   </ul>
 
-  <h3>What projects are</h3>
-  <p>Self-contained workspaces with their own <b>chat histories, knowledge bases, instructions and memory</b>. Project knowledge is considered with every prompt in the project. Use projects for <b>ongoing work</b>, not one-off questions:</p>
+  <h3>What are projects?</h3>
+  <p><b>Projects are self-contained workspaces with their own memory, chat histories, knowledge bases, and customized instructions.</b> Think of them as dedicated environments for specific work streams. Project knowledge enhances Claude's understanding by letting you upload relevant documents that Claude references across all chats within that project — no more re-uploading the same files each time.</p>
+  <p>Project instructions guide Claude's behavior: you can specify tone, expertise level, response style, and more. These instructions apply to every conversation within the project. Projects scale automatically — when your knowledge base approaches context limits, Claude switches to searching your project knowledge and pulls in only what's relevant, expanding capacity by up to 10x while maintaining response quality.</p>
+
+  <h3>When to use projects</h3>
+  <p>Projects are ideal for storing knowledge Claude should reference, organizing related chats around a specific topic or work area, and collaborating with team members who need access to the same shared context. Projects are particularly valuable when you're working on something <b>ongoing — not just a one-off question.</b> Consider creating a project when you have a workflow with:</p>
   <ul>
-    <li>Reference materials you use repeatedly (meeting notes, survey results, reports, historical data).</li>
-    <li>Consistent response requirements (formal language, citing sources, following a template).</li>
-    <li>Team workflows where several people need the same foundation.</li>
+    <li><b>Reference materials you'll use repeatedly:</b> meeting notes, survey results, reports, historical data, etc.</li>
+    <li><b>Consistent requirements for how Claude should respond:</b> always use formal language, always cite sources, always follow our template.</li>
+    <li><b>Team collaboration needs</b> where multiple people should work from the same foundation.</li>
   </ul>
 
-  <h3>Creating a project</h3>
-  <h4>Step 1: set up</h4>
-  <ol>
-    <li>Hover over the left sidebar and click <b>Projects</b> (or go to claude.ai/projects).</li>
-    <li>Click <b>+ New Project</b> in the upper right.</li>
-    <li>Name it descriptively ("Q4 Marketing Campaign", "Product Documentation").</li>
-    <li>Add a brief description. Claude does not see it directly; it helps you and teammates understand the purpose.</li>
-    <li>Choose visibility: private, or shared with your organization (Team and Enterprise).</li>
-  </ol>
-  <p>From the project menu you can star, edit details, archive or delete it.</p>
+  <h3>Creating your first project</h3>
+  <p>Setting up a project takes just a few minutes. Here's how to get started:</p>
 
-  <h4>Step 2: add instructions</h4>
-  <p>Open the <b>Instructions</b> panel. Good instructions include:</p>
+  <h4>Step 1: Set up your project</h4>
+  <ol>
+    <li>Hover over the left sidebar and click <b>Projects</b>, or go to claude.ai/projects.</li>
+    <li>Click <b>+ New Project</b> in the upper right.</li>
+    <li>Give your project a descriptive name (e.g., "Q4 Marketing Campaign" or "Product Documentation").</li>
+    <li>Add a brief description of what you're working on. While Claude doesn't see this description directly, it helps you and your teammates understand the project's purpose.</li>
+    <li>Choose your visibility settings: keep it private or share with your organization (for Claude for Work users).</li>
+  </ol>
+  <p>To the right of the project title, you see a few menu items. You can pin this project for quicker access and edit project details, archive or delete the project.</p>
+
+  <h4>Step 2: Add project instructions</h4>
+  <p>Project instructions tell Claude how to behave across all conversations in this project. Click "Add" or "+" next to "Instructions" to open the instructions panel. Good project instructions typically include:</p>
   <div class="tbl"><table>
     <thead><tr><th>Element</th><th>Example</th></tr></thead>
     <tbody>
-      <tr><td><b>Context</b></td><td>What you are working on</td></tr>
-      <tr><td><b>Process</b></td><td>Steps to follow, e.g. outline a blog structure before drafting</td></tr>
-      <tr><td><b>Tone and style</b></td><td>Preferred voice; jargon guidance</td></tr>
-      <tr><td><b>Specific requirements</b></td><td>Rules such as always including a call to action</td></tr>
+      <tr><td><b>Context</b></td><td>"This project is for creating marketing content for our B2B software product."</td></tr>
+      <tr><td><b>Process</b></td><td>"First consider a blog structure that will entice this audience, then write the draft."</td></tr>
+      <tr><td><b>Tone and style</b></td><td>"Use a professional but conversational tone. Avoid jargon when possible."</td></tr>
+      <tr><td><b>Specific requirements</b></td><td>"Always include a call-to-action at the end of marketing copy."</td></tr>
     </tbody>
   </table></div>
-  <p>Click <b>Save instructions</b>. They apply to every chat in the project and work alongside your user preferences and styles.</p>
-  <div class="callout"><b>Automation tip.</b> Instructions can automate workflows: "When I upload a meeting transcript, create a structured summary using this template."</div>
+  <p>Once you've written your instructions, click <b>Save instructions</b>. These will apply to every chat in this project and work alongside any user preferences you've set. You can also use project instructions to automate workflows — for example, "When I upload a meeting transcript, create a structured summary using this template." Think of instructions as programming Claude's behavior for this project.</p>
 
-  <h4>Step 3: build the knowledge base</h4>
-  <p>Open the files menu on the right of the project page and click <b>+</b>. Supported types include PDF, DOCX, CSV, TXT and HTML; you can also connect Google Drive. Upload:</p>
+  <h4>Step 3: Build your knowledge base</h4>
+  <p>Your project's knowledge base is where you upload documents that Claude should reference. You'll find it on the right side of your project's main page, under "Context" or "Files." Click "Add" or "+" there to add content. You can upload various file types including PDF, DOCX, CSV, TXT, HTML, and more. You can add Google Drive files from this menu once you've connected Drive (and only in private projects; see the "Connecting your tools" lesson for how to connect a service like Drive). On Team and Enterprise plans, an Owner has to enable it first.</p>
+
+  <p><b>What to upload:</b></p>
   <ul>
-    <li>Reference documents (brand guidelines, style guides, templates).</li>
-    <li>Background materials (research reports, meeting notes, requirements).</li>
-    <li>Examples of work to emulate.</li>
-    <li>Technical documentation or specifications.</li>
+    <li>Reference documents (brand guidelines, style guides, templates)</li>
+    <li>Background materials (research reports, meeting notes, requirements docs)</li>
+    <li>Examples of work you want Claude to emulate</li>
+    <li>Technical documentation or specifications</li>
   </ul>
-  <div class="callout"><b>Pro tip.</b> Name files descriptively: "Q4-2024-Brand-Guidelines.pdf" helps Claude more than "document1.pdf".</div>
 
-  <h3>How big knowledge bases work (RAG)</h3>
-  <p>Projects use <b>Retrieval Augmented Generation</b>. When knowledge nears the context window limit, Claude stops loading everything at once. It searches project files and retrieves what is relevant to your question, without you naming the file. A visual indicator shows when RAG is on. The page says this expands capacity by up to 10x while keeping quality.</p>
-  <p><b>Important scope rules:</b> context is <b>not shared across separate chats</b> unless it is in the project knowledge base. Files uploaded during a conversation stay separate from project knowledge.</p>
+  <div class="callout"><b>Pro tip:</b> Name your files descriptively. Claude uses file names to understand and retrieve the right information, so "Q4-2024-Brand-Guidelines.pdf" is more helpful than "document1.pdf."</div>
 
-  <h3>Collaboration (Team and Enterprise)</h3>
+  <h3>How projects handle large knowledge bases (RAG)</h3>
+  <p>You might wonder what happens when you upload a lot of content. Projects automatically scale to handle large amounts through a process called <b>Retrieval Augmented Generation (RAG).</b> At a high level, this means that Claude can automatically find and use the most relevant parts of your uploaded documents when answering, without you needing to tell it which file to look at.</p>
+
+  <p>When your project knowledge approaches the context window limit, Claude stops loading everything at once and instead searches your project's files, retrieving only what's relevant to your question. This expands your project's capacity by up to 10x while maintaining response quality. You may see a visual indicator when your project is RAG-enabled, but the experience should feel the same: you can still upload documents, chat with Claude, and get context-aware responses.</p>
+
+  <h3>Working within your project</h3>
+  <p>Once your project is set up, you can start chatting with Claude. Each conversation within the project automatically has access to your knowledge base and follows your project instructions. <b>Important scope rules:</b> context is <b>not shared across separate chats</b> unless the information is added into the project knowledge base. Sometimes you need to use content without adding it to your project's knowledge base. No problem — simply upload it during the conversation and it stays separate from your project knowledge. It's a perfect way to share context or examples without cluttering the knowledge base.</p>
+
+  <h3>Collaboration features (Team and Enterprise)</h3>
   <div class="tbl"><table>
-    <thead><tr><th>Permission</th><th>What it allows</th></tr></thead>
+    <thead><tr><th>Permission level</th><th>What it allows</th></tr></thead>
     <tbody>
-      <tr><td><b>Can view</b></td><td>See contents, access knowledge and chat; no changes. Read-only with discussion rights</td></tr>
-      <tr><td><b>Can edit</b></td><td>Modify instructions, update knowledge, manage members and contribute fully</td></tr>
-      <tr><td><b>Owner</b></td><td>Full control, including who sees the project</td></tr>
+      <tr><td><b>Can view</b></td><td>Members can see project contents, access knowledge, and chat—but can't make changes. Think of this as read-only access with discussion rights.</td></tr>
+      <tr><td><b>Can edit</b></td><td>Members have full collaboration power. They can modify instructions, update knowledge, manage other members, and actively contribute to the project.</td></tr>
+      <tr><td><b>Owner</b></td><td>Project creators control everything, including who sees the project. They can share with specific people or make projects visible to the entire organization.</td></tr>
     </tbody>
   </table></div>
+
+  <p><b>Sharing your project:</b></p>
   <ol>
-    <li>Open the project and click <b>Share project</b> (right of the project name).</li>
-    <li>Add members by name or email, or paste a list of emails for bulk sharing (bulk-shared projects appear in recipients' "Shared with you" section).</li>
-    <li>Or share with "Everyone at [your organization]" to make it discoverable in the Team tab.</li>
+    <li>Open the project you want to share.</li>
+    <li>Click the <b>Share</b> button (to the right of the project name).</li>
+    <li>Add individual members using their name or email, or copy and paste a list of email addresses for bulk sharing (bulk-shared projects show up in recipients' "Shared with you" section).</li>
+    <li>Or, share with "Everyone at [your organization]" to make your project discoverable in the "Organization" tab.</li>
   </ol>
-  <p>Recipients get email notifications and find shared projects in their <b>Shared with me</b> tab. Owners can change permissions or remove access.</p>
 
-  <h3>Example projects</h3>
+  <p>Team members will receive email notifications when you share a project with them, and they can find shared projects in their <b>Shared with you</b> tab. Project creators can modify permissions or remove access as needed. Multiple members can contribute documents, create chats, and work together within the same project environment, making projects ideal for team collaboration.</p>
+
+  <h3>Example projects to inspire you</h3>
+  <p>Not sure where to start? Here are some common project types across different functions:</p>
   <ul>
-    <li><b>Q4 product launch:</b> specs, competitive analysis, messaging notes.</li>
-    <li><b>Research support:</b> competitive reviews, user research and customer feedback for synthesis.</li>
-    <li><b>Client account hub:</b> brand guidelines, past deliverables, communication history; instructions help match the client's tone.</li>
-    <li><b>Event planning:</b> venue contracts, speaker bios, attendee data for run-of-show documents and reports.</li>
-    <li><b>Job description generator:</b> past descriptions, team charters, headcount requests.</li>
-    <li>From the video: eco-friendly product development, educational course design, personal finance tracking, home renovation planning.</li>
+    <li><b>Q4 product launch:</b> Upload your product specs, competitive analysis, and messaging brainstorming notes. Claude will have this context top of mind for any inquiry or document draft.</li>
+    <li><b>Research support:</b> Centralize your competitive review, user research data, and customer feedback. Claude can help you synthesize sources, draft reports, and maintain consistency across recommendations.</li>
+    <li><b>Client account hub:</b> Keep your client's brand guidelines, past deliverables, and communication history in one place. Set instructions so Claude matches their tone and references their specific context when creating proposals or reports.</li>
+    <li><b>Event planning workspace:</b> Upload venue contracts, speaker bios, and attendee data. Claude can help generate run-of-show documents, attendee communications, and post-event reports that stay consistent with your event's theme.</li>
+    <li><b>Job description generator:</b> Gather past job descriptions, team charters, and internal headcount request docs. Work with Claude to draft job descriptions that reflect your team's actual work and culture.</li>
+    <li><b>From the video:</b> eco-friendly product development, educational course design, personal finance tracking, home renovation planning.</li>
   </ul>
 
-  <h3>Best practices</h3>
+  <h3>Best practices for projects</h3>
+  <p>To get the most out of projects:</p>
   <ul>
-    <li><b>Start focused, then expand:</b> begin with one specific use case.</li>
-    <li><b>Keep knowledge current:</b> outdated documents lead to outdated responses.</li>
-    <li><b>Write clear instructions:</b> vague instructions give inconsistent results.</li>
-    <li><b>Name and group documents</b> well; Claude uses filenames and proximity to understand relationships.</li>
-    <li><b>Reference documents by name</b> to focus its search: "Based on our Q3 report, what were the top customer concerns?"</li>
+    <li><b>Start focused, then expand:</b> Begin with a specific use case rather than trying to create one project for everything. You can always add more content as you go.</li>
+    <li><b>Keep your knowledge base current:</b> Outdated documents can lead to outdated responses. Review and update your project knowledge periodically.</li>
+    <li><b>Write clear instructions:</b> Be specific about what you want. Vague instructions lead to inconsistent results.</li>
+    <li><b>Name your documents descriptively:</b> Choose "Q4-2025-Sales-Report.pdf" over "report.pdf" and keep related files in the same project, which helps Claude draw connections between them.</li>
+    <li><b>Reference documents by name:</b> When asking questions, you can mention specific documents to help Claude focus its search: "Based on our Q3 report, what were the top customer concerns?"</li>
   </ul>
 
-  <h3>Reflection</h3>
+  <h3>Lesson reflection</h3>
+  <p>Before moving on, consider:</p>
   <ol>
-    <li>What ongoing work could benefit from a dedicated project with persistent context?</li>
-    <li>What documents will you likely re-upload or re-explain regularly?</li>
-    <li>If you are on a team, which projects would benefit from shared knowledge and instructions?</li>
+    <li>What ongoing work could benefit from having a dedicated project with persistent context?</li>
+    <li>What documents do you expect you'll be re-uploading or re-explaining to Claude on a regular basis?</li>
+    <li>If you're on a team, are there projects that would benefit from shared knowledge and instructions?</li>
   </ol>
 
   <details class="check"><summary>Self-check</summary>
-    <p><b>Q: Does Claude read the project description?</b><br>No. It is for you and teammates; Claude uses the instructions and knowledge.</p>
-    <p><b>Q: What happens when project knowledge nears the context limit?</b><br>RAG: Claude searches the files and pulls in only the relevant parts.</p>
-    <p><b>Q: Is context shared between separate chats in a project?</b><br>Only what is in the project knowledge base or instructions.</p>
-    <p><b>Q: Which permission lets someone chat but not change anything?</b><br>Can view.</p>
+    <p><b>Q: Does Claude read the project description?</b><br>No. It is for you and teammates; Claude uses the instructions and knowledge base instead.</p>
+    <p><b>Q: What is RAG and when does it happen?</b><br>Retrieval Augmented Generation: when your project knowledge approaches the context window limit, Claude searches project files and pulls in only the relevant parts, expanding capacity by up to 10x.</p>
+    <p><b>Q: Is context shared between separate chats in a project?</b><br>Only the information added to the project knowledge base and instructions is shared across chats. Files uploaded during a conversation stay separate.</p>
+    <p><b>Q: Which permission level lets someone chat and view but not make changes?</b><br>Can view: read-only access with discussion rights.</p>
   </details>
   <p class="recap"><b>Next:</b> Lesson 6 covers artifacts. Help Center: <a href="https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects" target="_blank" rel="noopener">create and manage projects</a>. <a href="https://academy.claude.com/courses/claude-101/introduction-to-projects" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
 </article>
@@ -816,6 +965,14 @@ Use current web research with citations, and write it as a professional report o
     </tbody>
   </table></div>
 
+  <h3>Plan availability</h3>
+  <p>Claude Design, Claude Slides, and Claude Docs are available on every plan, including Free. On Team and Enterprise plans, an admin manages them:</p>
+  <ul>
+    <li><b>Team:</b> On by default; an admin can turn them off for the whole organization.</li>
+    <li><b>Enterprise:</b> Off by default; an Owner manages them in Organization settings &gt; Artifacts and can turn them on.</li>
+  </ul>
+  <p>If you're on Team or Enterprise and don't see Design, Slides, or Docs, ask your admin to enable them.</p>
+
   <h3>Artifacts on every plan</h3>
   <p>Even on Free, Claude can build dashboards of team numbers, weekly trackers, process flowcharts, interactive pages and working code as artifacts.</p>
   <div class="callout"><b>Artifacts vs. file creation.</b> Artifacts open and update inside Claude and are shared by link. File creation produces downloadable Word, Excel, PowerPoint and PDF files you open in other apps.</div>
@@ -833,48 +990,50 @@ Use current web research with citations, and write it as a professional report o
   </table></div>
   <p>Claude draws on files you shared, the conversation so far, project knowledge and connected tools. If you already analyzed something together, the deck builds on that analysis.</p>
 
-  <h3>Working on an artifact: three ways</h3>
+  <h3>Working on an artifact</h3>
+  <p>Once an artifact exists, you have three ways to change it — and you can mix them freely. Editing directly and commenting are part of the Design, Slides, and Docs experience:</p>
   <ol>
-    <li><b>Edit directly:</b> type into a doc, edit any slide, drag and resize on a canvas. Your edits and Claude's coexist.</li>
-    <li><b>Comment for Claude:</b> comment on an element, slide or passage and Claude changes it there. In a doc, @-mention Claude in a comment and it replies with what it changed and why.</li>
-    <li><b>Just ask:</b> continue the conversation; Claude makes the next pass and shows every change.</li>
+    <li><b>Edit directly:</b> Type straight into a doc, edit any slide, or drag and resize elements on a design canvas. Your edits and Claude's can land side by side.</li>
+    <li><b>Comment for Claude:</b> Leave a comment on the exact element, slide, or passage you want changed, and Claude makes the change there. In a doc, @-mention Claude in a comment and it replies explaining what it changed and why.</li>
+    <li><b>Just ask:</b> Keep talking in the conversation and Claude takes the next pass on the artifact, showing you every change it makes.</li>
   </ol>
-  <p class="note">Direct editing, commenting and sharing work on desktop or web. On mobile, request an artifact in any conversation and open it full screen in the Artifacts tab.</p>
+  <p>Fixing a typo or nudging a logo yourself means you don't have to describe the change and wait for a rewrite. You can also edit a doc, deck, or design in the Claude mobile app. To change who it's shared with, use desktop or web.</p>
 
-  <h3>Sharing and exporting</h3>
-  <p>Artifacts are <b>private until shared</b>. For designs, decks and docs you can add people by name or email and set view, comment or edit (docs offer view and edit only), or share a link with your organization. Recipients need a Claude account.</p>
+  <h3>Sharing your work</h3>
+  <p>Your artifacts are private until you share them. For designs, decks, and docs, add people by name or email and choose what each person can do — view, comment, or edit (docs offer view and edit) — or share a link with everyone in your organization. Anyone you share with needs a Claude account to open the artifact.</p>
   <div class="tbl"><table>
     <thead><tr><th>Plan</th><th>Sharing behavior</th></tr></thead>
     <tbody>
-      <tr><td><b>Pro and Max</b></td><td>Private, or anyone with the link; can publish a design or deck publicly (only the artifact becomes public; the conversation stays private)</td></tr>
-      <tr><td><b>Team and Enterprise</b></td><td>Links stay within your organization by default; "anyone with the link" outside needs an Owner or Primary Owner to enable External sharing in Organization settings &gt; Artifacts</td></tr>
+      <tr><td><b>Pro and Max</b></td><td>You choose between keeping an artifact to yourself or sharing it with anyone who has the link. Only the artifact is shared — your conversation stays private.</td></tr>
+      <tr><td><b>Team and Enterprise</b></td><td>Links stay inside your organization by default. Sharing outside the organization ("anyone with the link") is available only after an Owner or Primary Owner turns on External sharing in Organization settings &gt; Artifacts.</td></tr>
       <tr><td><b>Free</b></td><td>Copy, download or publish so anyone with the link can view</td></tr>
     </tbody>
   </table></div>
+  <p><b>When the work needs to leave Claude, export it.</b> Artifacts export to files that match what you've made:</p>
   <div class="tbl"><table>
     <thead><tr><th>Artifact</th><th>Export formats</th></tr></thead>
     <tbody>
-      <tr><td>Deck</td><td>.pptx or .pdf</td></tr>
-      <tr><td>Design</td><td>.pptx, .pdf or .html</td></tr>
-      <tr><td>Doc</td><td>Google Docs or .docx</td></tr>
+      <tr><td><b>Deck</b></td><td>.pptx, Google Slides, or .pdf</td></tr>
+      <tr><td><b>Design</b></td><td>.pptx, .pdf or .html</td></tr>
+      <tr><td><b>Doc</b></td><td>Google Docs or .docx</td></tr>
     </tbody>
   </table></div>
 
-  <h3>Tips</h3>
+  <h3>Tips for getting the most from artifacts</h3>
   <ul>
-    <li><b>Ask for the deliverable, not just the content.</b> "Summarize our Q3 results" gives a chat reply; asking for a one-page doc for leadership gives a shareable artifact.</li>
-    <li><b>Be specific:</b> describe inputs, outputs and features (expense categories, a pie chart, an over-budget warning).</li>
-    <li><b>Describe the end user</b> (new employees, the engineering team); it shapes design choices.</li>
-    <li><b>Build on existing work:</b> the strongest artifacts come at the end of a conversation.</li>
-    <li><b>Refresh data when needed:</b> embedded charts do not update automatically.</li>
+    <li><b>Ask for the deliverable, not just the content.</b> "Summarize our Q3 results" gets you a chat reply; "turn our Q3 results into a one-page doc for the leadership team" gets you an artifact you can share and keep working on.</li>
+    <li><b>Be specific about what you want.</b> "Build a budget tracker" is good, but "Build a monthly budget tracker where I can input expenses by category, see a pie chart breakdown, and get a warning when I'm over budget" is better.</li>
+    <li><b>Describe the end user.</b> Telling Claude who will use the artifact helps it make appropriate design choices. "This flowchart is for new employees" leads to different results than "This flowchart is for the engineering team."</li>
+    <li><b>Build on work you've already done.</b> The best artifacts come at the end of a conversation, when Claude already understands the problem.</li>
+    <li><b>Refresh data when you need it current.</b> Charts and diagrams embedded in a doc don't update on their own — when you want the latest numbers, ask Claude to pull fresh data from your connected tools and update the chart.</li>
   </ul>
 
-  <h3>Reflection</h3>
-  <ol>
-    <li>Which deliverable do you build by hand most often (status doc, team deck, one-pager) that could start as an artifact?</li>
-    <li>What recurring work could benefit from a reusable interactive artifact?</li>
-    <li>Who will you share your next piece of work with, and should they view, comment or edit?</li>
-  </ol>
+  <h3>Lesson reflection</h3>
+  <ul>
+    <li>What's the deliverable you most often build by hand — a status doc, a team deck, a one-pager — that could start as an artifact instead?</li>
+    <li>What recurring work could benefit from having an interactive artifact you can reuse?</li>
+    <li>Who would you share your next piece of work with, and what should they be able to do — view it, comment on it, or edit it with you?</li>
+  </ul>
 
   <details class="check"><summary>Self-check</summary>
     <p><b>Q: Where do artifacts live on a paid plan?</b><br>In the Artifacts tab, independent of the conversation.</p>
@@ -911,68 +1070,79 @@ Use current web research with citations, and write it as a professional report o
   </table></div>
 
   <h3>Enabling skills</h3>
-  <p>Available on all plans. They need <b>Code execution and file creation</b> enabled because they run in Claude's sandboxed computing environment.</p>
+  <p>Skills are available on all plans. To use Skills, you need <b>Create and edit files</b> (sometimes called <b>Code execution and file creation</b>) turned on, since Skills require Claude's secure sandboxed computing environment.</p>
+  <p><b>To enable Skills:</b></p>
   <ol>
-    <li>Click your name (lower left) and go to <b>Settings &gt; Capabilities</b>.</li>
-    <li>Turn on <b>Code execution and file creation</b> (Team and Enterprise members will not see this toggle; an Owner controls it).</li>
-    <li>Open <b>Customize &gt; Skills</b> in the left sidebar.</li>
-    <li>Click a skill and use the switch at the top of its page to turn it on or off.</li>
+    <li>Click your name in the lower left corner, then go to <b>Settings &gt; Capabilities</b>.</li>
+    <li>Ensure that <b>Create and edit files</b> (or <b>Code execution and file creation</b>) is toggled on. (On Team and Enterprise plans, an organization Owner controls this in Organization settings; skip to step 3.)</li>
+    <li>Open your skills, or browse skills to find a new one. (On some accounts, Skills are listed with plugins.)</li>
+    <li>Click a skill to open it. Depending on the skill, you can add it, turn it on or off, or remove it from its page.</li>
   </ol>
   <ul>
-    <li><b>Enterprise:</b> Owners must enable both Code execution and Skills in Organization settings first.</li>
+    <li><b>Enterprise:</b> Organization Owners must enable both Code execution and Skills in Organization settings first.</li>
     <li><b>Team:</b> Skills are enabled by default at the organization level.</li>
   </ul>
+  <p>Anthropic's built-in Skills for Excel, Word, PowerPoint, and PDF files work without needing to be added.</p>
 
   <h3>Using skills in practice</h3>
-  <p>Claude selects skills automatically from your request. Prompts that invoke them:</p>
+  <p>The beauty of Skills is that you typically don't need to think about them—Claude handles skill selection automatically based on your request. Here are some examples of prompts that would invoke Skills:</p>
   <ul>
     <li>"Create an Excel spreadsheet tracking monthly expenses with formulas for totals"</li>
     <li>"Turn this meeting notes document into a PowerPoint presentation"</li>
     <li>"Generate a PDF report summarizing this data"</li>
     <li>"Build a financial model in Excel with scenario analysis"</li>
   </ul>
-  <p><b>What to expect:</b> Claude's chain of thought mentions when it uses a skill; the output is a downloadable file you can save locally or to Google Drive. If Claude Slides and Docs are enabled, asking for a deck or document may produce an <b>artifact</b> instead (see Lesson 6).</p>
+  <p><b>What to expect:</b> When Claude uses a Skill, you'll see it mentioned in Claude's chain of thought as it works. The output will be a downloadable file you can save to your computer or directly to Google Drive. (If Claude Slides and Claude Docs are turned on for you, asking for a deck or a document can create an artifact instead — one you keep working on with Claude, then export when you're done. The "Creating with artifacts" lesson covers how the two differ.)</p>
 
   <h3>File execution</h3>
-  <p>Skills let Claude work on your actual files in a contained environment: upload .xlsx, .pptx, .docx or .pdf and Claude can create slides, run analyses and suggest edits.</p>
+  <p>Claude can work with your actual files within a contained environment. This same capability means that Claude works with you on slides, spreadsheets, and contract redlines. Upload .xlsx, .pptx, .docx or .pdf files and watch as Claude creates slides, performs analyses, and adds suggested edits.</p>
+  <p><b>When you upload a file in Chat:</b></p>
   <ul>
-    <li>In Chat, Claude creates a <b>new version</b> of an uploaded file rather than editing the original.</li>
-    <li>Download the files or open them in Drive.</li>
-    <li>Toggle <b>Allow limited network access</b> when prompted to allow external data access.</li>
+    <li>Claude creates a <b>new version</b> of your uploaded file rather than editing your original in place.</li>
+    <li>When done, you can download these files or open them in Drive.</li>
+    <li>Claude may need network access to download extra tools for some files. See the Help Center article "Create and edit files with Claude" for how network access works and who controls it on your plan.</li>
   </ul>
-  <div class="callout"><b>Security.</b> Install custom skills only from trusted sources. Anthropic's built-in skills are tested and maintained by Anthropic. Custom skills you upload are private until you share them. Review the contents of any external custom skill first, because skills can include executable code.</div>
+  <div class="callout"><b>Security considerations:</b> Because Skills can include executable code, it's important to use them thoughtfully. Only install custom Skills from trusted sources. Anthropic's built-in Skills are tested and maintained by Anthropic. Custom Skills you upload aren't visible to colleagues until you share them. If you're installing a custom Skill from an external source, review its contents before use to understand what it does.</div>
 
-  <h3>Creating a custom skill</h3>
-  <p>The easiest method is a conversation: no coding or manual file setup.</p>
+  <h3>Creating custom skills</h3>
+  <p>While Anthropic's built-in Skills cover common document creation tasks, the real power of Skills comes from creating your own. Custom Skills let you teach Claude your specific workflows, brand guidelines, and ways of working—so Claude can apply that knowledge automatically whenever it's relevant.</p>
+  <p>The easiest way to create a custom Skill is through conversation with Claude itself. You don't need to write code or manually create files—Claude handles the technical structure for you.</p>
+  <p><b>Here's how to create a Skill through conversation:</b></p>
   <ol>
-    <li><b>Start a new chat</b> and describe the skill ("I want to create a skill for writing quarterly business reviews"; "a skill that applies our brand guidelines to presentations").</li>
-    <li><b>Answer Claude's questions.</b> It interviews you about the workflow: what the skill should do, what good output looks like, when you would use it.</li>
-    <li><b>Upload reference materials:</b> templates, style guides, brand assets, strong examples.</li>
-    <li><b>Save the skill.</b> Claude generates a properly structured skill file; click <b>Save skill</b>.</li>
+    <li><b>Start a new chat</b> and tell Claude what you want to create. For example: "I want to create a skill for writing quarterly business reviews" or "I need a skill that applies our brand guidelines to presentations."</li>
+    <li><b>Answer Claude's questions.</b> Claude will interview you about your workflow, asking things like: What should this skill do? What makes good output for this type of work? Can you give examples of when you'd use this skill?</li>
+    <li><b>Upload reference materials if you have them.</b> Templates, style guides, brand assets, or examples of work you're proud of all help Claude understand exactly what you're looking for.</li>
+    <li><b>Save your skill.</b> When finished, Claude generates a file containing your properly structured skill. Use the save button on that file to add it to your Skills list, and it will be ready for Claude to use.</li>
   </ol>
+  <p><b>After you've created your Skill:</b></p>
   <ul>
-    <li><b>Manage:</b> open <b>Customize</b> in the sidebar to see and edit skills, manually or through chat. Created skills appear alongside built-in ones and run automatically on relevant tasks. To improve one, ask Claude to edit it.</li>
-    <li><b>If it does not appear:</b> download the file Claude created, go to Customize &gt; Skills, click <b>Add</b>, then <b>Upload skill</b>.</li>
+    <li><b>See your skills:</b> Open your skills. There you can see the skills you've added or created and even edit the skills you use manually or by chatting with Claude.</li>
+    <li><b>Automatic use:</b> Your custom Skill will appear in your Skills list. From that point forward, Claude will automatically invoke it whenever you work on relevant tasks—no manual triggering needed.</li>
+    <li><b>Improve over time:</b> You can enhance your skills with iteration: ask Claude to edit a skill, then click Update on the new version to save it.</li>
+    <li><b>If it doesn't appear:</b> Download the file Claude created and add it yourself: in your skills, click Add, then choose the upload option.</li>
   </ul>
 
   <h3>Skills vs. projects</h3>
-  <div class="callout"><b>Projects store knowledge. Skills perform tasks.</b> The project supplies the <i>what</i>; the skill supplies the <i>how</i>. Example: a "customer call prep" skill can pull from customer profiles stored in a project.</div>
+  <p>You might be wondering—if both skills and projects can be used to give more context to Claude, when should I use each? Think of it this way: <b>projects store knowledge, skills perform tasks.</b></p>
+  <p><b>Projects</b> are knowledge hubs. They hold the reference materials Claude needs to understand your work—project specs, meeting notes, research documents. When you upload files to a project, Claude draws on that information across every conversation within that project.</p>
+  <p><b>Skills</b> are procedural machines. They encode how Claude should execute a task—the specific steps, order of operations, and methodology you want followed every time. Skills shine when you have repeatable workflows you want Claude to run consistently.</p>
+  <p>The two features complement each other. A skill can reference knowledge stored in a project—your "customer call prep" skill might pull from customer profiles uploaded to a project's knowledge base. The project provides the <i>what</i> (information), the skill provides the <i>how</i> (process).</p>
   <div class="tbl"><table>
     <thead><tr><th></th><th>Projects</th><th>Skills</th></tr></thead>
     <tbody>
       <tr><td><b>Purpose</b></td><td>Store knowledge Claude references</td><td>Define processes Claude executes</td></tr>
       <tr><td><b>Best for</b></td><td>Long-term context, reference materials, team collaboration</td><td>Repeatable workflows, multi-step tasks, consistent methodology</td></tr>
-      <tr><td><b>Examples</b></td><td>Customer hub, research buddy, feedback generator</td><td>Brand or legal process guidelines, blog drafting, PDF creation</td></tr>
+      <tr><td><b>Examples</b></td><td>Customer hub, research buddy, feedback generator</td><td>Process guidelines (like brand or legal), Blog drafting, PDF creation</td></tr>
       <tr><td><b>Persistence</b></td><td>Knowledge available across all chats in the project</td><td>Instructions applied when the skill is invoked</td></tr>
     </tbody>
   </table></div>
 
-  <h3>Reflection</h3>
-  <ol>
-    <li>Which documents do you create regularly that could benefit from built-in skills?</li>
-    <li>Which repetitive workflows could become custom skills?</li>
-    <li>How might skills change the way you approach document creation and data analysis?</li>
-  </ol>
+  <h3>Lesson reflection</h3>
+  <ul>
+    <li>What types of documents do you create regularly that could benefit from Claude's built-in Skills?</li>
+    <li>Are there repetitive workflows in your work that might be good candidates for custom Skills?</li>
+    <li>How might Skills change the way you think about document creation and data analysis?</li>
+  </ul>
 
   <details class="check"><summary>Self-check</summary>
     <p><b>Q: Which setting must be on for skills to work?</b><br>Code execution and file creation (Settings &gt; Capabilities).</p>
@@ -980,7 +1150,7 @@ Use current web research with citations, and write it as a professional report o
     <p><b>Q: Projects vs skills in one line?</b><br>Projects store knowledge; skills perform tasks.</p>
     <p><b>Q: Why review external skills before using them?</b><br>They can include executable code.</p>
   </details>
-  <p class="recap"><b>Next:</b> Module 3 starts with connectors. <a href="https://academy.claude.com/courses/claude-101/working-with-skills" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+  <p class="recap"><b>Next:</b> In the next set of lessons, you'll start to expand Claude's reach with connectors. These powerful tools make information gathering seamless, and can give Claude the ability to perform actions right inside the tools where your work is happening. For more information on Skills, including how to create your own custom Skills, visit the <a href="https://support.claude.com" target="_blank" rel="noopener">Anthropic Help Center ↗</a>. <a href="https://academy.claude.com/courses/claude-101/working-with-skills" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
 </article>
 
 <!-- ============ MODULE 3 ============ -->
@@ -999,11 +1169,37 @@ Use current web research with citations, and write it as a professional report o
   </ul>
 
   <h3>What connectors are</h3>
+  <p>Most of what you work on lives outside the conversation: the spreadsheet with this quarter's numbers, the email thread where a decision was made, the project tracker with your team's deadlines. Connectors let Claude reach the tools that hold that work, so you can ask about the real file or thread instead of pasting in a copy. Once a tool is connected, Claude can search it, read from it, and, where the connector allows, take actions in it on your behalf. Connecting a tool usually takes a sign-in and a permissions check. You can disconnect a tool at any time.</p>
   <ul>
-    <li>They make Claude a more informed collaborator: it works with your actual tools, data and context instead of starting each conversation from scratch.</li>
     <li>They let Claude <b>read information and act on your behalf</b>, within the permissions you grant: search files, analyze data, create content, update records, run tasks across connected apps.</li>
-    <li>They are powered by the <b>Model Context Protocol (MCP)</b>, which the lesson compares to <b>USB-C for AI</b>: an open, universal standard letting Claude connect to many applications through one interface.</li>
+    <li>They are powered by the <b>Model Context Protocol (MCP)</b>, an open, universal standard letting Claude connect to many applications through one interface. Think of MCP like <b>USB-C for AI</b>.</li>
   </ul>
+  <div class="tbl"><table>
+    <thead><tr><th>Type</th><th>What it is</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td><b>Web connectors</b></td><td>Link Claude to cloud services</td><td>Google Drive, Notion, Slack, Asana, Gmail, Linear, Stripe</td></tr>
+      <tr><td><b>Desktop extensions</b></td><td>Run locally through the Claude Desktop app (macOS or Windows); can reach local files and native apps</td><td>Local file access, browser control, Figma</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Key takeaways</h3>
+  <ul>
+    <li>Connectors transform Claude from an assistant into an informed collaborator by giving Claude access to the same tools, data, and context that you use every day. Instead of starting every conversation from scratch, Claude can work directly with your actual information.</li>
+    <li>Connectors allow Claude to read information and perform actions on your behalf. Depending on the connector and permissions you grant, Claude can search your files, retrieve documents, analyze data, create new content, update records, and execute tasks across your connected applications—all from within your conversation.</li>
+    <li>The Model Context Protocol (MCP) powers connectors. Think of MCP like USB-C for AI—a universal standard that allows Claude to connect to many different applications through a single, consistent interface. This open standard means developers can build connectors for any tool, and those connectors work seamlessly with Claude.</li>
+    <li>There are two types of connectors: web connectors and desktop extensions. Web connectors link Claude to cloud services like Google Drive, Notion, Slack, and Asana. Desktop extensions run locally on your computer through the Claude Desktop app, giving Claude access to local files and native applications.</li>
+  </ul>
+
+  <h3>Finding and connecting tools</h3>
+  <p>Anthromorphic maintains a directory of connectors that you can search and filter by category or type. It includes both kinds of connectors:</p>
+  <ul>
+    <li><b>Web connectors:</b> Cloud services and applications (Gmail, Notion, Slack, Asana, Linear, Stripe, and many more)</li>
+    <li><b>Desktop extensions:</b> Local tools that run on your computer through the Claude Desktop app</li>
+  </ul>
+  <p><b>Not sure which kind you need?</b> It depends on where your work lives. In most cases, use a desktop extension for local files and tools on your computer, and a web connector for a service hosted on the internet, like Notion or Slack.</p>
+  <p>The directory lists connectors rather than individual applications, so one entry can cover several related tools. The Atlassian connector, for example, reaches both Jira and Confluence, so look for Atlassian rather than either app by name. If a tool you need doesn't have its own entry, you may be able to add it as a custom connector instead.</p>
+  <p>You can also browse connectors from inside Claude, or add one from the + menu in any chat. (On some accounts, connectors are listed with plugins.)</p>
+
   <div class="tbl"><table>
     <thead><tr><th>Type</th><th>What it is</th><th>Examples</th></tr></thead>
     <tbody>
@@ -1015,26 +1211,76 @@ Use current web research with citations, and write it as a professional report o
   <h3>Finding connectors: the directory</h3>
   <p>At <b>claude.ai/directory</b>, with two tabs: <b>Web</b> and <b>Desktop extensions</b>. From a chat you can click <b>+</b> (lower left) and choose <b>Connectors</b>.</p>
   <ul>
-    <li>Entries are <b>connectors, not individual apps</b>: one entry may cover several tools. The Atlassian Rovo connector covers both Jira and Confluence, so search "Atlassian".</li>
+    <li>Entries are <b>connectors, not individual apps</b>: one entry may cover several tools. The Atlassian connector covers both Jira and Confluence, so search "Atlassian".</li>
     <li>No entry for your tool? You can add a <b>custom connector</b>.</li>
   </ul>
 
   <h3>Setting up a web connector</h3>
+  <p>Here's how to connect a cloud service:</p>
   <ol>
-    <li><b>Find it</b> in the directory or via + &gt; Connectors.</li>
-    <li>Click <b>Connect</b>.</li>
-    <li><b>Authenticate</b>: sign in on the service's own login page.</li>
-    <li><b>Grant permissions</b> after reviewing what Claude requests.</li>
-    <li><b>Test</b>: ask "Can you access my [tool name]?"</li>
+    <li><b>Find the connector:</b> Open the connector directory</li>
+    <li><b>Connect it:</b> Select the connector you want and connect it to Claude. On Team and Enterprise plans, an organization Owner needs to add that connector for your organization first</li>
+    <li><b>Authenticate:</b> You'll be redirected to the service's login page. Sign in with your existing credentials</li>
+    <li><b>Grant permissions:</b> Review the specific permissions Claude is requesting, then authorize access</li>
+    <li><b>Test the connection:</b> Return to Claude and try a simple request, like "Can you access my [tool name]?"</li>
+  </ol>
+  <p>Once connected, Claude can search, read, and in some cases take actions within that service—depending on the permissions you've granted.</p>
+
+  <h3>Desktop extensions</h3>
+  <p>Desktop extensions require the Claude Desktop app rather than the web interface. These extensions let Claude interact with local applications, your file system, and native features on macOS or Windows.</p>
+  <p><b>To install a desktop extension:</b></p>
+  <ol>
+    <li>Download and install the Claude Desktop app</li>
+    <li>Open the app, open Settings, search for Extensions and click it in the results</li>
+    <li>Browse available extensions and click Install</li>
+    <li>Follow any additional setup steps specific to that extension</li>
   </ol>
 
-  <h3>Installing a desktop extension</h3>
-  <ol>
-    <li>Download and install the Claude Desktop app.</li>
-    <li>Open it and go to Settings &gt; Extensions.</li>
-    <li>Browse and click Install.</li>
-    <li>Complete any extension-specific setup.</li>
-  </ol>
+  <h3>Finding and connecting tools</h3>
+  <div class="callout try"><b>Try it.</b> Connect a source, ask for more</div>
+  
+  <p>Below is a request Claude can already handle—everything it needs is in the words you typed. Nothing else is connected yet. <b>Turn on a source and watch the request grow:</b> each connection lets you ask for something that lives outside your message.</p>
+  
+  <div class="exercise-box">
+    <div class="exercise-section">
+      <p class="exercise-label">YOUR REQUEST TO CLAUDE</p>
+      <div class="request-display">
+        <p id="request-text">Draft a short status update on the budget project for my manager.</p>
+      </div>
+      <p class="exercise-hint">One sentence—that's a complete request. Claude drafts it from your words alone.</p>
+    </div>
+
+    <div class="exercise-section">
+      <p class="exercise-label">TURN A SOURCE ON OR OFF</p>
+      <div class="source-buttons">
+        <label class="source-btn">
+          <input type="checkbox" class="source-toggle" data-source="cloud-storage" onchange="updateRequest()">
+          <span class="btn-label">Cloud storage</span>
+          <span class="status-dot" id="dot-cloud-storage"></span>
+          <span class="status-text" id="status-cloud-storage">NOT CONNECTED</span>
+        </label>
+        <label class="source-btn">
+          <input type="checkbox" class="source-toggle" data-source="email" onchange="updateRequest()">
+          <span class="btn-label">Email</span>
+          <span class="status-dot" id="dot-email"></span>
+          <span class="status-text" id="status-email">NOT CONNECTED</span>
+        </label>
+        <label class="source-btn">
+          <input type="checkbox" class="source-toggle" data-source="team-chat" onchange="updateRequest()">
+          <span class="btn-label">Team chat</span>
+          <span class="status-dot" id="dot-team-chat"></span>
+          <span class="status-text" id="status-team-chat">NOT CONNECTED</span>
+        </label>
+      </div>
+      <p class="exercise-hint">Same request underneath the whole time. What changes is what you're able to ask it to draw on.</p>
+    </div>
+
+    <div class="exercise-section">
+      <p class="exercise-label">WHAT EACH CONNECTION LETS YOU ASK FOR</p>
+      <p class="exercise-hint">Right now: only what's in your message. Turn a source on to add to it.</p>
+      <button class="btn-reset" onclick="resetSources()">Turn everything off</button>
+    </div>
+  </div>
 
   <h3>Using connectors: example prompts</h3>
   <div class="tbl"><table>
@@ -1075,72 +1321,82 @@ Use current web research with citations, and write it as a professional report o
   <header><span class="tag">Lesson 9</span><span class="time">15 min</span><span class="time">Expanding Claude's reach</span>
     <span class="done-row"><label><input type="checkbox" data-done="9"> Done</label></span>
     <h2>Enterprise search</h2></header>
-  <div class="callout"><b>Plan note.</b> Available on <b>Team and Enterprise</b> plans and must be enabled by a workspace admin. Users on Free, Pro or Max can skip this lesson.</div>
+  <div class="callout"><b>Plan availability.</b> Enterprise Search is available on <b>Team and Enterprise</b> plans, and an Owner must set it up before members can use it. If you're on a Free, Pro, Max, or Ultra plan, you can skip this lesson.</div>
 
   <h3>Learning objectives</h3>
   <ul>
-    <li>Explain what Enterprise Search is and what kinds of questions it can answer.</li>
-    <li>Describe the setup process for admins and users.</li>
+    <li>Explain what Enterprise Search is and the types of questions Enterprise Search can answer.</li>
+    <li>Understand how the setup process works for both admins and users.</li>
     <li>Recognize how security and permissions protect organizational data.</li>
   </ul>
 
-  <h3>What it is</h3>
-  <p>Adds an <b>"Ask {Your Org Name}"</b> option to the sidebar, built for finding and synthesizing knowledge spread across a company's tools and data. It is "a pre-built project for your entire organization" with the company knowledge base preloaded. Unlike regular chats with connectors enabled, it uses <b>custom instructions configured by the Anthropic team</b> and is designed for information gathering.</p>
-  <p>Claude searches all connected tools (SharePoint, Slack, Gmail, Google Drive and others), combines the results into one response and <b>cites its sources</b>.</p>
+  <h3>What is Enterprise Search?</h3>
+  <p>Enterprise Search adds a dedicated <b>"Ask {Your Org Name}"</b> option to your sidebar. This is designed specifically for finding and synthesizing knowledge buried across your company's tools and data sources. Think of Enterprise Search as a <b>pre-built project for your entire organization</b>. Once you connect your work tools, you can jump right in to get context-aware responses to your questions.</p>
+  <p>Unlike regular chats with connectors enabled, Enterprise Search is specifically designed for <b>information gathering</b>, using <b>custom instructions configured by the Anthropic team</b>.</p>
+  <p>When you ask a question, Claude searches across all your connected tools—such as SharePoint documents, Slack conversations, Gmail threads, and Google Drive files—and synthesizes information into a unified response. Plus, it always <b>cites its sources</b> so you can get the full context.</p>
 
-  <h3>What you can ask</h3>
+  <h3>What can you ask?</h3>
+  <p>Enterprise Search is particularly valuable for questions that span multiple sources or require synthesizing information from across your organization. Here are some common use cases:</p>
   <div class="tbl"><table>
     <thead><tr><th>Use case</th><th>Example questions</th></tr></thead>
     <tbody>
       <tr><td><b>Getting up to speed</b></td><td>"What happened yesterday while I was out?" · "Summarize key updates across the business from the last week" · "What are the current blockers on the Platform project?"</td></tr>
-      <tr><td><b>Policy and process</b></td><td>"What is our company's remote work policy?" · "How do I submit an expense report?" · "What's the process for requesting time off?"</td></tr>
+      <tr><td><b>Policy and process questions</b></td><td>"What is our company's remote work policy?" · "How do I submit an expense report?" · "What's the process for requesting time off?"</td></tr>
       <tr><td><b>Research and analysis</b></td><td>"What are the main reasons customers cite for choosing competitors?" · "Summarize discussions about the Q4 product roadmap" · "Find information about our customer onboarding process"</td></tr>
-      <tr><td><b>Onboarding</b></td><td>"How does our authentication system work?" · "Who should I talk to about learning the billing system?" · "What tools does the engineering team use for deployment?"</td></tr>
+      <tr><td><b>Onboarding new team members</b></td><td>"How does our authentication system work?" · "Who should I talk to about learning the billing system?" · "What tools does the engineering team use for deployment?"</td></tr>
       <tr><td><b>Performance and project tracking</b></td><td>"Find discussions and documents related to the marketing campaign" · "What were the key decisions from last week's leadership meetings?" · "Summarize team contributions to the Infrastructure initiative"</td></tr>
     </tbody>
   </table></div>
 
-  <h3>Setting it up</h3>
-  <p>Two steps: an admin configures the organization, then each user authenticates with a personal account.</p>
+  <h3>Setting up Enterprise Search</h3>
+  <p>Enterprise Search requires a <b>two-step setup process</b>: first an Owner configures it for the organization, then individual users authenticate with their personal accounts.</p>
+  
   <h4>For admins (Owners)</h4>
-  <p>The project is enabled by default for Team and Enterprise, but an Owner must finish setup before members can use it.</p>
+  <p>The Enterprise Search project is <b>enabled by default</b> for all Team and Enterprise organizations, but an Owner needs to complete the initial setup before team members can use it:</p>
   <ol>
-    <li>Click <b>Ask Your Org</b> in the left sidebar.</li>
-    <li>Click <b>Set up for your org</b> (or <b>Disable</b> to turn it off).</li>
-    <li>Connect a <b>Documents</b> tool (Google Drive, SharePoint) and a <b>Chat</b> tool (Slack, Microsoft Teams). Email is recommended but optional.</li>
-    <li>Click <b>+ Add more</b> for other tools.</li>
-    <li>Name the project; it appears as "Ask [Name]" in everyone's sidebar.</li>
-    <li>Add a description and click <b>Finish set up</b>.</li>
+    <li>Click <b>"Ask {Your Org Name}"</b> in the left sidebar (it may read "Ask your org").</li>
+    <li>Click <b>"Set up for your org"</b> to continue (or <b>"Disable"</b> to turn the feature off).</li>
+    <li><b>Connect your organization's tools.</b> You'll be required to choose a connector for <b>Documents</b> (like Google Drive or SharePoint) and <b>Chat</b> (like Slack or Microsoft Teams). Email is recommended but optional.</li>
+    <li>Click <b>"+ Add more"</b> to set up any additional tools your team needs.</li>
+    <li><b>Customize the project name.</b> Whatever you enter will appear as "Ask [Name]" in everyone's sidebar.</li>
+    <li>Add a description, then click <b>"Finish set up."</b></li>
   </ol>
-  <h4>For users</h4>
-  <ol>
-    <li>Find the starred "Ask {Org Name}" project in the sidebar and open it.</li>
-    <li>Follow the guided onboarding to connect the recommended services.</li>
-    <li>Authenticate with each service you want searched (Slack, Google, Microsoft 365 and so on).</li>
-    <li>Start asking questions.</li>
-  </ol>
-  <p>More connectors mean more comprehensive results. Add more later via <b>Connect</b> in the project's Instructions section.</p>
+  <p>Once setup is complete, the project becomes available to all members of your organization.</p>
 
+  <h4>For users</h4>
+  <p>After an Owner has set up Enterprise Search, you'll see the <b>"Ask {Org Name}"</b> project pinned in your sidebar. Here's how to get started:</p>
+  <ol>
+    <li>Click on the project in your sidebar.</li>
+    <li>Follow the guided onboarding flow to connect to the recommended services.</li>
+    <li>Authenticate with each service you want to search (Slack, Google, Microsoft 365, etc.).</li>
+    <li>Start asking Claude questions about your organization's knowledge.</li>
+  </ol>
+  <p>The <b>more connectors you enable</b>, the more comprehensive your search results will be. You can always add more connectors later by clicking <b>"Connect"</b> in the project's Instructions section.</p>
+
+  <h3>That's a lot of data … is this safe?</h3>
+  <p>In short, <b>yes</b>. Enterprise Search only shows what you already have permission to access in the original connected tool. Plus, your conversations remain private, and your connected data isn't indexed or stored separately.</p>
+  
   <h3>Security and privacy</h3>
   <ul>
-    <li>Only shows information you <b>already have permission</b> to access in the original tool.</li>
-    <li>Conversations stay private.</li>
-    <li>Connected data is <b>not indexed or stored separately</b>.</li>
+    <li><b>Only shows information you already have permission to access</b> in the original tool.</li>
+    <li><b>Conversations stay private.</b></li>
+    <li><b>Connected data is not indexed or stored separately.</b></li>
   </ul>
 
-  <h3>Reflection</h3>
+  <h3>Lesson reflection</h3>
+  <p>Before moving on, consider:</p>
   <ol>
-    <li>What questions do you often ask colleagues that org documents and communications could answer?</li>
-    <li>Could Enterprise Search speed up onboarding or training for new team members?</li>
-    <li>Which data sources would be most valuable for your role?</li>
+    <li>What questions do you frequently ask colleagues that could be answered by searching your organization's documents and communications?</li>
+    <li>Are there onboarding or training scenarios where Enterprise Search could help new team members get up to speed faster?</li>
+    <li>Which data sources would be most valuable to connect for your specific role?</li>
   </ol>
 
   <details class="check"><summary>Self-check</summary>
-    <p><b>Q: Who must finish the setup before members can use it?</b><br>An Owner (admin).</p>
-    <p><b>Q: Does Enterprise Search show you documents you cannot open in the source tool?</b><br>No, it respects your existing permissions.</p>
-    <p><b>Q: How does it differ from a regular chat with connectors on?</b><br>It uses custom instructions configured by Anthropic and is built for information gathering across the whole org's tools.</p>
+    <p><b>Q: Who must set up Enterprise Search before members can use it?</b><br>An Owner (admin) must complete the initial setup.</p>
+    <p><b>Q: Does Enterprise Search show you documents you cannot access in the source tool?</b><br>No, it only shows information you already have permission to access.</p>
+    <p><b>Q: How does Enterprise Search differ from a regular chat with connectors enabled?</b><br>Enterprise Search uses custom instructions configured by the Anthropic team and is specifically designed for comprehensive organizational information gathering across all your tools.</p>
   </details>
-  <p class="recap"><b>Next:</b> Lesson 10 covers Research. Help Center: <a href="https://support.claude.com/en/articles/12489464-using-enterprise-search" target="_blank" rel="noopener">Using Enterprise Search</a>. <a href="https://academy.claude.com/courses/claude-101/enterprise-search" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+  <p class="recap"><b>Next:</b> Lesson 10 covers Research — Claude's capability for deep, multi-step investigations. Help Center: <a href="https://support.claude.com/en/articles/12489464-using-enterprise-search" target="_blank" rel="noopener">Using Enterprise Search</a>. <a href="https://academy.claude.com/courses/claude-101/enterprise-search" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
 </article>
 
 <!-- LESSON 10 -->
@@ -1674,6 +1930,40 @@ Structure the report with an executive summary, a comparison table of the top fi
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setMenu(false); });
   window.addEventListener('resize', function(){ if (window.innerWidth > 900) setMenu(false); });
   showTopic();
+
+  /* Exercise: Connect a source, ask for more */
+  window.updateRequest = function() {
+    var baseRequest = "Draft a short status update on the budget project for my manager.";
+    var additions = [];
+    var sources = {
+      'cloud-storage': " Can you check the latest budget spreadsheet in my Google Drive?",
+      'email': " Can you check the latest emails about the project?",
+      'team-chat': " Can you check our team chat for recent updates?"
+    };
+    
+    document.querySelectorAll('.source-toggle:checked').forEach(function(el) {
+      var source = el.getAttribute('data-source');
+      if (sources[source]) additions.push(sources[source]);
+      var status = document.getElementById('status-' + source);
+      if (status) status.textContent = 'CONNECTED';
+    });
+    
+    document.querySelectorAll('.source-toggle:not(:checked)').forEach(function(el) {
+      var source = el.getAttribute('data-source');
+      var status = document.getElementById('status-' + source);
+      if (status) status.textContent = 'NOT CONNECTED';
+    });
+    
+    var fullRequest = baseRequest + additions.join("");
+    document.getElementById('request-text').textContent = fullRequest;
+  };
+  
+  window.resetSources = function() {
+    document.querySelectorAll('.source-toggle').forEach(function(el) {
+      el.checked = false;
+    });
+    updateRequest();
+  };
 })();
 </script>
 </body>
