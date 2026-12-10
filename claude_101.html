@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Claude 101 Notes</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="progress.css">
+<style>
+:root{
+  --bg:#faf9f5; --panel:#ffffff; --ink:#1f1e1d; --muted:#6b6963; --line:#e7e4dc;
+  --accent:#c15f3c; --accent-soft:#f6e6de; --code-bg:#f1efe8; --ok:#3b7a57;
+  --side:#f3f1ea; --shadow:0 1px 2px rgba(0,0,0,.05); --topbar-h:57px;
+}
+:root[data-theme="dark"]{
+  --bg:#1b1a18; --panel:#242321; --ink:#ece9e1; --muted:#a29e94; --line:#38362f;
+  --accent:#e08a67; --accent-soft:#3a2a22; --code-bg:#2d2b27; --ok:#6fbf8f;
+  --side:#201f1d; --shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);overflow-wrap:break-word;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--code-bg);padding:.12em .38em;border-radius:5px}
+kbd{font-family:ui-monospace,Menlo,monospace;font-size:.85em;background:var(--panel);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:.05em .4em}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;height:var(--topbar-h);padding:0 20px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.brand span{color:var(--accent)}
+.search{flex:1;min-width:0;max-width:460px;position:relative}
+.search input{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px}
+.search input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.menu-btn{display:none}
+
+/* layout */
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);max-width:1280px;margin:0 auto}
+nav.side{position:sticky;top:var(--topbar-h);align-self:start;height:calc(100vh - var(--topbar-h));height:calc(100dvh - var(--topbar-h));overflow:auto;overscroll-behavior:contain;padding:20px 14px 40px;background:var(--side);border-right:1px solid var(--line)}
+.progress{margin:0 6px 16px}
+.progress .bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+.progress .bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.progress small{color:var(--muted);font-size:12.5px}
+.group{margin:16px 6px 4px;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+nav.side a{display:flex;gap:8px;align-items:baseline;padding:6px 8px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:14.5px}
+nav.side a:hover{background:var(--accent-soft)}
+nav.side a.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav.side a .n{color:var(--muted);font-variant-numeric:tabular-nums;min-width:1.5em}
+nav.side a.done .n::after{content:"✓";color:var(--ok);margin-left:2px}
+nav.side a.hidden{display:none}
+
+main{padding:36px 40px 120px;min-width:0}
+.hero{margin-bottom:28px}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0 0 10px;letter-spacing:-.02em}
+.hero p{color:var(--muted);margin:0;max-width:62ch;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:600}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin:0 0 22px;box-shadow:var(--shadow)}
+.card header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:6px}
+.card .tag{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.card .time{font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:1px 9px}
+.card h2{font-size:26px;line-height:1.2;margin:2px 0 12px;letter-spacing:-.015em;flex-basis:100%}
+.card h3{font-size:17px;margin:22px 0 8px}
+.card p{margin:0 0 12px}
+.card ul,.card ol{margin:0 0 14px;padding-left:22px}
+.card li{margin:4px 0}
+.card li::marker{color:var(--accent)}
+.done-row{margin-left:auto}
+.done-row label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.done-row input{accent-color:var(--ok);width:16px;height:16px}
+
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:12px 16px;margin:16px 0}
+.callout b:first-child{color:var(--accent)}
+.callout.try{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.callout.try b:first-child{color:var(--ok)}
+.recap{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line);color:var(--muted);font-size:15px}
+.recap b{color:var(--ink)}
+
+.tbl{overflow-x:auto;margin:10px 0 16px;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td code{word-break:break-word}
+th,td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--code-bg);font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+
+pre{position:relative;background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:38px 16px 14px;overflow:auto;font-size:13.5px;line-height:1.55;margin:10px 0 16px}
+pre code{background:none;padding:0;font-size:inherit}
+.copy{position:absolute;top:8px;right:8px;font-size:12px;padding:3px 9px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy:hover{color:var(--accent);border-color:var(--accent)}
+
+/* flow diagram */
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 6px}
+.flow .step{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:12px;padding:10px 16px;font-weight:600;text-align:center;min-width:110px}
+.flow .step small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.flow .arrow{color:var(--muted);font-size:20px}
+.loop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 4px}
+.loop .step{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:600;font-size:14.5px}
+.loop .arrow{color:var(--muted)}
+.note{color:var(--muted);font-size:13.5px;margin:2px 0 12px}
+
+.empty{display:none;text-align:center;color:var(--muted);padding:60px 0}
+.src a{display:block;padding:3px 0}
+.hide-sm{display:inline}
+.scrim{display:none;position:fixed;inset:var(--topbar-h) 0 0 0;background:rgba(0,0,0,.4);z-index:25}
+footer{color:var(--muted);font-size:13px;margin-top:30px}
+
+@media (min-width:1500px){
+  .layout{max-width:1480px;grid-template-columns:310px minmax(0,1fr)}
+  main{padding:44px 64px 140px}
+  body{font-size:17px}
+}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  nav.side{position:fixed;top:var(--topbar-h);left:0;bottom:0;width:min(300px,86vw);height:auto;z-index:30;transform:translateX(-100%);transition:transform .2s;padding-left:max(14px,env(safe-area-inset-left))}
+  nav.side.open{transform:none;box-shadow:6px 0 30px rgba(0,0,0,.18)}
+  nav.side.open ~ .scrim, .scrim.show{display:block}
+  nav.side a{padding:10px 8px}
+  .menu-btn{display:inline-block}
+  .topbar{padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));gap:8px}
+  .spacer{display:none}
+  .search{max-width:none}
+  main{padding:24px max(16px,env(safe-area-inset-right)) 100px max(16px,env(safe-area-inset-left))}
+  .card{padding:20px 18px}
+}
+@media (max-width:560px){
+  body{font-size:15.5px}
+  .hide-sm{display:none}
+  .hero p{font-size:16px}
+  .card{padding:18px 14px;border-radius:14px;margin-bottom:16px}
+  .card h2{font-size:22px}
+  .card h3{font-size:16px}
+  .card ul,.card ol{padding-left:20px}
+  th,td{padding:8px 10px}
+  table{font-size:13.5px}
+  pre{font-size:12.5px;padding-left:12px;padding-right:12px}
+  .callout{padding:10px 12px}
+  .flow,.loop{flex-direction:column;align-items:stretch}
+  .flow .arrow,.loop .arrow{transform:rotate(90deg);align-self:center;line-height:1}
+  .flow .step,.loop .step{min-width:0}
+}
+@media (max-width:420px){
+  .brand{display:none}
+  .btn{padding:7px 10px}
+}
+@media print{
+  .topbar,nav.side,.copy,.done-row{display:none!important}
+  .layout{display:block}
+  .card{break-inside:avoid;box-shadow:none}
+}
+
+/* video */
+figure.video{margin:14px 0 18px;padding:0}
+.vwrap{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.vwrap img,.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.vplay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.55));cursor:pointer;padding:0}
+.vplay span.btn-ring{width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(0,0,0,.35);transition:transform .15s}
+.vplay:hover span.btn-ring{transform:scale(1.07)}
+.vplay svg{width:28px;height:28px;margin-left:4px;fill:#c15f3c}
+.vplay:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.vcap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;margin-top:8px;font-size:13.5px;color:var(--muted)}
+.vcap b{color:var(--ink);font-weight:600}
+/* grids */
+.grid3,.grid4{display:grid;gap:12px;margin:10px 0 16px}
+.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.d{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);border-radius:12px;padding:14px 16px}
+.d b{display:block;color:var(--accent);margin-bottom:4px}
+.d span{font-size:14.5px;color:var(--ink)}
+@media (max-width:900px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.grid3,.grid4{grid-template-columns:1fr}}
+/* self-check */
+details.check{border:1px solid var(--line);border-radius:12px;padding:0 16px;margin:18px 0 6px;background:var(--code-bg)}
+details.check summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--accent)}
+details.check p{margin:0 0 12px}
+.card .time{white-space:nowrap}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 16px}@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+.card h4{margin:16px 0 6px;font-size:15.5px}
+</style>
+<link rel="stylesheet" href="examples.css">
+<link rel="stylesheet" href="claude_code_101.css">
+<style>
+.layout { max-width: none; }
+.hero h1, .card h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
+.hero h1 { line-height: 1.02; letter-spacing: -.035em; }
+.page-nav { display: flex; justify-content: space-between; gap: 14px; }
+.page-nav[hidden] { display: none; }
+.page-nav a:last-child { margin-left: auto; text-align: right; }
+.search-results a { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); text-decoration: none; font-weight: 600; }
+.search-results a:last-child { border-bottom: 0; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="btn menu-btn" id="menuBtn" aria-label="Open lesson list" aria-controls="side" aria-expanded="false">☰</button>
+  <a class="btn library-link" href="index.html" aria-label="Back to library">← <span>Library</span></a>
+  <div class="brand"><span class="brand-mark" aria-hidden="true">✳</span><span class="brand-name">Claude 101 <small>FIELD NOTES</small></span></div>
+  <div class="search">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search notes" aria-label="Search notes" title="Press / to focus" autocomplete="off">
+  </div>
+  <div class="spacer"></div>
+  <button class="btn" id="themeBtn">Dark</button>
+</div>
+
+<div class="layout">
+<nav class="side" id="side" aria-label="Course lessons">
+  <div class="progress">
+    <strong>Your learning path</strong>
+    <div class="bar"><i id="bar"></i></div>
+    <small id="barText">0 of 13 lessons done</small>
+  </div>
+  <a href="#overview" data-sec="overview"><span class="n">★</span>Course map</a>
+  <div class="group">Meet Claude</div>
+  <a href="#l1" data-sec="l1"><span class="n">1</span>What is Claude?</a>
+  <a href="#l2" data-sec="l2"><span class="n">2</span>Your first conversation</a>
+  <a href="#l3" data-sec="l3"><span class="n">3</span>Getting better results</a>
+  <a href="#l4" data-sec="l4"><span class="n">4</span>Chat, Cowork, Code</a>
+  <div class="group">Organizing your work</div>
+  <a href="#l5" data-sec="l5"><span class="n">5</span>Projects</a>
+  <a href="#l6" data-sec="l6"><span class="n">6</span>Artifacts</a>
+  <a href="#l7" data-sec="l7"><span class="n">7</span>Skills</a>
+  <div class="group">Expanding reach</div>
+  <a href="#l8" data-sec="l8"><span class="n">8</span>Connectors</a>
+  <a href="#l9" data-sec="l9"><span class="n">9</span>Enterprise search</a>
+  <a href="#l10" data-sec="l10"><span class="n">10</span>Research</a>
+  <div class="group">Putting it together</div>
+  <a href="#l11" data-sec="l11"><span class="n">11</span>Use cases by role</a>
+  <a href="#l12" data-sec="l12"><span class="n">12</span>Other ways to work</a>
+  <a href="#l13" data-sec="l13"><span class="n">13</span>What's next?</a>
+  <div class="group">Quick reference</div>
+  <a href="#cheatsheet" data-sec="cheatsheet"><span class="n">⌘</span>Cheat sheet</a>
+  <a href="#sources" data-sec="sources"><span class="n">↗</span>Sources</a>
+</nav>
+<div class="scrim" id="scrim"></div>
+
+<main id="main">
+<div id="learner-profile"></div>
+<section class="hero" id="top">
+  <div class="hero-copy">
+    <p class="eyebrow"><span aria-hidden="true">✳</span> A FIELD GUIDE TO WORKING WITH CLAUDE</p>
+    <h1>Start a conversation.<br><em>Discover what's possible.</em></h1>
+    <p class="hero-subtitle">Claude 101: Course Notes</p>
+    <p>Explore practical ways to work with Claude, from your first prompt to projects, research, and connected tools.</p>
+    <div class="hero-actions">
+      <a class="hero-button" href="#l1">Start exploring <span aria-hidden="true">↗</span></a>
+      <a class="hero-text-link" href="#l5">Explore projects <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="hero-meta"><span>13 lessons</span><span>~2.5 hours</span><span>Notes as of Dec 2026</span></div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+    <div class="orbit-core"><span>MEET</span><strong>Claude</strong><span>101</span></div>
+    <span class="orbit-label orbit-explore">01 / CONVERSE</span>
+    <span class="orbit-label orbit-plan">02 / ORGANIZE</span>
+    <span class="orbit-label orbit-code">03 / CONNECT</span>
+    <span class="orbit-label orbit-commit">04 / CREATE</span>
+    <span class="orbit-spark spark-one">✳</span><span class="orbit-spark spark-two">✦</span>
+  </div>
+</section>
+
+<div class="card search-results" id="search-results" hidden></div>
+<div class="empty" id="empty">No sections match your search.</div>
+
+<!-- OVERVIEW -->
+<article class="card" id="overview">
+  <header><span class="tag">Overview</span></header>
+  <h2>Course map</h2>
+  <p>Claude 101 is a starter course for bringing Claude into everyday work. It has four modules, a quiz and a shareable completion badge. The course page lists no instructors.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Lesson</th><th>Module</th><th>Time</th><th>Core idea</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><a href="#l1">What is Claude?</a></td><td>Meet Claude</td><td>15 min</td><td>A thinking partner, not just a chatbot</td></tr>
+      <tr><td>2</td><td><a href="#l2">Your first conversation</a></td><td>Meet Claude</td><td>15 min</td><td>Stage, task, rules; iterate</td></tr>
+      <tr><td>3</td><td><a href="#l3">Getting better results</a></td><td>Meet Claude</td><td>10 min</td><td>Troubleshoot, iterate, 4Ds, evals</td></tr>
+      <tr><td>4</td><td><a href="#l4">Working on your desktop</a></td><td>Meet Claude</td><td>10 min</td><td>Chat, Cowork, Code: pick the shape of the task</td></tr>
+      <tr><td>5</td><td><a href="#l5">Introduction to projects</a></td><td>Organizing</td><td>15 min</td><td>Persistent knowledge and instructions</td></tr>
+      <tr><td>6</td><td><a href="#l6">Creating with artifacts</a></td><td>Organizing</td><td>10 min</td><td>Designs, decks, docs you can edit and share</td></tr>
+      <tr><td>7</td><td><a href="#l7">Working with skills</a></td><td>Organizing</td><td>15 min</td><td>Reusable how-to instructions</td></tr>
+      <tr><td>8</td><td><a href="#l8">Connecting your tools</a></td><td>Expanding reach</td><td>15 min</td><td>Connectors and MCP</td></tr>
+      <tr><td>9</td><td><a href="#l9">Enterprise search</a></td><td>Expanding reach</td><td>15 min</td><td>"Ask your org" across company tools</td></tr>
+      <tr><td>10</td><td><a href="#l10">Research for deep dives</a></td><td>Expanding reach</td><td>10 min</td><td>Multi-step, cited investigations</td></tr>
+      <tr><td>11</td><td><a href="#l11">Use cases by role</a></td><td>Putting it together</td><td>12 min</td><td>Sales, marketing, finance, HR, legal, research</td></tr>
+      <tr><td>12</td><td><a href="#l12">Other ways to work with Claude</a></td><td>Putting it together</td><td>15 min</td><td>Code, Tag, Design, M365, Chrome</td></tr>
+      <tr><td>13</td><td><a href="#l13">What's next?</a></td><td>Conclusion</td><td>2 min</td><td>Recap and resources</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><b>How to use these notes.</b> Read a lesson's notes, try its "Put it into practice" task in Claude, then tick "Done". Open a lesson's "Details" and "Self-check" sections when you want depth or want to test yourself. The Academy pages change often (the lessons themselves note interface updates), so check the live lesson if a menu looks different.</div>
+</article>
+
+<!-- ============ MODULE 1 ============ -->
+
+<!-- LESSON 1 -->
+<article class="card lesson" id="l1" data-n="1">
+  <header><span class="tag">Lesson 1</span><span class="time">15 min</span><span class="time">Meet Claude</span>
+    <span class="done-row"><label><input type="checkbox" data-done="1"> Done</label></span>
+    <h2>What is Claude?</h2></header>
+
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Explain what Claude is and the principles that guide its design.</li>
+    <li>Describe Claude's core capabilities and how it differs from a simple chatbot.</li>
+    <li>Identify the ways to access Claude (web, desktop and mobile).</li>
+  </ul>
+
+  <h3>Course roadmap</h3>
+  <ol>
+    <li><b>Meet Claude:</b> what Claude is, how to talk to it, how to get strong results.</li>
+    <li><b>Organizing your work and knowledge:</b> Projects and Skills for structure and reusable knowledge; where artifacts live.</li>
+    <li><b>Expanding Claude's reach:</b> Connectors, Enterprise Search and Research bring your tools and the web into conversations.</li>
+    <li><b>Putting it all together:</b> Claude across roles, and other places to work with it.</li>
+    <li><b>Conclusion and badge.</b></li>
+  </ol>
+
+  <h3>Key takeaways</h3>
+  <div class="grid2">
+    <div class="d"><b>An AI assistant for life and work</b><span>Guided by principles meant to avoid toxic or discriminatory output and to avoid helping with illegal or unethical activity. This approach is called <b>Constitutional AI</b>: it aims to align Claude with human values and keep its operation transparent.</span></div>
+    <div class="d"><b>More than a chatbot</b><span>Summarization, search, creative and collaborative writing, Q&amp;A and coding. Meant for complex problems and difficult situations, not just simple questions.</span></div>
+    <div class="d"><b>Steerable and collaborative</b><span>Takes direction on personality, tone and behavior. Customers report it is less likely to produce harmful outputs, easier to talk to and easier to steer.</span></div>
+    <div class="d"><b>Available wherever you work</b><span>Free, Pro, Max, Ultra, Team and Enterprise plans. Signed in, conversations, projects, memory and preferences sync across web, desktop and mobile.</span></div>
+  </div>
+
+  <h3>Core capabilities</h3>
+  <p>Claude can both <b>automate</b> and <b>augment</b> work.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Strength</th><th>What it covers</th></tr></thead>
+    <tbody>
+      <tr><td><b>Writing and content creation</b></td><td>Social posts, professional emails and reports; iterate on structure, clarity and voice</td></tr>
+      <tr><td><b>Research and analysis</b></td><td>Explore angles, compile findings, analyze data; process uploaded documents using a large context window</td></tr>
+      <tr><td><b>Coding assistance</b></td><td>Described as one of its greatest strengths: write, debug and explain code in many languages</td></tr>
+      <tr><td><b>Problem-solving and reasoning</b></td><td>Complex cognitive tasks, math, strategic analysis; can answer quickly or reason step by step first (<b>Thinking</b>)</td></tr>
+      <tr><td><b>Learning new things</b></td><td>Adapts to your style and pace; you can ask it to guide your reasoning instead of handing over answers, which builds critical thinking</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><b>Context window.</b> 200K+ tokens (about 500 pages or more), with up to 1M tokens on Pro, Max, Ultra, Team and Enterprise plans when using supported models.</div>
+  <p>The lesson points to the <b>use-case gallery</b> for function-specific ideas and to the separate <b>AI Capabilities</b> course for what AI can and cannot do.</p>
+
+  <h3>Ways to access Claude</h3>
+  <p>Same underlying intelligence, different interfaces suited to different tasks.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Interface</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><b>Claude.ai</b> (plus mobile and desktop apps)</td><td>Primary interface: questions, brainstorming, documents, writing, research, analysis, file creation. The focus of this course</td></tr>
+      <tr><td><b>Claude Code</b></td><td>Agentic coding tool for developers: edits files, runs commands, creates commits; can also manipulate files on a desktop</td></tr>
+      <tr><td><b>Claude Tag</b></td><td>Claude in Slack: use from the assistant header or tag it in threads; once connected it can search channels, DMs and shared files for context</td></tr>
+      <tr><td><b>Claude Design</b></td><td>Turns ideas into interactive prototypes from a description, sketch or screenshot; at claude.ai/design or inside any conversation</td></tr>
+      <tr><td><b>Claude for Microsoft 365</b></td><td>Sidebar in Excel, PowerPoint, Word and Outlook; carries context between apps</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Put it into practice</h3>
+  <div class="callout try"><b>Reflect.</b> What tasks in your current work could benefit from Claude as a thinking partner? Review your calendar and pick a few tasks Claude could support. Once your calendar is connected, you can ask Claude to do this for you (connectors come in Lesson 8).</div>
+
+  <details class="check"><summary>Self-check</summary>
+    <p><b>Q: What is Constitutional AI?</b><br>The approach of guiding Claude with principles that steer it away from harmful, discriminatory or illegal output, aligning it with human values and keeping its operation transparent.</p>
+    <p><b>Q: What does "Thinking" mean?</b><br>Claude's ability to reason step by step before responding, instead of answering immediately.</p>
+    <p><b>Q: Which interface is aimed at developers working in a codebase?</b><br>Claude Code.</p>
+  </details>
+  <p class="recap"><b>Next:</b> Lesson 2 walks through the interface and how to write a strong first prompt. <a href="https://academy.claude.com/courses/claude-101/what-is-claude" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+</article>
+
+<!-- LESSON 2 -->
+<article class="card lesson" id="l2" data-n="2">
+  <header><span class="tag">Lesson 2</span><span class="time">15 min</span><span class="time">Meet Claude</span>
+    <span class="done-row"><label><input type="checkbox" data-done="2"> Done</label></span>
+    <h2>Your first conversation with Claude</h2></header>
+
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Start a new conversation and navigate the interface.</li>
+    <li>Write effective prompts using clear, specific language.</li>
+    <li>Upload files and images to give Claude more context.</li>
+    <li>Use follow-up messages to iterate and refine responses.</li>
+  </ul>
+
+  <h3>The framing</h3>
+  <p>Claude is a collaborator that amplifies your abilities: <b>Claude supplies the intelligence; you supply the context and expertise.</b> Talk to it as you would a coworker: naturally, concisely and conversationally.</p>
+
+  <h3>Tour of the interface (from the video, "Getting started with Claude.ai")</h3>
+  <ul>
+    <li><b>Sidebar:</b> icons to start new chats or return to old ones. <b>Projects</b> keep conversations organized with persistent context and custom instructions. <b>Artifacts</b> turn ideas into shareable apps, tools or content.</li>
+    <li><b>Message box:</b> where you type; uploads, search and tools sit alongside it.</li>
+    <li><b>Search and tools menu:</b> tools such as web search and connected data sources (e.g. Google Drive) let Claude pull in more information as needed.</li>
+    <li><b>Model selector:</b> the model name appears under the text input; clicking it lets you choose a model, and doing so starts a new chat.</li>
+  </ul>
+  <div class="tbl"><table>
+    <thead><tr><th>Model</th><th>Use it for</th></tr></thead>
+    <tbody>
+      <tr><td><b>Opus</b></td><td>The most complex tasks, such as multi-step financial analysis</td></tr>
+      <tr><td><b>Sonnet</b></td><td>Recommended default; balances capability and cost</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><b>Extended thinking:</b> useful for complex analysis but slower; leave it off for simple tasks.</li>
+    <li><b>Research:</b> multi-angle investigations that produce cited reports over roughly 5 to 45 minutes (Lesson 10).</li>
+  </ul>
+  <div class="callout"><b>Interface changes noted in the video (Dec 2025 update).</b> The "Use style" menu was removed. Most search and tools options now sit under the <b>+</b> button in the message box (some accounts list connectors under <b>Plugins</b>). There is no web-search switch: Claude searches when helpful, and on Team and Enterprise an Owner must enable web search first. To adjust thinking, click the model name, then <b>Effort</b>; newer models always think, so choose lower effort for faster answers, and some older models have a Thinking or Extended switch. The model list has changed, not all models are on every plan, and you can switch models mid-chat.</div>
+
+  <h3>The three-part prompt</h3>
+  <div class="grid3">
+    <div class="d"><b>1. Set the stage</b><span>Your role, objectives and relevant work context.</span></div>
+    <div class="d"><b>2. Define the task</b><span>What you want Claude to do: write, analyze, build, and so on.</span></div>
+    <div class="d"><b>3. Specify the rules</b><span>Style, tone, format and any examples to attach.</span></div>
+  </div>
+  <p><b>Worked example from the lesson.</b> A marketing lead preparing an investor pitch deck for an indie streaming startup:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Part</th><th>In the example</th></tr></thead>
+    <tbody>
+      <tr><td><b>Stage</b></td><td>Marketing lead preparing an investor pitch deck for an indie streaming startup</td></tr>
+      <tr><td><b>Task</b></td><td>Research the independent film streaming market: trends, competitor positioning, growth opportunities</td></tr>
+      <tr><td><b>Rules</b></td><td>Current web research with citations; a professional report of up to five pages with an executive summary, market analysis, competitive landscape and growth opportunities</td></tr>
+    </tbody>
+  </table></div>
+  <pre><button class="copy">Copy</button><code>I'm a marketing lead preparing an investor pitch deck for an indie streaming startup.
+Research the independent film streaming market: trends, competitor positioning and growth opportunities.
+Use current web research with citations, and write it as a professional report of up to five pages with an executive summary, market analysis, competitive landscape and growth opportunities.</code></pre>
+  <p class="note">The prompt above is my wording of the lesson's example, for practice.</p>
+  <p><b>Going deeper:</b> this framework is adapted from the <b>4D Framework for AI Fluency</b> by Professors Rick Dakan and Joseph Feller (Delegation, Description, Discernment, Diligence). The lesson links the free AI Fluency course.</p>
+
+  <h3>Adding context with uploads</h3>
+  <ul>
+    <li>Claude analyzes text and visuals (images, charts, graphics) in PDFs and other documents.</li>
+    <li><b>Supported types include:</b> PDF, DOCX, CSV, TXT, PNG and JPEG. Claude parses the file automatically and it appears as an attachment in the chat.</li>
+    <li><b>Example uses:</b> summarize a document; describe or analyze an image; identify trends in a spreadsheet; explain code or find bugs.</li>
+  </ul>
+  <div class="callout"><b>Pro tip: persistent preferences.</b> Open <b>Settings</b> from your name or initials in the lower-left corner and search for <b>Instructions</b>. These apply to every conversation. On a phone browser the menu is at the top left, and you use the <b>Your Claude</b> tab (<b>Account</b> in the older layout).</div>
+
+  <h3>Iterating on responses</h3>
+  <ul>
+    <li><b>Ask follow-ups</b> for detail, a new angle or clarification: "Can you expand on the second point?"</li>
+    <li><b>Give feedback</b> on what works: "This is good, but the tone is too formal. Can you make it more conversational?"</li>
+    <li><b>Redirect or restart</b> when Claude goes off track; a new chat fully refreshes the context.</li>
+    <li><b>Pro tip:</b> click the pencil icon on any of your messages to edit and resubmit it.</li>
+  </ul>
+
+  <h3>Personalizing Claude</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Feature</th><th>What it does and how to manage it</th></tr></thead>
+    <tbody>
+      <tr><td><b>Memory</b></td><td>Automatically saves key context (role, preferences, past decisions, working style) so you do not repeat yourself. Manage it in Settings by searching "Memory" (on a phone browser, under Your Claude or Memory). The switch is <b>Generate memory from chats</b>. It syncs across devices. On Free, Pro, Max and Ultra, confirm it is on if you want it; on Team and Enterprise the default depends on your organization</td></tr>
+      <tr><td><b>Skills</b></td><td>Reusable instruction sets that teach Claude specific tasks and workflows (writing preferences, output formats, processes). Applied automatically when relevant. Covered in Lesson 7</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Put it into practice</h3>
+  <div class="callout try"><b>Try it now.</b> Prompt Claude with a real question or task. Use the three-part structure, then send one follow-up to refine the answer. The lesson suggests the use-case gallery for ideas.</div>
+
+  <details class="check"><summary>Self-check</summary>
+    <p><b>Q: Name the three parts of an effective prompt.</b><br>Set the stage, define the task, specify the rules.</p>
+    <p><b>Q: What happens if you change the model in the selector?</b><br>It starts a new chat.</p>
+    <p><b>Q: How do you edit a message you already sent?</b><br>Click the pencil icon on it, edit and resubmit.</p>
+    <p><b>Q: What is the switch for memory called?</b><br>Generate memory from chats.</p>
+  </details>
+  <p class="recap"><b>Next:</b> Lesson 3 fixes the common problems you will hit. <a href="https://academy.claude.com/courses/claude-101/your-first-conversation-with-claude" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+</article>
+
+<!-- LESSON 3 -->
+<article class="card lesson" id="l3" data-n="3">
+  <header><span class="tag">Lesson 3</span><span class="time">10 min</span><span class="time">Meet Claude</span>
+    <span class="done-row"><label><input type="checkbox" data-done="3"> Done</label></span>
+    <h2>Getting better results</h2></header>
+
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Recognize common challenges when starting with AI and troubleshoot them.</li>
+    <li>Define AI Fluency and find resources for working with AI more fluently.</li>
+    <li>Explain how to set up evals to see how Claude performs on your own workflows.</li>
+  </ul>
+
+  <h3>1. Common challenges and how to fix them</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Challenge</th><th>Likely cause</th><th>What to try</th></tr></thead>
+    <tbody>
+      <tr><td><b>Response is too generic</b></td><td>The prompt lacks context about your situation</td><td>Add details about the audience, your role and constraints</td></tr>
+      <tr><td><b>Too long or too short</b></td><td>Claude is guessing the right length</td><td>State length explicitly: a paragraph count, a word limit, or "length doesn't matter"</td></tr>
+      <tr><td><b>Format is wrong</b></td><td>Claude got the content but not the presentation</td><td>Show an example of the format, or describe the structure (e.g. bullets with bold headers)</td></tr>
+      <tr><td><b>Confident but wrong information</b></td><td>Claude can produce plausible errors, especially on niche or specific facts</td><td>Verify key facts independently; ask for sources or confidence levels; use web search for current information</td></tr>
+      <tr><td><b>Tone is off</b></td><td>The default tone is helpful and professional</td><td>Describe the tone in plain language, or provide a writing sample in the style you want</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>Generic vs. specific, the lesson's example.</b> "Write an email about the project delay" is weak. The stronger version names the client, the two-week delay, the fact that delays have repeated, and the tone you want.</p>
+  <pre><button class="copy">Copy</button><code>Write an email to [client name] about a two-week delay on [project]. This is the second delay, so acknowledge that directly, take responsibility, give the new date, and keep the tone warm but professional.</code></pre>
+  <p class="note">Illustrative prompt built from the lesson's example; fill the brackets with your details.</p>
+
+  <h3>2. The iteration mindset</h3>
+  <ul>
+    <li>Treat first drafts as starting points, and refine them.</li>
+    <li><b>Give specific feedback.</b> "Cut the first two paragraphs and make the conclusion more action-oriented" beats "Make it shorter."</li>
+    <li><b>Start a new chat</b> with a clearer prompt when a conversation has drifted; it can be faster than redirecting.</li>
+  </ul>
+
+  <h3>3. What is AI Fluency?</h3>
+  <p>The <b>judgment to collaborate well with AI across situations</b>, not just knowing where the buttons are. The lesson introduces the <b>4D Framework</b>, developed by Professor Rick Dakan (Ringling College of Art and Design) and Professor Joseph Feller (University College Cork).</p>
+  <div class="grid4">
+    <div class="d"><b>Delegation</b><span>Deciding which work goes to humans, which to AI, and how to divide it.</span></div>
+    <div class="d"><b>Description</b><span>Communicating clearly with AI: defining outputs and specifying desired behaviors.</span></div>
+    <div class="d"><b>Discernment</b><span>Critically evaluating AI outputs, processes and interactions for quality, accuracy and appropriateness.</span></div>
+    <div class="d"><b>Diligence</b><span>Using AI responsibly and ethically, staying transparent, and taking accountability for AI-assisted work.</span></div>
+  </div>
+  <div class="callout"><b>Connecting back to Lesson 2.</b> The three-part prompt (stage, task, rules) maps to <b>Description</b>. The troubleshooting techniques above map to <b>Discernment</b> and <b>Diligence</b>. The free <a href="https://academy.claude.com/courses/ai-fluency-framework-foundations" target="_blank" rel="noopener">AI Fluency course</a> goes deeper.</div>
+
+  <h3>4. Evaluating Claude for your workflows (evals)</h3>
+  <p><b>Evals</b> are systematic tests of how well Claude performs on the tasks that matter to you. They help you find where Claude adds the most value, find tasks that need more context or examples, and build confidence for recurring tasks.</p>
+  <ol>
+    <li><b>Gather examples:</b> collect 5 to 10 examples of a task you do regularly.</li>
+    <li><b>Create test prompts:</b> write prompts that would produce similar outputs, including the context you would normally have.</li>
+    <li><b>Compare outputs:</b> does Claude capture the key information, use the right tone and style, and what is missing?</li>
+    <li><b>Refine:</b> adjust prompts, add examples of good output, or mark where human review is essential.</li>
+  </ol>
+
+  <h3>5. Example: using Claude for data analysis</h3>
+  <p class="note">This section includes an embedded video, taken from the Academy's "AI Fluency for nonprofits" course. No public video link is on the page.</p>
+  <p><b>Core idea:</b> test AI on a <b>past analysis whose answers you already know</b> before trusting it with new data. This is the <b>delegation diligence loop</b>.</p>
+  <p><b>Case study: Rio, program director at Valley Veterans Services.</b> Each quarter he manually analyzes attendance against employment outcomes (participation rates, monthly trends, whether attendance predicts job placement), which takes hours.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Step in the story</th><th>What happened</th><th>What Rio learned</th></tr></thead>
+    <tbody>
+      <tr><td>Setup</td><td>Used last quarter's raw data, whose results he already knew, and gave Claude a detailed first prompt</td><td>Checks each response against known results</td></tr>
+      <tr><td>First attempt</td><td>Claude found the attendance-employment correlation but missed the housing assistance program type. Rio asked it to account for program type, and it corrected itself</td><td>Future prompts must specify program type</td></tr>
+      <tr><td>Enrollment timing</td><td>Asked to analyze by enrollment date, Claude could infer enrollment information but did not have the data</td><td>Cohort analysis requires enrollment dates in the dataset</td></tr>
+      <tr><td>Outcome</td><td>With the right description Claude reproduced his manual analysis</td><td>He now has a tested approach and a list of required inputs</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>The framework from the case:</b></p>
+  <ol>
+    <li>Identify a specific, recurring analytical task.</li>
+    <li>Find past data where you already have the correct answers.</li>
+    <li>Have AI reproduce the analysis, and evaluate <i>what</i> it produced, <i>how</i> it approached the task and <i>how</i> it communicated findings.</li>
+    <li>Identify gaps, refine and retest.</li>
+    <li>If AI cannot reach reliable results after several refinements, decide <b>not</b> to delegate that task.</li>
+  </ol>
+  <ul>
+    <li><b>If you are less comfortable with data:</b> ask Claude to help design a solution (Excel formulas, data cleanup) as you would ask a data analyst, and ask for explanations so you understand the output.</li>
+    <li><b>Key reminder:</b> validation builds confidence but does not remove your responsibility to check results and be transparent about AI's role.</li>
+    <li><b>Applies to:</b> donor analysis, budget forecasting, survey synthesis, outcome tracking and similar tasks.</li>
+  </ul>
+
+  <h3>Put it into practice</h3>
+  <div class="callout try"><b>Exercise.</b> Find a dataset you have analyzed manually. Prompt Claude to repeat the analysis, compare the results to yours, and refine your prompt.</div>
+
+  <h3>Reflection</h3>
+  <ul>
+    <li>Which common challenges have you encountered, and what might you try next time?</li>
+    <li>Where in your work would a simple eval show whether Claude fits a recurring task?</li>
+    <li>How could the 4D Framework shape your collaboration with Claude?</li>
+  </ul>
+
+  <details class="check"><summary>Self-check</summary>
+    <p><b>Q: Claude's answer is too generic. What is the likely cause and fix?</b><br>The prompt lacks context; add audience, your role and constraints.</p>
+    <p><b>Q: Why test AI on past data you already have answers for?</b><br>You can check its output against known results, find gaps and decide whether delegating the task is safe.</p>
+    <p><b>Q: When should you decide not to delegate a task?</b><br>When AI cannot reach reliable results after several refinements.</p>
+    <p><b>Q: A conversation has drifted. What is a good move?</b><br>Start a new chat with a clearer prompt.</p>
+  </details>
+  <p class="recap"><b>Next:</b> Lesson 4 compares Chat, Cowork and Code on desktop. <a href="https://academy.claude.com/courses/claude-101/getting-better-results" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+</article>
+
+<!-- LESSON 4 -->
+<article class="card lesson" id="l4" data-n="4">
+  <header><span class="tag">Lesson 4</span><span class="time">10 min</span><span class="time">Meet Claude</span>
+    <span class="done-row"><label><input type="checkbox" data-done="4"> Done</label></span>
+    <h2>How you'll work with Claude on your desktop</h2></header>
+
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Distinguish the three ways to work with Claude on desktop: turn-by-turn conversation, handing off whole tasks, and building software in a codebase.</li>
+    <li>Recognize which shape a task calls for before starting it.</li>
+    <li>Find where each way of working lives in the desktop app.</li>
+  </ul>
+
+  <div class="callout"><b>The idea.</b> Notice the <i>kind of work first</i>; the tab follows. Turn-by-turn work lives in <b>Chat</b>, hand-offs run in <b>Cowork</b>, and software building happens in the <b>Code</b> tab.</div>
+
+  <h3>The three shapes of work</h3>
+  <div class="grid3">
+    <div class="d"><b>Turn-by-turn (Chat)</b><span>Back-and-forth where you steer and Claude revises. Value comes from the exchange itself.</span></div>
+    <div class="d"><b>Hand-off (Cowork)</b><span>You describe an outcome; Claude plans, executes and returns the result for review.</span></div>
+    <div class="d"><b>Building software (Code tab)</b><span>Claude works in a codebase: reading, writing, testing and running commands. Aimed at developers.</span></div>
+  </div>
+  <p>The first two are where most knowledge workers spend their time.</p>
+
+  <h3>Turn by turn (Chat)</h3>
+  <p><b>Use it when:</b> the answer shapes your next question (brainstorming); you want to stay involved in every turn (drafting, editing); or the task is small enough that a full task setup would be overhead.</p>
+  <ul>
+    <li><b>Unfamiliar dashboard:</b> screenshot it, ask what the metrics mean, then which matter most.</li>
+    <li><b>Presentation prep between meetings:</b> talk through it by voice, get an outline, revise section three, done in four turns.</li>
+    <li><b>Product-launch ideas:</b> ask Claude to gather scattered notes, identify unfinished items, check connected tools for gaps, then work through the gaps together.</li>
+  </ul>
+  <p><b>Chat features on desktop:</b></p>
+  <ul>
+    <li><b>Quick entry:</b> double-tap the Option key on Mac for a compact always-on-top window.</li>
+    <li><b>Screenshots and window sharing:</b> let Claude see what you see (Mac).</li>
+    <li><b>Dictation:</b> speak instead of type (Mac).</li>
+    <li><b>Desktop connectors:</b> link local tools and services.</li>
+  </ul>
+
+  <h3>Handing work off (Cowork)</h3>
+  <p>A newer way of working: delegate the full piece of work and get it back finished.</p>
+  <p><b>Use it when:</b></p>
+  <ul>
+    <li>The task involves several steps you would normally perform in sequence.</li>
+    <li>You need finished files saved to your computer rather than handed back as downloads (standalone decks or docs can also be created as artifacts in any conversation on paid plans; see Lesson 6).</li>
+    <li>The work spans multiple tools (meeting notes, chat threads, spreadsheets).</li>
+    <li>The work should run on a schedule or in the background.</li>
+  </ul>
+  <p><b>Oversight.</b> Claude may ask clarifying questions about scope and format, then shows its plan. You can watch progress, see sources and files as they form, and steer at any point. If set to ask before acting, it pauses for approval on consequential actions such as sending email or sharing files.</p>
+  <p><b>Examples:</b> find what was decided about pricing last quarter across notes, chat and email, then update the Q3 deck; review 50+ project documents and produce a summary memo; set up a Monday scheduled task that checks messages, drafts a status update and preps for the day's meetings.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Cowork feature</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><b>Local folder access</b></td><td>Reads a folder and saves finished work back to it</td></tr>
+      <tr><td><b>Scheduled tasks</b></td><td>Run on your cadence. Cloud-run tasks work even when your computer is asleep or the app is closed; tasks needing local files run only while the app is open</td></tr>
+      <tr><td><b>Subagents</b></td><td>Parallel background workers handle large jobs and return one deliverable</td></tr>
+      <tr><td><b>Projects</b></td><td>Workspaces with their own files, instructions and memory</td></tr>
+      <tr><td><b>Browser use</b></td><td>With Claude in Chrome, navigates websites and gathers data (e.g. competitor pricing)</td></tr>
+      <tr><td><b>Computer use</b></td><td>Clicks, types and opens apps when no connector exists; asks permission per app and respects a blocklist. Research preview on Pro and Max</td></tr>
+      <tr><td><b>Plugins</b></td><td>Role-specific bundles of skills, connectors and agents (sales, finance, legal), under Customize → Plugins</td></tr>
+    </tbody>
+  </table></div>
+  <p>Cowork is available on Pro, Max, Team and Enterprise.</p>
+
+  <h3>Building software (Code tab)</h3>
+  <p>For developers: a full development environment with visual diffs, a built-in terminal and git version tracking for rollbacks. Non-developers can skip it; the lesson points to the <i>Claude Code in Action</i> course.</p>
+  <ul>
+    <li><b>Local:</b> Claude works on a folder on your computer, can use local tools, and can run a dev server you preview in your browser.</li>
+    <li><b>Cloud:</b> connect a GitHub repository; sessions continue after you close the app (good for large refactors or keeping work off your machine).</li>
+    <li>Cowork can also run in the cloud (beta, eligible plans); see the <i>Introduction to Claude Cowork</i> course.</li>
+  </ul>
+  <div class="tbl"><table>
+    <thead><tr><th>Autonomy setting</th><th>Behavior</th></tr></thead>
+    <tbody>
+      <tr><td><b>Manually approve</b></td><td>Claude proposes every change and waits</td></tr>
+      <tr><td><b>Accept edits</b></td><td>Claude applies file edits automatically</td></tr>
+      <tr><td><b>Plan</b></td><td>Claude drafts a plan before changing anything</td></tr>
+    </tbody>
+  </table></div>
+  <p>The Code tab is on Pro, Max, Team and Enterprise. You can run multiple sessions across projects and filter by environment (Local or Cloud) and status.</p>
+
+  <h3>Choosing the right shape</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Task</th><th>Shape</th><th>Where</th></tr></thead>
+    <tbody>
+      <tr><td>Ask, brainstorm, draft, or think something through turn by turn</td><td>Turn-by-turn</td><td>Chat</td></tr>
+      <tr><td>Hand off a multi-step task, span tools, or run on a schedule</td><td>Hand-off</td><td>Cowork</td></tr>
+      <tr><td>Write, test, run and ship code</td><td>Building software</td><td>Code tab</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Reflection</h3>
+  <ol>
+    <li>Review your recent use of Claude. Which requests were turn-by-turn thinking, and which were whole tasks broken into single questions out of habit?</li>
+    <li>Pick the task you most want to offload. If it is multi-step, needs files saved to your computer, or spans tools, it is a hand-off. Write down the <i>outcome</i> you would describe, not the first question you would ask.</li>
+  </ol>
+
+  <details class="check"><summary>Self-check</summary>
+    <p><b>Q: You want finished files saved in a folder on your computer from a multi-step job. Which tab?</b><br>Cowork.</p>
+    <p><b>Q: What is the difference between local and cloud scheduled tasks?</b><br>Cloud-run tasks run even when your computer is asleep or the app is closed; tasks needing local files run only while the app is open.</p>
+    <p><b>Q: Which autonomy setting drafts a plan before changing anything?</b><br>Plan.</p>
+  </details>
+  <p class="recap"><b>Next:</b> Module 2 begins with Projects. <a href="https://academy.claude.com/courses/claude-101/claude-desktop-app-chat-cowork-code" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+</article>
+
+<!-- ============ MODULE 2 ============ -->
+
+<!-- LESSON 5 -->
+<article class="card lesson" id="l5" data-n="5">
+  <header><span class="tag">Lesson 5</span><span class="time">15 min</span><span class="time">Organizing your work</span>
+    <span class="done-row"><label><input type="checkbox" data-done="5"> Done</label></span>
+    <h2>Introduction to projects</h2></header>
+
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Explain what projects are and when to use them.</li>
+    <li>Create a project with a name, description and visibility settings.</li>
+    <li>Add documents and files to a project's knowledge base.</li>
+    <li>Write project instructions that guide Claude's behavior.</li>
+    <li>Share projects with teammates (Team and Enterprise plans).</li>
+  </ul>
+
+  <h3>What projects are</h3>
+  <p>Self-contained workspaces with their own <b>chat histories, knowledge bases, instructions and memory</b>. Project knowledge is considered with every prompt in the project. Use projects for <b>ongoing work</b>, not one-off questions:</p>
+  <ul>
+    <li>Reference materials you use repeatedly (meeting notes, survey results, reports, historical data).</li>
+    <li>Consistent response requirements (formal language, citing sources, following a template).</li>
+    <li>Team workflows where several people need the same foundation.</li>
+  </ul>
+
+  <h3>Creating a project</h3>
+  <h4>Step 1: set up</h4>
+  <ol>
+    <li>Hover over the left sidebar and click <b>Projects</b> (or go to claude.ai/projects).</li>
+    <li>Click <b>+ New Project</b> in the upper right.</li>
+    <li>Name it descriptively ("Q4 Marketing Campaign", "Product Documentation").</li>
+    <li>Add a brief description. Claude does not see it directly; it helps you and teammates understand the purpose.</li>
+    <li>Choose visibility: private, or shared with your organization (Team and Enterprise).</li>
+  </ol>
+  <p>From the project menu you can star, edit details, archive or delete it.</p>
+
+  <h4>Step 2: add instructions</h4>
+  <p>Open the <b>Instructions</b> panel. Good instructions include:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Element</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><b>Context</b></td><td>What you are working on</td></tr>
+      <tr><td><b>Process</b></td><td>Steps to follow, e.g. outline a blog structure before drafting</td></tr>
+      <tr><td><b>Tone and style</b></td><td>Preferred voice; jargon guidance</td></tr>
+      <tr><td><b>Specific requirements</b></td><td>Rules such as always including a call to action</td></tr>
+    </tbody>
+  </table></div>
+  <p>Click <b>Save instructions</b>. They apply to every chat in the project and work alongside your user preferences and styles.</p>
+  <div class="callout"><b>Automation tip.</b> Instructions can automate workflows: "When I upload a meeting transcript, create a structured summary using this template."</div>
+
+  <h4>Step 3: build the knowledge base</h4>
+  <p>Open the files menu on the right of the project page and click <b>+</b>. Supported types include PDF, DOCX, CSV, TXT and HTML; you can also connect Google Drive. Upload:</p>
+  <ul>
+    <li>Reference documents (brand guidelines, style guides, templates).</li>
+    <li>Background materials (research reports, meeting notes, requirements).</li>
+    <li>Examples of work to emulate.</li>
+    <li>Technical documentation or specifications.</li>
+  </ul>
+  <div class="callout"><b>Pro tip.</b> Name files descriptively: "Q4-2024-Brand-Guidelines.pdf" helps Claude more than "document1.pdf".</div>
+
+  <h3>How big knowledge bases work (RAG)</h3>
+  <p>Projects use <b>Retrieval Augmented Generation</b>. When knowledge nears the context window limit, Claude stops loading everything at once. It searches project files and retrieves what is relevant to your question, without you naming the file. A visual indicator shows when RAG is on. The page says this expands capacity by up to 10x while keeping quality.</p>
+  <p><b>Important scope rules:</b> context is <b>not shared across separate chats</b> unless it is in the project knowledge base. Files uploaded during a conversation stay separate from project knowledge.</p>
+
+  <h3>Collaboration (Team and Enterprise)</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Permission</th><th>What it allows</th></tr></thead>
+    <tbody>
+      <tr><td><b>Can view</b></td><td>See contents, access knowledge and chat; no changes. Read-only with discussion rights</td></tr>
+      <tr><td><b>Can edit</b></td><td>Modify instructions, update knowledge, manage members and contribute fully</td></tr>
+      <tr><td><b>Owner</b></td><td>Full control, including who sees the project</td></tr>
+    </tbody>
+  </table></div>
+  <ol>
+    <li>Open the project and click <b>Share project</b> (right of the project name).</li>
+    <li>Add members by name or email, or paste a list of emails for bulk sharing (bulk-shared projects appear in recipients' "Shared with you" section).</li>
+    <li>Or share with "Everyone at [your organization]" to make it discoverable in the Team tab.</li>
+  </ol>
+  <p>Recipients get email notifications and find shared projects in their <b>Shared with me</b> tab. Owners can change permissions or remove access.</p>
+
+  <h3>Example projects</h3>
+  <ul>
+    <li><b>Q4 product launch:</b> specs, competitive analysis, messaging notes.</li>
+    <li><b>Research support:</b> competitive reviews, user research and customer feedback for synthesis.</li>
+    <li><b>Client account hub:</b> brand guidelines, past deliverables, communication history; instructions help match the client's tone.</li>
+    <li><b>Event planning:</b> venue contracts, speaker bios, attendee data for run-of-show documents and reports.</li>
+    <li><b>Job description generator:</b> past descriptions, team charters, headcount requests.</li>
+    <li>From the video: eco-friendly product development, educational course design, personal finance tracking, home renovation planning.</li>
+  </ul>
+
+  <h3>Best practices</h3>
+  <ul>
+    <li><b>Start focused, then expand:</b> begin with one specific use case.</li>
+    <li><b>Keep knowledge current:</b> outdated documents lead to outdated responses.</li>
+    <li><b>Write clear instructions:</b> vague instructions give inconsistent results.</li>
+    <li><b>Name and group documents</b> well; Claude uses filenames and proximity to understand relationships.</li>
+    <li><b>Reference documents by name</b> to focus its search: "Based on our Q3 report, what were the top customer concerns?"</li>
+  </ul>
+
+  <h3>Reflection</h3>
+  <ol>
+    <li>What ongoing work could benefit from a dedicated project with persistent context?</li>
+    <li>What documents will you likely re-upload or re-explain regularly?</li>
+    <li>If you are on a team, which projects would benefit from shared knowledge and instructions?</li>
+  </ol>
+
+  <details class="check"><summary>Self-check</summary>
+    <p><b>Q: Does Claude read the project description?</b><br>No. It is for you and teammates; Claude uses the instructions and knowledge.</p>
+    <p><b>Q: What happens when project knowledge nears the context limit?</b><br>RAG: Claude searches the files and pulls in only the relevant parts.</p>
+    <p><b>Q: Is context shared between separate chats in a project?</b><br>Only what is in the project knowledge base or instructions.</p>
+    <p><b>Q: Which permission lets someone chat but not change anything?</b><br>Can view.</p>
+  </details>
+  <p class="recap"><b>Next:</b> Lesson 6 covers artifacts. Help Center: <a href="https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects" target="_blank" rel="noopener">create and manage projects</a>. <a href="https://academy.claude.com/courses/claude-101/introduction-to-projects" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+</article>
+
+<!-- LESSON 6 -->
+<article class="card lesson" id="l6" data-n="6">
+  <header><span class="tag">Lesson 6</span><span class="time">10 min</span><span class="time">Organizing your work</span>
+    <span class="done-row"><label><input type="checkbox" data-done="6"> Done</label></span>
+    <h2>Creating with artifacts</h2></header>
+
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Explain what artifacts are and where your outputs live.</li>
+    <li>Create designs, decks and living documents as artifacts (on paid plans).</li>
+    <li>Edit an artifact directly, with a comment, or by asking in the conversation.</li>
+    <li>Share an artifact and control who can see and edit it.</li>
+  </ul>
+
+  <h3>What artifacts are</h3>
+  <p>Outputs such as documents, decks, designs, dashboards and prototypes. They appear in a dedicated window next to the conversation, so you see the finished product instead of code or text buried in chat.</p>
+  <ul>
+    <li>Claude typically creates one when the content stands alone and you will edit, reuse or share it. To be sure, say so: "Create this as an artifact."</li>
+    <li><b>Paid plans:</b> artifacts are saved in the <b>Artifacts tab</b>, independent of the conversation. The conversation is where you create; the Artifacts tab is where outputs live.</li>
+    <li><b>Free plan:</b> an artifact stays attached to the conversation that created it.</li>
+  </ul>
+
+  <h3>Designs, decks and living documents</h3>
+  <div class="grid3">
+    <div class="d"><b>Claude Design</b><span>Landing pages, one-pagers, product mockups, interface prototypes. Import your design system so drafts match your brand. Edit on the canvas by dragging, resizing and aligning.</span></div>
+    <div class="d"><b>Claude Slides</b><span>Builds a presentation from notes, reports or conversations: outlines, writes and lays out each slide. Edit any slide, add images, present in Claude. Export to PowerPoint or PDF.</span></div>
+    <div class="d"><b>Claude Docs</b><span>Rich-text pages you and Claude write together; Claude drafts in front of you, asks questions and explains choices in comments. Multiple editors at once, autosave. Export to Google Docs or .docx.</span></div>
+  </div>
+  <p>They work together: turn a doc into a deck or a deck into a one-pager. Charts from connected tools are <b>snapshots, not live feeds</b>; ask Claude to refresh them.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Plan</th><th>Design, Slides, Docs (beta)</th></tr></thead>
+    <tbody>
+      <tr><td><b>Pro and Max</b></td><td>On by default; turn each off in Settings &gt; Capabilities</td></tr>
+      <tr><td><b>Team</b></td><td>On by default; an admin can turn them off</td></tr>
+      <tr><td><b>Enterprise</b></td><td>Off by default; an admin enables them in Organization settings &gt; Artifacts</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Artifacts on every plan</h3>
+  <p>Even on Free, Claude can build dashboards of team numbers, weekly trackers, process flowcharts, interactive pages and working code as artifacts.</p>
+  <div class="callout"><b>Artifacts vs. file creation.</b> Artifacts open and update inside Claude and are shared by link. File creation produces downloadable Word, Excel, PowerPoint and PDF files you open in other apps.</div>
+
+  <h3>Creating your first artifact</h3>
+  <p>Start from any conversation: use the composer's <b>Output</b> menu to choose design, slides or doc, or start from the Artifacts tab and pick a type.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Example prompt</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>"Turn these meeting notes into a five-slide deck for my team meeting"</td><td>Editable, presentable deck</td></tr>
+      <tr><td>"Draft a one-page project brief for the onboarding revamp as a doc I can share with the team"</td><td>Living doc your team edits with you</td></tr>
+      <tr><td>"Design a landing page for a productivity app with a hero section and feature list"</td><td>Design on an editable canvas</td></tr>
+      <tr><td>"Build an interactive dashboard that lets me input monthly expenses and see a breakdown"</td><td>Interactive dashboard (any plan)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Claude draws on files you shared, the conversation so far, project knowledge and connected tools. If you already analyzed something together, the deck builds on that analysis.</p>
+
+  <h3>Working on an artifact: three ways</h3>
+  <ol>
+    <li><b>Edit directly:</b> type into a doc, edit any slide, drag and resize on a canvas. Your edits and Claude's coexist.</li>
+    <li><b>Comment for Claude:</b> comment on an element, slide or passage and Claude changes it there. In a doc, @-mention Claude in a comment and it replies with what it changed and why.</li>
+    <li><b>Just ask:</b> continue the conversation; Claude makes the next pass and shows every change.</li>
+  </ol>
+  <p class="note">Direct editing, commenting and sharing work on desktop or web. On mobile, request an artifact in any conversation and open it full screen in the Artifacts tab.</p>
+
+  <h3>Sharing and exporting</h3>
+  <p>Artifacts are <b>private until shared</b>. For designs, decks and docs you can add people by name or email and set view, comment or edit (docs offer view and edit only), or share a link with your organization. Recipients need a Claude account.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Plan</th><th>Sharing behavior</th></tr></thead>
+    <tbody>
+      <tr><td><b>Pro and Max</b></td><td>Private, or anyone with the link; can publish a design or deck publicly (only the artifact becomes public; the conversation stays private)</td></tr>
+      <tr><td><b>Team and Enterprise</b></td><td>Links stay within your organization by default; "anyone with the link" outside needs an Owner or Primary Owner to enable External sharing in Organization settings &gt; Artifacts</td></tr>
+      <tr><td><b>Free</b></td><td>Copy, download or publish so anyone with the link can view</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Artifact</th><th>Export formats</th></tr></thead>
+    <tbody>
+      <tr><td>Deck</td><td>.pptx or .pdf</td></tr>
+      <tr><td>Design</td><td>.pptx, .pdf or .html</td></tr>
+      <tr><td>Doc</td><td>Google Docs or .docx</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Tips</h3>
+  <ul>
+    <li><b>Ask for the deliverable, not just the content.</b> "Summarize our Q3 results" gives a chat reply; asking for a one-page doc for leadership gives a shareable artifact.</li>
+    <li><b>Be specific:</b> describe inputs, outputs and features (expense categories, a pie chart, an over-budget warning).</li>
+    <li><b>Describe the end user</b> (new employees, the engineering team); it shapes design choices.</li>
+    <li><b>Build on existing work:</b> the strongest artifacts come at the end of a conversation.</li>
+    <li><b>Refresh data when needed:</b> embedded charts do not update automatically.</li>
+  </ul>
+
+  <h3>Reflection</h3>
+  <ol>
+    <li>Which deliverable do you build by hand most often (status doc, team deck, one-pager) that could start as an artifact?</li>
+    <li>What recurring work could benefit from a reusable interactive artifact?</li>
+    <li>Who will you share your next piece of work with, and should they view, comment or edit?</li>
+  </ol>
+
+  <details class="check"><summary>Self-check</summary>
+    <p><b>Q: Where do artifacts live on a paid plan?</b><br>In the Artifacts tab, independent of the conversation.</p>
+    <p><b>Q: Are charts in a Claude Doc live?</b><br>No, they are snapshots; ask Claude to refresh.</p>
+    <p><b>Q: Which artifact type exports to .docx?</b><br>Claude Docs (also Google Docs).</p>
+    <p><b>Q: Artifact or file creation: you want something shared by link and editable in Claude?</b><br>Artifact.</p>
+  </details>
+  <p class="recap"><b>Next:</b> Lesson 7 covers skills. <a href="https://academy.claude.com/courses/claude-101/creating-with-artifacts" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+</article>
+
+<!-- LESSON 7 -->
+<article class="card lesson" id="l7" data-n="7">
+  <header><span class="tag">Lesson 7</span><span class="time">15 min</span><span class="time">Organizing your work</span>
+    <span class="done-row"><label><input type="checkbox" data-done="7"> Done</label></span>
+    <h2>Working with skills</h2></header>
+
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Explain what Skills are and how Claude uses them.</li>
+    <li>Identify Anthropic's built-in document-creation Skills.</li>
+    <li>Enable and manage Skills.</li>
+  </ul>
+
+  <h3>What skills are</h3>
+  <p>Folders containing <b>instructions, scripts and resources</b> that Claude loads on demand to do specialized tasks better: "expertise packages" that teach Claude to complete specific tasks consistently. Skills already power Claude's Excel, PowerPoint, Word and PDF creation. Custom skills can codify repeatable workflows such as a quarterly variance analysis methodology, a brand voice review process or a compliance checklist.</p>
+
+  <h3>Types of skills</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Type</th><th>Who makes it</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td><b>Anthropic skills</b></td><td>Created and maintained by Anthropic</td><td>Document creation for Excel, Word, PowerPoint and PDF; invoked automatically when relevant</td></tr>
+      <tr><td><b>Custom skills</b></td><td>You or your organization</td><td>Applying brand guidelines to presentations, formatting meeting notes, running data analysis workflows</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Enabling skills</h3>
+  <p>Available on all plans. They need <b>Code execution and file creation</b> enabled because they run in Claude's sandboxed computing environment.</p>
+  <ol>
+    <li>Click your name (lower left) and go to <b>Settings &gt; Capabilities</b>.</li>
+    <li>Turn on <b>Code execution and file creation</b> (Team and Enterprise members will not see this toggle; an Owner controls it).</li>
+    <li>Open <b>Customize &gt; Skills</b> in the left sidebar.</li>
+    <li>Click a skill and use the switch at the top of its page to turn it on or off.</li>
+  </ol>
+  <ul>
+    <li><b>Enterprise:</b> Owners must enable both Code execution and Skills in Organization settings first.</li>
+    <li><b>Team:</b> Skills are enabled by default at the organization level.</li>
+  </ul>
+
+  <h3>Using skills in practice</h3>
+  <p>Claude selects skills automatically from your request. Prompts that invoke them:</p>
+  <ul>
+    <li>"Create an Excel spreadsheet tracking monthly expenses with formulas for totals"</li>
+    <li>"Turn this meeting notes document into a PowerPoint presentation"</li>
+    <li>"Generate a PDF report summarizing this data"</li>
+    <li>"Build a financial model in Excel with scenario analysis"</li>
+  </ul>
+  <p><b>What to expect:</b> Claude's chain of thought mentions when it uses a skill; the output is a downloadable file you can save locally or to Google Drive. If Claude Slides and Docs are enabled, asking for a deck or document may produce an <b>artifact</b> instead (see Lesson 6).</p>
+
+  <h3>File execution</h3>
+  <p>Skills let Claude work on your actual files in a contained environment: upload .xlsx, .pptx, .docx or .pdf and Claude can create slides, run analyses and suggest edits.</p>
+  <ul>
+    <li>In Chat, Claude creates a <b>new version</b> of an uploaded file rather than editing the original.</li>
+    <li>Download the files or open them in Drive.</li>
+    <li>Toggle <b>Allow limited network access</b> when prompted to allow external data access.</li>
+  </ul>
+  <div class="callout"><b>Security.</b> Install custom skills only from trusted sources. Anthropic's built-in skills are tested and maintained by Anthropic. Custom skills you upload are private until you share them. Review the contents of any external custom skill first, because skills can include executable code.</div>
+
+  <h3>Creating a custom skill</h3>
+  <p>The easiest method is a conversation: no coding or manual file setup.</p>
+  <ol>
+    <li><b>Start a new chat</b> and describe the skill ("I want to create a skill for writing quarterly business reviews"; "a skill that applies our brand guidelines to presentations").</li>
+    <li><b>Answer Claude's questions.</b> It interviews you about the workflow: what the skill should do, what good output looks like, when you would use it.</li>
+    <li><b>Upload reference materials:</b> templates, style guides, brand assets, strong examples.</li>
+    <li><b>Save the skill.</b> Claude generates a properly structured skill file; click <b>Save skill</b>.</li>
+  </ol>
+  <ul>
+    <li><b>Manage:</b> open <b>Customize</b> in the sidebar to see and edit skills, manually or through chat. Created skills appear alongside built-in ones and run automatically on relevant tasks. To improve one, ask Claude to edit it.</li>
+    <li><b>If it does not appear:</b> download the file Claude created, go to Customize &gt; Skills, click <b>Add</b>, then <b>Upload skill</b>.</li>
+  </ul>
+
+  <h3>Skills vs. projects</h3>
+  <div class="callout"><b>Projects store knowledge. Skills perform tasks.</b> The project supplies the <i>what</i>; the skill supplies the <i>how</i>. Example: a "customer call prep" skill can pull from customer profiles stored in a project.</div>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Projects</th><th>Skills</th></tr></thead>
+    <tbody>
+      <tr><td><b>Purpose</b></td><td>Store knowledge Claude references</td><td>Define processes Claude executes</td></tr>
+      <tr><td><b>Best for</b></td><td>Long-term context, reference materials, team collaboration</td><td>Repeatable workflows, multi-step tasks, consistent methodology</td></tr>
+      <tr><td><b>Examples</b></td><td>Customer hub, research buddy, feedback generator</td><td>Brand or legal process guidelines, blog drafting, PDF creation</td></tr>
+      <tr><td><b>Persistence</b></td><td>Knowledge available across all chats in the project</td><td>Instructions applied when the skill is invoked</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Reflection</h3>
+  <ol>
+    <li>Which documents do you create regularly that could benefit from built-in skills?</li>
+    <li>Which repetitive workflows could become custom skills?</li>
+    <li>How might skills change the way you approach document creation and data analysis?</li>
+  </ol>
+
+  <details class="check"><summary>Self-check</summary>
+    <p><b>Q: Which setting must be on for skills to work?</b><br>Code execution and file creation (Settings &gt; Capabilities).</p>
+    <p><b>Q: If you upload an .xlsx in Chat, does Claude edit the original?</b><br>No. It creates a new version.</p>
+    <p><b>Q: Projects vs skills in one line?</b><br>Projects store knowledge; skills perform tasks.</p>
+    <p><b>Q: Why review external skills before using them?</b><br>They can include executable code.</p>
+  </details>
+  <p class="recap"><b>Next:</b> Module 3 starts with connectors. <a href="https://academy.claude.com/courses/claude-101/working-with-skills" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+</article>
+
+<!-- ============ MODULE 3 ============ -->
+
+<!-- LESSON 8 -->
+<article class="card lesson" id="l8" data-n="8">
+  <header><span class="tag">Lesson 8</span><span class="time">15 min</span><span class="time">Expanding Claude's reach</span>
+    <span class="done-row"><label><input type="checkbox" data-done="8"> Done</label></span>
+    <h2>Connecting your tools</h2></header>
+
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Explain what connectors are and why they matter.</li>
+    <li>Find the connectors directory and set up your first connection.</li>
+    <li>Use connected tools effectively in conversations with Claude.</li>
+  </ul>
+
+  <h3>What connectors are</h3>
+  <ul>
+    <li>They make Claude a more informed collaborator: it works with your actual tools, data and context instead of starting each conversation from scratch.</li>
+    <li>They let Claude <b>read information and act on your behalf</b>, within the permissions you grant: search files, analyze data, create content, update records, run tasks across connected apps.</li>
+    <li>They are powered by the <b>Model Context Protocol (MCP)</b>, which the lesson compares to <b>USB-C for AI</b>: an open, universal standard letting Claude connect to many applications through one interface.</li>
+  </ul>
+  <div class="tbl"><table>
+    <thead><tr><th>Type</th><th>What it is</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td><b>Web connectors</b></td><td>Link Claude to cloud services</td><td>Google Drive, Notion, Slack, Asana, Gmail, Linear, Stripe</td></tr>
+      <tr><td><b>Desktop extensions</b></td><td>Run locally through the Claude Desktop app (macOS or Windows); can reach local files and native apps</td><td>Local file access, browser control, Figma</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Finding connectors: the directory</h3>
+  <p>At <b>claude.ai/directory</b>, with two tabs: <b>Web</b> and <b>Desktop extensions</b>. From a chat you can click <b>+</b> (lower left) and choose <b>Connectors</b>.</p>
+  <ul>
+    <li>Entries are <b>connectors, not individual apps</b>: one entry may cover several tools. The Atlassian Rovo connector covers both Jira and Confluence, so search "Atlassian".</li>
+    <li>No entry for your tool? You can add a <b>custom connector</b>.</li>
+  </ul>
+
+  <h3>Setting up a web connector</h3>
+  <ol>
+    <li><b>Find it</b> in the directory or via + &gt; Connectors.</li>
+    <li>Click <b>Connect</b>.</li>
+    <li><b>Authenticate</b>: sign in on the service's own login page.</li>
+    <li><b>Grant permissions</b> after reviewing what Claude requests.</li>
+    <li><b>Test</b>: ask "Can you access my [tool name]?"</li>
+  </ol>
+
+  <h3>Installing a desktop extension</h3>
+  <ol>
+    <li>Download and install the Claude Desktop app.</li>
+    <li>Open it and go to Settings &gt; Extensions.</li>
+    <li>Browse and click Install.</li>
+    <li>Complete any extension-specific setup.</li>
+  </ol>
+
+  <h3>Using connectors: example prompts</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Category</th><th>Example prompts</th></tr></thead>
+    <tbody>
+      <tr><td><b>Project management</b> (Asana, Linear, Jira)</td><td>"What are my highest priority tasks due this week?" · "Create a new task for reviewing the Q4 budget proposal" · "Summarize the status of our product launch project"</td></tr>
+      <tr><td><b>Communication</b> (Slack, Gmail)</td><td>"Find the email thread where we discussed the vendor contract" · "Draft a reply to the latest message in the #marketing channel" · "What did the team decide about the timeline in yesterday's discussion?"</td></tr>
+      <tr><td><b>Documentation</b> (Notion, Google Drive, Confluence)</td><td>"Search our documentation for our brand voice guidelines" · "Summarize the meeting notes from last week's product review" · "What does our style guide say about using contractions?"</td></tr>
+      <tr><td><b>Business tools</b> (Stripe, PayPal, HubSpot)</td><td>"Show me revenue trends for the past quarter" · "What's the status of the Acme Corp opportunity?" · "List recent transactions over $1,000"</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Security and permissions</h3>
+  <ul>
+    <li><b>Scoped access:</b> permissions are limited to what each connector needs; you can toggle individual permissions in each app's menu.</li>
+    <li><b>Claude sees what you can see:</b> connecting your work email does not expose anyone else's inbox, including your CEO's.</li>
+    <li><b>Revocable any time:</b> disconnect in Claude's settings or in the third-party service's security settings.</li>
+    <li>Install custom connectors only from trusted sources, the same caution as with skills.</li>
+  </ul>
+
+  <h3>Reflection</h3>
+  <ol>
+    <li>Which of your daily work tools would be most valuable to connect?</li>
+    <li>Which tasks require copy-pasting that connectors could handle?</li>
+    <li>Which workflows would save significant time by combining data from several connected sources?</li>
+  </ol>
+
+  <details class="check"><summary>Self-check</summary>
+    <p><b>Q: What is MCP and what is the analogy?</b><br>Model Context Protocol, an open standard for connecting Claude to tools; like USB-C for AI.</p>
+    <p><b>Q: Difference between web connectors and desktop extensions?</b><br>Web connectors link cloud services; desktop extensions run locally via the Desktop app and can reach local files and native apps.</p>
+    <p><b>Q: Does connecting your email give Claude access to a colleague's mailbox?</b><br>No, Claude sees only what you can see.</p>
+  </details>
+  <p class="recap"><b>Next:</b> Lesson 9 covers Enterprise Search. Resources: <a href="https://claude.ai/directory" target="_blank" rel="noopener">connectors directory</a>. <a href="https://academy.claude.com/courses/claude-101/connecting-your-tools" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+</article>
+
+<!-- LESSON 9 -->
+<article class="card lesson" id="l9" data-n="9">
+  <header><span class="tag">Lesson 9</span><span class="time">15 min</span><span class="time">Expanding Claude's reach</span>
+    <span class="done-row"><label><input type="checkbox" data-done="9"> Done</label></span>
+    <h2>Enterprise search</h2></header>
+  <div class="callout"><b>Plan note.</b> Available on <b>Team and Enterprise</b> plans and must be enabled by a workspace admin. Users on Free, Pro or Max can skip this lesson.</div>
+
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Explain what Enterprise Search is and what kinds of questions it can answer.</li>
+    <li>Describe the setup process for admins and users.</li>
+    <li>Recognize how security and permissions protect organizational data.</li>
+  </ul>
+
+  <h3>What it is</h3>
+  <p>Adds an <b>"Ask {Your Org Name}"</b> option to the sidebar, built for finding and synthesizing knowledge spread across a company's tools and data. It is "a pre-built project for your entire organization" with the company knowledge base preloaded. Unlike regular chats with connectors enabled, it uses <b>custom instructions configured by the Anthropic team</b> and is designed for information gathering.</p>
+  <p>Claude searches all connected tools (SharePoint, Slack, Gmail, Google Drive and others), combines the results into one response and <b>cites its sources</b>.</p>
+
+  <h3>What you can ask</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Use case</th><th>Example questions</th></tr></thead>
+    <tbody>
+      <tr><td><b>Getting up to speed</b></td><td>"What happened yesterday while I was out?" · "Summarize key updates across the business from the last week" · "What are the current blockers on the Platform project?"</td></tr>
+      <tr><td><b>Policy and process</b></td><td>"What is our company's remote work policy?" · "How do I submit an expense report?" · "What's the process for requesting time off?"</td></tr>
+      <tr><td><b>Research and analysis</b></td><td>"What are the main reasons customers cite for choosing competitors?" · "Summarize discussions about the Q4 product roadmap" · "Find information about our customer onboarding process"</td></tr>
+      <tr><td><b>Onboarding</b></td><td>"How does our authentication system work?" · "Who should I talk to about learning the billing system?" · "What tools does the engineering team use for deployment?"</td></tr>
+      <tr><td><b>Performance and project tracking</b></td><td>"Find discussions and documents related to the marketing campaign" · "What were the key decisions from last week's leadership meetings?" · "Summarize team contributions to the Infrastructure initiative"</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Setting it up</h3>
+  <p>Two steps: an admin configures the organization, then each user authenticates with a personal account.</p>
+  <h4>For admins (Owners)</h4>
+  <p>The project is enabled by default for Team and Enterprise, but an Owner must finish setup before members can use it.</p>
+  <ol>
+    <li>Click <b>Ask Your Org</b> in the left sidebar.</li>
+    <li>Click <b>Set up for your org</b> (or <b>Disable</b> to turn it off).</li>
+    <li>Connect a <b>Documents</b> tool (Google Drive, SharePoint) and a <b>Chat</b> tool (Slack, Microsoft Teams). Email is recommended but optional.</li>
+    <li>Click <b>+ Add more</b> for other tools.</li>
+    <li>Name the project; it appears as "Ask [Name]" in everyone's sidebar.</li>
+    <li>Add a description and click <b>Finish set up</b>.</li>
+  </ol>
+  <h4>For users</h4>
+  <ol>
+    <li>Find the starred "Ask {Org Name}" project in the sidebar and open it.</li>
+    <li>Follow the guided onboarding to connect the recommended services.</li>
+    <li>Authenticate with each service you want searched (Slack, Google, Microsoft 365 and so on).</li>
+    <li>Start asking questions.</li>
+  </ol>
+  <p>More connectors mean more comprehensive results. Add more later via <b>Connect</b> in the project's Instructions section.</p>
+
+  <h3>Security and privacy</h3>
+  <ul>
+    <li>Only shows information you <b>already have permission</b> to access in the original tool.</li>
+    <li>Conversations stay private.</li>
+    <li>Connected data is <b>not indexed or stored separately</b>.</li>
+  </ul>
+
+  <h3>Reflection</h3>
+  <ol>
+    <li>What questions do you often ask colleagues that org documents and communications could answer?</li>
+    <li>Could Enterprise Search speed up onboarding or training for new team members?</li>
+    <li>Which data sources would be most valuable for your role?</li>
+  </ol>
+
+  <details class="check"><summary>Self-check</summary>
+    <p><b>Q: Who must finish the setup before members can use it?</b><br>An Owner (admin).</p>
+    <p><b>Q: Does Enterprise Search show you documents you cannot open in the source tool?</b><br>No, it respects your existing permissions.</p>
+    <p><b>Q: How does it differ from a regular chat with connectors on?</b><br>It uses custom instructions configured by Anthropic and is built for information gathering across the whole org's tools.</p>
+  </details>
+  <p class="recap"><b>Next:</b> Lesson 10 covers Research. Help Center: <a href="https://support.claude.com/en/articles/12489464-using-enterprise-search" target="_blank" rel="noopener">Using Enterprise Search</a>. <a href="https://academy.claude.com/courses/claude-101/enterprise-search" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+</article>
+
+<!-- LESSON 10 -->
+<article class="card lesson" id="l10" data-n="10">
+  <header><span class="tag">Lesson 10</span><span class="time">10 min</span><span class="time">Expanding Claude's reach</span>
+    <span class="done-row"><label><input type="checkbox" data-done="10"> Done</label></span>
+    <h2>Research for deep dives</h2></header>
+
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Describe Research as a systematic, multi-source investigation feature.</li>
+    <li>Identify when Research is the right tool for comprehensive information gathering.</li>
+    <li>Explain how Research uses Thinking to plan before it searches.</li>
+    <li>Write effective Research prompts for complex investigations.</li>
+  </ul>
+
+  <h3>Key takeaways</h3>
+  <div class="grid2">
+    <div class="d"><b>Beyond a single search</b><span>A series of searches, each informed by the last; Claude decides what to investigate next and covers several angles unprompted.</span></div>
+    <div class="d"><b>Takes longer</b><span>A few minutes or more: it can send many searches at once, sometimes across hundreds of sources, and combine them.</span></div>
+    <div class="d"><b>Plans first</b><span>Uses Thinking to split a complex request into parts before gathering information for each.</span></div>
+    <div class="d"><b>Citations</b><span>Answers include citations so you can check claims against sources.</span></div>
+  </div>
+  <p>The lesson compares Research to a research assistant who gathers information, cross-checks sources and writes a full report while you work on something else. It explores a question from multiple angles using the web and connected integrations.</p>
+
+  <h3>Which tool for which question?</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Use...</th><th>When</th></tr></thead>
+    <tbody>
+      <tr><td><b>Research</b></td><td>Comprehensive reports synthesizing many sources; in-depth analysis across the web and integrations such as Google Workspace; investigations that would take hours by hand; comparisons (competitors, vendors); reports with verifiable citations</td></tr>
+      <tr><td><b>Web search</b></td><td>A quick, specific fact (a stock price, a company address); one or two sources suffice; speed matters more than thoroughness</td></tr>
+      <tr><td><b>Thinking</b></td><td>Deep reasoning but no external information: math, code debugging, logical analysis</td></tr>
+      <tr><td><b>Enterprise search</b></td><td>Answers from your organization's internal knowledge: documents, Slack threads, emails, meeting notes, policies and past decisions</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>Typical Research uses:</b> market and competitive analysis; planning complex projects (team offsites, launches); synthesizing email, calendar and documents; technical documentation from several sources; briefings needing current, verified information.</p>
+
+  <h3>How Research works</h3>
+  <div class="loop">
+    <span class="step">1 Plan</span><span class="arrow">→</span>
+    <span class="step">2 Search</span><span class="arrow">→</span>
+    <span class="step">3 Synthesize</span><span class="arrow">→</span>
+    <span class="step">4 Cite</span>
+  </div>
+  <ol>
+    <li><b>Plan:</b> break down the request, identify the information needed, plan each angle.</li>
+    <li><b>Search:</b> many searches that build on one another, adjusting direction from results.</li>
+    <li><b>Synthesize:</b> combine findings from the web and connected integrations (Gmail, Google Calendar, Google Drive) into an organized report.</li>
+    <li><b>Cite:</b> each claim links to its source.</li>
+  </ol>
+
+  <h3>Using Research</h3>
+  <ol>
+    <li>Click <b>+</b> at the bottom left of the chat.</li>
+    <li>Select <b>Research</b> (it highlights when active).</li>
+    <li>Enter your prompt and submit.</li>
+    <li>Claude works in the background and shows progress indicators.</li>
+  </ol>
+  <div class="callout"><b>Web search must be enabled</b> for Research to work; turn it on from the same + menu.</div>
+
+  <h3>Writing a good Research prompt</h3>
+  <p>Because a run takes minutes, a well-written prompt pays off.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Tip</th><th>What it means</th></tr></thead>
+    <tbody>
+      <tr><td><b>Be specific about goals</b></td><td>Instead of a broad market question, ask for key players, technology trends and supply chain risks that matter to a particular decision (the lesson's example: the electric vehicle battery market)</td></tr>
+      <tr><td><b>Specify the structure</b></td><td>Claude organizes findings around the sections you name (the example: compare offsite venues by location, meeting space, catering and pricing)</td></tr>
+      <tr><td><b>Include constraints</b></td><td>Budget, timeline and geography focus Claude on relevant options</td></tr>
+      <tr><td><b>Ask Claude to refine your prompt</b></td><td>If unsure how to frame it, have Claude help write a better Research prompt before enabling the feature</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Research with connected integrations</h3>
+  <p>With Google Workspace or other integrations connected, Research can pull context from email, calendar and documents alongside web research. The lesson's examples:</p>
+  <ul>
+    <li>Summarize project discussions across email and Slack, then research industry best practices for similar initiatives.</li>
+    <li>Review next week's calendar and research each company you are meeting.</li>
+    <li>Find internal pricing strategy documents and compare with how competitors position themselves.</li>
+  </ul>
+  <p>To steer it: "Pull relevant context from my Google Drive", or ask it to include insights from recent emails on the topic.</p>
+  <pre><button class="copy">Copy</button><code>Research the electric vehicle battery market for a supplier decision.
+Cover: key players, technology trends, and supply chain risks.
+Constraints: focus on Europe and North America, last 3 years of data.
+Structure the report with an executive summary, a comparison table of the top five players, and a risks section. Cite every claim.</code></pre>
+  <p class="note">A practice prompt built from the lesson's tips, not text from the course.</p>
+
+  <h3>Reflection</h3>
+  <ol>
+    <li>Which of your work tasks regularly require gathering information from multiple sources?</li>
+    <li>How might combining Research with connected integrations change your workflow?</li>
+    <li>What complex question have you put off because the research would take too long?</li>
+  </ol>
+
+  <details class="check"><summary>Self-check</summary>
+    <p><b>Q: Which tool for "what is the current stock price of X"?</b><br>Web search.</p>
+    <p><b>Q: Which for "what is our remote work policy"?</b><br>Enterprise search.</p>
+    <p><b>Q: What must be on for Research to work?</b><br>Web search.</p>
+    <p><b>Q: Why does Research take longer than a normal answer?</b><br>It plans, then runs many searches that build on each other (sometimes hundreds of sources) before synthesizing and citing.</p>
+  </details>
+  <p class="recap"><b>Next:</b> Module 4 shows Claude across roles. Help Center: <a href="https://support.claude.com/en/articles/11088861-using-research-on-claude-ai" target="_blank" rel="noopener">Using Research</a> (includes video tutorials). <a href="https://academy.claude.com/courses/claude-101/research-mode-for-deep-dives" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+</article>
+
+<!-- ============ MODULE 4 ============ -->
+
+<!-- LESSON 11 -->
+<article class="card lesson" id="l11" data-n="11">
+  <header><span class="tag">Lesson 11</span><span class="time">12 min</span><span class="time">Putting it all together</span>
+    <span class="done-row"><label><input type="checkbox" data-done="11"> Done</label></span>
+    <h2>Claude in action: use-cases by role</h2></header>
+
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Describe 2 to 3 use cases for claude.ai that you can try right away.</li>
+    <li>Know where to find additional use-case inspiration.</li>
+  </ul>
+  <p>Claude can streamline work in nearly any role. Each use case below links to a step-by-step guide in the <a href="https://academy.claude.com/all?kind=use-case" target="_blank" rel="noopener">Use Case Gallery</a>.</p>
+
+  <div class="tbl"><table>
+    <thead><tr><th>Role</th><th>Focus</th><th>Use cases</th></tr></thead>
+    <tbody>
+      <tr><td><b>General professional</b></td><td>Applies across roles and industries</td><td>Generate project status reports (clear, consistent stakeholder updates) · Analyze patterns in user feedback (insights from customer comments and surveys) · Package your brand guidelines in a skill (a reusable skill that applies brand standards)</td></tr>
+      <tr><td><b>Sales</b></td><td>Deal preparation, materials, competitive intelligence</td><td>Build a battle card library · Prepare for sales deals (research prospects, organize talking points) · Create sales reports (pipeline data into actionable reports)</td></tr>
+      <tr><td><b>Marketing</b></td><td>Performance data, repurposing content</td><td>Analyze campaign performance · Adapt content across platforms for different channels and audiences</td></tr>
+      <tr><td><b>Finance</b></td><td>Models, documents, complex spreadsheets</td><td>Build financial models · Draft investment memos · Understand and extend an inherited spreadsheet</td></tr>
+      <tr><td><b>HR</b></td><td>Onboarding and documentation</td><td>Create new hire onboarding guides tailored to different roles</td></tr>
+      <tr><td><b>Legal</b></td><td>Complex timelines, discovery</td><td>Track discovery timelines and analyze patterns in legal documents</td></tr>
+      <tr><td><b>Research</b></td><td>Literature reviews, verifying analysis</td><td>Plan your literature review · Verify statistics from raw data</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout"><b>Connect the dots.</b> Many of these combine earlier lessons: the brand-guidelines skill (Lesson 7), battle cards and reports as artifacts (Lesson 6), prospect research with Research (Lesson 10), and a client project (Lesson 5).</div>
+
+  <div class="callout try"><b>Try it now.</b> Pick two use cases from your own role (or the general ones), open the gallery guide for each, and run one with your real material this week.</div>
+
+  <details class="check"><summary>Self-check</summary>
+    <p><b>Q: Where do you find more use cases?</b><br>The Use Case Gallery on Claude Academy.</p>
+    <p><b>Q: Name one use case for finance and one for HR.</b><br>Finance: build financial models, draft investment memos, or understand an inherited spreadsheet. HR: create new hire onboarding guides.</p>
+  </details>
+  <p class="recap"><b>Next:</b> Lesson 12 tours other Claude products. <a href="https://academy.claude.com/courses/claude-101/claude-in-action-use-cases-by-role" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+</article>
+
+<!-- LESSON 12 -->
+<article class="card lesson" id="l12" data-n="12">
+  <header><span class="tag">Lesson 12</span><span class="time">15 min</span><span class="time">Putting it all together</span>
+    <span class="done-row"><label><input type="checkbox" data-done="12"> Done</label></span>
+    <h2>Other ways to work with Claude</h2></header>
+
+  <h3>Learning objective</h3>
+  <p>Understand when to use Claude Code, Claude Tag, Claude Design, Claude for Microsoft 365 and Claude in Chrome.</p>
+
+  <h3>Claude Code</h3>
+  <p><b>What:</b> an agentic coding tool in the terminal, IDE, browser or Slack. Reads your codebase, runs commands and handles development workflows from natural-language requests.</p>
+  <ul>
+    <li>Build features from plain-English descriptions: write code, run tests, create commits.</li>
+    <li>Debug by pasting error messages so Claude can find and fix the cause.</li>
+    <li>Learn an unfamiliar codebase by asking how its parts fit together.</li>
+    <li>Automate routine work: lint fixes, merge conflicts, release notes.</li>
+    <li>Work in the terminal alongside your existing IDE and tools.</li>
+  </ul>
+
+  <h3>Claude Tag</h3>
+  <p><b>What:</b> Claude inside Slack. Tag it in any channel or thread, or bring Slack context into a Claude conversation.</p>
+  <ul>
+    <li>Draft replies, summarize long threads and break down complex discussions without leaving Slack.</li>
+    <li>Prepare for meetings by gathering relevant conversations and shared documents.</li>
+    <li>Onboard to a team by reviewing channel history.</li>
+    <li>Hand off coding work from a bug report or feature discussion, which starts a Claude Code session using the surrounding context.</li>
+    <li>Get quick answers on trends, technical concepts or company information.</li>
+  </ul>
+
+  <h3>Claude Design</h3>
+  <p><b>What:</b> turns a description, sketch or screenshot into an interactive prototype: an editable artifact you can share or hand to Claude Code to build. Works in any conversation, in the Artifacts tab, and in a dedicated space at claude.ai/design.</p>
+  <ul>
+    <li>Go from a brief, sketch or reference screenshot to a working UI prototype without writing code.</li>
+    <li>Compare several design directions quickly.</li>
+    <li>Iterate on layout, copy or interactions through the canvas, comments or direct requests.</li>
+    <li>Produce prototypes that follow your design system so handoff matches what engineering builds.</li>
+  </ul>
+  <p><b>Availability:</b> inside conversations it is on every plan including Free; on Team an admin can turn it off; on Enterprise an admin manages it under Organization settings &gt; Artifacts; the standalone claude.ai/design space has separate settings.</p>
+
+  <h3>Claude for Microsoft 365</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>App</th><th>What it is</th><th>When to use it</th></tr></thead>
+    <tbody>
+      <tr><td><b>Excel</b></td><td>Sidebar for analyzing and modifying spreadsheets through conversation</td><td>Understand formulas and flows across a multi-tab workbook; update assumptions while preserving dependencies; diagnose #REF!, #VALUE! and circular references; create spreadsheets or fill templates keeping formula structure; build pivot tables and charts</td></tr>
+      <tr><td><b>PowerPoint</b></td><td>Sidebar for drafting, editing and restructuring decks, keeping your template and brand styling</td><td>Turn an outline, document or notes into a first-draft deck; tighten copy, add speaker notes, adjust tone; reorder, split or merge slides; apply consistent titles, bullets and layouts; get layout or chart-type suggestions</td></tr>
+      <tr><td><b>Word</b></td><td>Sidebar for drafting, revising and restructuring the open document; works with tracked changes and comments; can draw on connected sources</td><td>Turn an outline into a structured draft in your template; revise for clarity, tone or structure; work through reviewer comments and tracked changes in place; ground the draft in connected source material</td></tr>
+      <tr><td><b>Outlook</b></td><td>Sidebar in your inbox</td><td>Triage mail; draft replies using related threads and your calendar; condense long chains into summaries or next steps. Install from its Microsoft AppSource listing</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Claude in Chrome</h3>
+  <p><b>What:</b> a Chrome extension that adds Claude as a sidebar; it can see what you are working on and take actions in the browser.</p>
+  <ul>
+    <li>Summarize articles, papers and pages while browsing.</li>
+    <li>Draft email responses and manage an inbox.</li>
+    <li>Automate repetitive form filling.</li>
+    <li>Test website features or move through multi-step workflows.</li>
+    <li>Keep context across tabs, including pulling from internal tools, CRMs and dashboards.</li>
+  </ul>
+  <div class="callout"><b>Important.</b> Available on Pro, Max, Team and Enterprise; <b>not on Free</b>. Team and Enterprise admins can enable or disable it and limit which sites it can access. Anthropic recommends low-risk tasks on trusted websites. It asks permission before high-risk actions such as purchases or sharing personal data. Financial services and adult content sites are blocked by default.</div>
+
+  <h3>Summary: which tool?</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Tool</th><th>Best for</th><th>Where it runs</th></tr></thead>
+    <tbody>
+      <tr><td><b>Claude.ai</b></td><td>General tasks, research, writing, analysis, file creation</td><td>Web, desktop, mobile</td></tr>
+      <tr><td><b>Claude Code</b></td><td>Software development, codebase navigation, git workflows</td><td>Terminal, IDE, browser</td></tr>
+      <tr><td><b>Claude Cowork</b></td><td>Complex multi-step tasks: research briefs, documents, file organization, data analysis</td><td>Desktop, plus web and mobile on some plans</td></tr>
+      <tr><td><b>Claude Tag</b></td><td>Team collaboration, meeting prep, quick answers in context</td><td>Slack</td></tr>
+      <tr><td><b>Claude Design</b></td><td>UI prototypes, design exploration, design-system-aware mockups</td><td>Any conversation, plus claude.ai/design</td></tr>
+      <tr><td><b>Claude for Microsoft 365</b></td><td>Editing in place and carrying context across documents</td><td>Excel, PowerPoint, Word, Outlook sidebars</td></tr>
+      <tr><td><b>Claude in Chrome</b></td><td>Web research, email management, browser automation</td><td>Chrome sidebar</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">The lesson's table lists Cowork but gives it no dedicated section here (it is covered in Lesson 4). Each section on the Academy page has a video player with summary and transcript tabs.</p>
+
+  <details class="check"><summary>Self-check</summary>
+    <p><b>Q: You want Claude to summarize a long Slack thread without leaving Slack. Which tool?</b><br>Claude Tag.</p>
+    <p><b>Q: You need to trace a #REF! error across a workbook. Which tool?</b><br>Claude for Excel.</p>
+    <p><b>Q: Is Claude in Chrome available on the Free plan?</b><br>No.</p>
+    <p><b>Q: What can a Claude Design prototype be handed to?</b><br>Claude Code, to build it.</p>
+  </details>
+  <p class="recap"><b>Next:</b> a short wrap-up lesson and the quiz. <a href="https://academy.claude.com/courses/claude-101/other-ways-to-work-with-claude" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+</article>
+
+<!-- LESSON 13 -->
+<article class="card lesson" id="l13" data-n="13">
+  <header><span class="tag">Lesson 13</span><span class="time">2 min</span><span class="time">Conclusion</span>
+    <span class="done-row"><label><input type="checkbox" data-done="13"> Done</label></span>
+    <h2>What's next?</h2></header>
+
+  <h3>What you've learned</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Module</th><th>Recap</th></tr></thead>
+    <tbody>
+      <tr><td><b>Getting started</b></td><td>Claude is an AI assistant designed to be helpful, harmless and honest: a thinking partner, not just a chatbot. Use it on web, desktop and mobile with conversations syncing across devices. Effective prompts include context, a clear task, and rules for format and style</td></tr>
+      <tr><td><b>Getting better results</b></td><td>Treat first responses as drafts and refine them. Generic answers or wrong tone are usually fixed with more specific context. AI Fluency has four competencies: Delegation, Description, Discernment, Diligence</td></tr>
+      <tr><td><b>Organizing your work</b></td><td>Projects: workspaces with persistent knowledge, instructions and team collaboration. Artifacts: designs, decks, living documents, code, diagrams and interactive tools saved in the Artifacts tab. Skills: instruction packages for specialized workflows</td></tr>
+      <tr><td><b>Expanding reach</b></td><td>Connectors link Claude to Google Workspace, Slack, Notion and more. Enterprise Search is a dedicated project for searching org knowledge. Research runs systematic multi-source investigations</td></tr>
+      <tr><td><b>Putting it together</b></td><td>Claude applies across sales, marketing, finance, HR, legal and research; also reachable through Claude Code, Claude Tag, Claude for Microsoft 365 and Claude in Chrome</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Additional resources</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Resource</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://academy.claude.com/collections/collaborating-with-ai" target="_blank" rel="noopener">Collaborating with AI</a></td><td>Free courses on effective AI collaboration</td></tr>
+      <tr><td><a href="https://academy.claude.com/courses/ai-capabilities-and-limitations" target="_blank" rel="noopener">AI Capabilities and Limitations</a></td><td>Free intro course on what AI can and cannot do</td></tr>
+      <tr><td><a href="https://academy.claude.com/all?kind=use-case" target="_blank" rel="noopener">Use Case Gallery</a></td><td>Step-by-step guides and prompts for workflows</td></tr>
+      <tr><td><a href="https://support.claude.com/" target="_blank" rel="noopener">Anthropic Help Center</a></td><td>Documentation and troubleshooting</td></tr>
+      <tr><td><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview" target="_blank" rel="noopener">Prompting documentation</a></td><td>Guide to getting better results</td></tr>
+      <tr><td><a href="https://academy.claude.com/courses/claude-code-in-action" target="_blank" rel="noopener">Claude Code in Action</a></td><td>Free course on development workflows</td></tr>
+      <tr><td><a href="https://academy.claude.com/courses/introduction-to-claude-cowork" target="_blank" rel="noopener">Introduction to Claude Cowork</a></td><td>Free course on the desktop companion for multi-step work</td></tr>
+      <tr><td><a href="https://claude.ai/directory" target="_blank" rel="noopener">Connector Directory</a></td><td>Browse and connect your tools</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>The advice</h3>
+  <div class="callout"><b>"The most important thing you can do now is just get started."</b> Pick one recurring task this week (drafting an email, summarizing meeting notes, analyzing a spreadsheet), try it, iterate, and note what works. Start small, iterate rather than accepting the first response, and add specific context when output is generic or the tone is off. Claude is a collaborator, not a replacement: good results combine your expertise, context and judgment.</div>
+
+  <h3>After the lessons</h3>
+  <ul>
+    <li><a href="https://academy.claude.com/courses/claude-101/certificate-of-completion" target="_blank" rel="noopener">Course quiz</a></li>
+    <li><a href="https://academy.claude.com/courses/claude-101/badge" target="_blank" rel="noopener">Completion badge</a> (shareable on LinkedIn or with your team)</li>
+  </ul>
+  <p class="note">The quiz and badge pages are not covered in these notes.</p>
+  <p class="recap"><a href="https://academy.claude.com/courses/claude-101/what-s-next" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+</article>
+
+<!-- CHEAT SHEET -->
+<article class="card" id="cheatsheet">
+  <header><span class="tag">Quick reference</span></header>
+  <h2>Cheat sheet</h2>
+
+  <h3>The three-part prompt (Lesson 2)</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Part</th><th>Include</th></tr></thead>
+    <tbody>
+      <tr><td><b>Stage</b></td><td>Your role, objectives, relevant context</td></tr>
+      <tr><td><b>Task</b></td><td>What Claude should do</td></tr>
+      <tr><td><b>Rules</b></td><td>Style, tone, format, length, examples</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Troubleshooting (Lesson 3)</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Symptom</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td>Too generic</td><td>Add audience, role, constraints</td></tr>
+      <tr><td>Wrong length</td><td>State the length</td></tr>
+      <tr><td>Wrong format</td><td>Show an example or describe the structure</td></tr>
+      <tr><td>Confident but wrong</td><td>Verify facts, ask for sources, use web search</td></tr>
+      <tr><td>Tone off</td><td>Describe the tone or give a writing sample</td></tr>
+      <tr><td>Conversation drifted</td><td>New chat with a clearer prompt</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Which feature when?</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>I want to...</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td>Think something through turn by turn</td><td>Chat</td></tr>
+      <tr><td>Hand off a multi-step job, save files to my computer, or schedule it</td><td>Cowork</td></tr>
+      <tr><td>Build software</td><td>Code tab / Claude Code</td></tr>
+      <tr><td>Keep documents and instructions for ongoing work</td><td>Project</td></tr>
+      <tr><td>Create something I can edit and share by link</td><td>Artifact</td></tr>
+      <tr><td>Make Claude follow a repeatable procedure</td><td>Skill</td></tr>
+      <tr><td>Let Claude read and act in my apps</td><td>Connector</td></tr>
+      <tr><td>Ask about company policy and decisions</td><td>Enterprise search (Team and Enterprise)</td></tr>
+      <tr><td>Get a cited, multi-source report</td><td>Research</td></tr>
+      <tr><td>Quick current fact</td><td>Web search</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Where things live</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Thing</th><th>Location</th></tr></thead>
+    <tbody>
+      <tr><td>Standing instructions for every chat</td><td>Settings &gt; search "Instructions"</td></tr>
+      <tr><td>Memory switch</td><td>Settings &gt; Memory &gt; Generate memory from chats</td></tr>
+      <tr><td>Projects</td><td>Sidebar &gt; Projects, or claude.ai/projects</td></tr>
+      <tr><td>Artifacts</td><td>Artifacts tab (paid plans)</td></tr>
+      <tr><td>Skills</td><td>Customize &gt; Skills (needs Code execution and file creation under Settings &gt; Capabilities)</td></tr>
+      <tr><td>Connectors</td><td>+ &gt; Connectors, or claude.ai/directory</td></tr>
+      <tr><td>Research</td><td>+ &gt; Research (web search must be on)</td></tr>
+      <tr><td>Plugins</td><td>Customize &gt; Plugins</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>The 4Ds (Lessons 2, 3, 13)</h3>
+  <div class="grid4">
+    <div class="d"><b>Delegation</b><span>What goes to me, what to AI?</span></div>
+    <div class="d"><b>Description</b><span>Say clearly what and how.</span></div>
+    <div class="d"><b>Discernment</b><span>Evaluate output and process.</span></div>
+    <div class="d"><b>Diligence</b><span>Be responsible and transparent.</span></div>
+  </div>
+</article>
+
+<!-- SOURCES -->
+<article class="card src" id="sources">
+  <header><span class="tag">Sources</span></header>
+  <h2>Where these notes come from</h2>
+  <p>Claude Academy lesson pages, opened on 2026-12-10. Where a lesson page includes a video, these notes use its transcript summary on the page. Menus and plan availability change often, so check the live lesson if something looks different. The quiz and badge pages are not covered.</p>
+  <a href="https://academy.claude.com/courses/claude-101" target="_blank" rel="noopener">Claude 101 (course home)</a>
+  <a href="https://academy.claude.com/courses/claude-101/what-is-claude" target="_blank" rel="noopener">1. What is Claude?</a>
+  <a href="https://academy.claude.com/courses/claude-101/your-first-conversation-with-claude" target="_blank" rel="noopener">2. Your first conversation with Claude</a>
+  <a href="https://academy.claude.com/courses/claude-101/getting-better-results" target="_blank" rel="noopener">3. Getting better results</a>
+  <a href="https://academy.claude.com/courses/claude-101/claude-desktop-app-chat-cowork-code" target="_blank" rel="noopener">4. How you'll work with Claude on your desktop</a>
+  <a href="https://academy.claude.com/courses/claude-101/introduction-to-projects" target="_blank" rel="noopener">5. Introduction to projects</a>
+  <a href="https://academy.claude.com/courses/claude-101/creating-with-artifacts" target="_blank" rel="noopener">6. Creating with artifacts</a>
+  <a href="https://academy.claude.com/courses/claude-101/working-with-skills" target="_blank" rel="noopener">7. Working with skills</a>
+  <a href="https://academy.claude.com/courses/claude-101/connecting-your-tools" target="_blank" rel="noopener">8. Connecting your tools</a>
+  <a href="https://academy.claude.com/courses/claude-101/enterprise-search" target="_blank" rel="noopener">9. Enterprise search</a>
+  <a href="https://academy.claude.com/courses/claude-101/research-mode-for-deep-dives" target="_blank" rel="noopener">10. Research for deep dives</a>
+  <a href="https://academy.claude.com/courses/claude-101/claude-in-action-use-cases-by-role" target="_blank" rel="noopener">11. Claude in action: use-cases by role</a>
+  <a href="https://academy.claude.com/courses/claude-101/other-ways-to-work-with-claude" target="_blank" rel="noopener">12. Other ways to work with Claude</a>
+  <a href="https://academy.claude.com/courses/claude-101/what-s-next" target="_blank" rel="noopener">13. What's next?</a>
+</article>
+
+<nav class="page-nav" id="page-nav" aria-label="Lesson navigation">
+  <a id="page-prev"></a><a id="page-next"></a>
+</nav>
+<footer>Personal study notes. Course content © Anthropic PBC.</footer>
+
+</main>
+</div>
+
+<script src="progress.js"></script>
+<script>
+(function(){
+  var root = document.documentElement;
+  var KEY_DONE = 'c101-done', KEY_THEME = 'c101-theme';
+
+  function load(k, d){
+    try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }
+    catch(e){ document.querySelector('.learner-status').textContent = 'Could not read the saved theme. Check browser storage settings.'; return d; }
+  }
+  function save(k, v){
+    try { localStorage.setItem(k, JSON.stringify(v)); }
+    catch(e){ document.querySelector('.learner-status').textContent = 'Could not save the theme. Check browser storage settings.'; }
+  }
+
+  /* theme */
+  var themeBtn = document.getElementById('themeBtn');
+  var theme = load(KEY_THEME, window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  function applyTheme(){ root.setAttribute('data-theme', theme); themeBtn.textContent = theme === 'dark' ? 'Light' : 'Dark'; }
+  applyTheme();
+  themeBtn.addEventListener('click', function(){ theme = theme === 'dark' ? 'light' : 'dark'; save(KEY_THEME, theme); applyTheme(); });
+
+  /* progress */
+  var boxes = document.querySelectorAll('input[data-done]');
+  function renderProgress(){
+    var done = LearningProfiles.read(KEY_DONE);
+    if (done === null) {
+      boxes.forEach(function(b){ b.disabled = true; });
+      document.getElementById('bar').style.width = '0%';
+      document.getElementById('barText').textContent = 'Progress unavailable';
+      return;
+    }
+    var n = 0;
+    boxes.forEach(function(b){
+      b.disabled = false;
+      var id = b.getAttribute('data-done');
+      b.checked = !!done[id];
+      if (done[id]) n++;
+      var link = document.querySelector('nav.side a[data-sec="l' + id + '"]');
+      if (link) link.classList.toggle('done', !!done[id]);
+    });
+    document.getElementById('bar').style.width = (n / 13 * 100) + '%';
+    document.getElementById('barText').textContent = n + ' of 13 lessons done';
+  }
+  boxes.forEach(function(b){
+    b.addEventListener('change', function(){
+      var done = LearningProfiles.read(KEY_DONE);
+      if (done === null) { renderProgress(); return; }
+      var previous = !!done[b.getAttribute('data-done')];
+      done[b.getAttribute('data-done')] = b.checked;
+      if (!LearningProfiles.write(KEY_DONE, done)) b.checked = previous;
+      renderProgress();
+    });
+  });
+  window.addEventListener('learner-change', renderProgress);
+  window.addEventListener('learning-progress-change', renderProgress);
+  renderProgress();
+
+
+  /* video facades: load the player only on click */
+  document.querySelectorAll('figure.video').forEach(function(f){
+    var id=f.getAttribute('data-yt'), title=f.getAttribute('data-title')||'Video';
+    var wrap=document.createElement('div'); wrap.className='vwrap';
+    var img=document.createElement('img'); img.loading='lazy'; img.alt=title;
+    img.src='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
+    var b=document.createElement('button'); b.className='vplay'; b.type='button'; b.setAttribute('aria-label','Play video: '+title);
+    b.innerHTML='<span class="btn-ring"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>';
+    b.addEventListener('click',function(){
+      var ifr=document.createElement('iframe');
+      ifr.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0';
+      ifr.title=title; ifr.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      ifr.setAttribute('allowfullscreen',''); ifr.referrerPolicy='strict-origin-when-cross-origin';
+      wrap.innerHTML=''; wrap.appendChild(ifr);
+    });
+    wrap.appendChild(img); wrap.appendChild(b);
+    var cap=document.createElement('div'); cap.className='vcap';
+    cap.innerHTML='<span><b></b></span><a target="_blank" rel="noopener">Open on YouTube ↗</a>';
+    cap.querySelector('b').textContent=title;
+    cap.querySelector('a').href='https://www.youtube.com/watch?v='+id;
+    f.appendChild(wrap); f.appendChild(cap);
+  });
+
+  /* copy buttons */
+  document.querySelectorAll('pre .copy').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var code = btn.parentElement.querySelector('code').innerText;
+      var ok = function(){ btn.textContent = 'Copied'; setTimeout(function(){ btn.textContent = 'Copy'; }, 1400); };
+      var fail = function(){ btn.textContent = 'Copy failed'; setTimeout(function(){ btn.textContent = 'Copy'; }, 2000); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(ok, fail);
+      } else {
+        var ta = document.createElement('textarea'); ta.value = code; document.body.appendChild(ta); ta.select();
+        try { if (document.execCommand('copy')) ok(); else fail(); } catch(e){ fail(); }
+        document.body.removeChild(ta);
+      }
+    });
+  });
+
+  /* topic navigation and search */
+  var links = {};
+  document.querySelectorAll('nav.side a').forEach(function(a){ links[a.getAttribute('data-sec')] = a; });
+  var sections = Array.from(document.querySelectorAll('article.card'));
+  var q = document.getElementById('q'), empty = document.getElementById('empty');
+  var results = document.getElementById('search-results');
+  var pageNav = document.getElementById('page-nav'), prev = document.getElementById('page-prev'), next = document.getElementById('page-next');
+  var hero = document.getElementById('top');
+  function showTopic(){
+    var id = (location.hash || '#overview').slice(1);
+    var target = document.getElementById(id);
+    var current = (target && target.closest('article.card')) || sections[0];
+    var index = sections.indexOf(current);
+    var term = q.value.trim().toLowerCase(), count = 0;
+    results.textContent = '';
+    sections.forEach(function(s){
+      var hit = !term || s.textContent.toLowerCase().indexOf(term) !== -1;
+      s.hidden = !!term || s !== current;
+      if (links[s.id]) links[s.id].classList.toggle('hidden', !hit);
+      if (links[s.id]) {
+        links[s.id].classList.toggle('active', !term && s === current);
+        if (!term && s === current) links[s.id].setAttribute('aria-current', 'page');
+        else links[s.id].removeAttribute('aria-current');
+      }
+      if (term && hit) {
+        var result = document.createElement('a');
+        result.href = '#' + s.id;
+        result.textContent = s.querySelector('h2').textContent;
+        results.appendChild(result);
+        count++;
+      }
+    });
+    hero.hidden = !!term || current.id !== 'overview';
+    results.hidden = !term || count === 0;
+    empty.style.display = term && count === 0 ? 'block' : 'none';
+    pageNav.hidden = !!term;
+    prev.hidden = index === 0;
+    next.hidden = index === sections.length - 1;
+    if (index > 0) {
+      prev.href = '#' + sections[index - 1].id;
+      prev.textContent = '← ' + sections[index - 1].querySelector('h2').textContent;
+    }
+    if (index < sections.length - 1) {
+      next.href = '#' + sections[index + 1].id;
+      next.textContent = sections[index + 1].querySelector('h2').textContent + ' →';
+    }
+  }
+  q.addEventListener('input', showTopic);
+  window.addEventListener('hashchange', function(){
+    q.value = '';
+    showTopic();
+    window.scrollTo(0, 0);
+  });
+  document.addEventListener('click', function(e){
+    var anchor = e.target.closest('a[href^="#"]');
+    if (anchor && anchor.hash === location.hash && q.value) {
+      q.value = '';
+      showTopic();
+    }
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && !document.activeElement.isContentEditable) { e.preventDefault(); q.focus(); }
+    if (e.key === 'Escape' && document.activeElement === q) { q.value = ''; q.dispatchEvent(new Event('input')); q.blur(); }
+  });
+
+  /* mobile menu */
+  var side = document.getElementById('side'), scrim = document.getElementById('scrim');
+  function setMenu(open){
+    var menuBtn = document.getElementById('menuBtn');
+    var restoreFocus = !open && side.classList.contains('open') && window.innerWidth <= 900 && side.contains(document.activeElement);
+    side.classList.toggle('open', open);
+    scrim.classList.toggle('show', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+    if (restoreFocus) menuBtn.focus();
+  }
+  document.getElementById('menuBtn').addEventListener('click', function(){ setMenu(!side.classList.contains('open')); });
+  scrim.addEventListener('click', function(){ setMenu(false); });
+  side.addEventListener('click', function(e){ if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setMenu(false); });
+  window.addEventListener('resize', function(){ if (window.innerWidth > 900) setMenu(false); });
+  showTopic();
+})();
+</script>
+</body>
+</html>
