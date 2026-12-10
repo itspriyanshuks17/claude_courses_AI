@@ -988,6 +988,7 @@ claude mcp get &lt;name&gt;</code></pre>
 </div>
 
 <script src="progress.js"></script>
+<script src="examples.js"></script>
 <script>
 (function(){
   var root = document.documentElement;
@@ -1038,20 +1039,6 @@ claude mcp get &lt;name&gt;</code></pre>
   window.addEventListener('learner-change', renderProgress);
   window.addEventListener('learning-progress-change', renderProgress);
   renderProgress();
-
-  /* copy buttons */
-  document.querySelectorAll('pre .copy').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      var code = btn.parentElement.querySelector('code').innerText;
-      var ok = function(){ btn.textContent = 'Copied'; setTimeout(function(){ btn.textContent = 'Copy'; }, 1400); };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).then(ok, function(){});
-      } else {
-        var ta = document.createElement('textarea'); ta.value = code; document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); ok(); } catch(e){} document.body.removeChild(ta);
-      }
-    });
-  });
 
   var diffFlags = document.querySelectorAll('#diff-practice .review-flag');
   var diffScore = document.getElementById('diff-score');

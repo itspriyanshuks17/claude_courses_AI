@@ -107,7 +107,7 @@ pre code{background:none;padding:0;font-size:inherit}
 .src a{display:block;padding:3px 0}
 .hide-sm{display:inline}
 .scrim{display:none;position:fixed;inset:var(--topbar-h) 0 0 0;background:rgba(0,0,0,.4);z-index:25}
-footer{color:var(--muted);font-size:13px;margin-top:30px}
+footer{color:var(--muted);font-size:13px;margin-top:30px;text-align:center}
 
 @media (min-width:1500px){
   .layout{max-width:1480px;grid-template-columns:310px minmax(0,1fr)}
@@ -1511,6 +1511,7 @@ Structure the report with an executive summary, a comparison table of the top fi
 </div>
 
 <script src="progress.js"></script>
+<script src="examples.js"></script>
 <script>
 (function(){
   var root = document.documentElement;
@@ -1590,22 +1591,6 @@ Structure the report with an executive summary, a comparison table of the top fi
     cap.querySelector('b').textContent=title;
     cap.querySelector('a').href='https://www.youtube.com/watch?v='+id;
     f.appendChild(wrap); f.appendChild(cap);
-  });
-
-  /* copy buttons */
-  document.querySelectorAll('pre .copy').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      var code = btn.parentElement.querySelector('code').innerText;
-      var ok = function(){ btn.textContent = 'Copied'; setTimeout(function(){ btn.textContent = 'Copy'; }, 1400); };
-      var fail = function(){ btn.textContent = 'Copy failed'; setTimeout(function(){ btn.textContent = 'Copy'; }, 2000); };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).then(ok, fail);
-      } else {
-        var ta = document.createElement('textarea'); ta.value = code; document.body.appendChild(ta); ta.select();
-        try { if (document.execCommand('copy')) ok(); else fail(); } catch(e){ fail(); }
-        document.body.removeChild(ta);
-      }
-    });
   });
 
   /* topic navigation and search */
