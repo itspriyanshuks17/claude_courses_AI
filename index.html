@@ -1158,6 +1158,20 @@
               <div class="card-bottom"><span class="card-meta">13 lessons · HTML notes</span><a class="card-link"
                   href="claude_platform_101.html">Open notes <span aria-hidden="true">↗</span></a></div>
             </article>
+            <article class="resource-card" data-type="course"
+              data-keywords="claude cowork collaboration delegation tasks automation context environment chat code multi-agent">
+              <div class="card-top">
+                <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24">
+                    <path d="M12 2l5.5 9h-11zM4 20h16v-6H4zm2 4h12M6 18h4M14 18h4" />
+                  </svg></span>
+                <span class="badge">COURSE NOTES</span>
+              </div>
+              <h3>Claude Cowork</h3>
+              <p>Learn to work collaboratively with Claude Cowork, from basic tasks to multi-agent workflows.</p>
+              <p class="course-progress" id="cowork-progress">Loading progress…</p>
+              <div class="card-bottom"><span class="card-meta">14 lessons · HTML notes</span><a class="card-link"
+                  href="claude_cowork.html">Open notes <span aria-hidden="true">↗</span></a></div>
+            </article>
             <article class="resource-card" data-type="notes"
               data-keywords="claude code 101 course notes document docx coding context workflows subagents skills mcp hooks">
               <div class="card-top">
@@ -1279,6 +1293,23 @@
               <span class="topic-art" aria-hidden="true"><span class="topic-icon"><svg viewBox="0 0 24 24"><path d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2.75 1.54v3.26L20 13m-14-4l2.75 1.54v3.26L6 13m7-6L9.25 6.46v3.08L13 11m0-6l2.75 1.54v3.08L13 11M9 16h6v2H9z"/></svg></span></span>
               <span class="topic-copy"><span class="topic-number">PRODUCTION</span><strong>From Script to Production</strong><span class="topic-description">Deploy and scale your Claude applications for production use.</span></span>
             </a>
+            <!-- Claude Cowork Topics -->
+            <a class="topic" href="claude_cowork.html#l1">
+              <span class="topic-art" aria-hidden="true"><span class="topic-icon"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></span></span>
+              <span class="topic-copy"><span class="topic-number">COLLABORATION</span><strong>What is Claude Cowork</strong><span class="topic-description">Understand Cowork and how it differs from other ways of working with Claude.</span></span>
+            </a>
+            <a class="topic" href="claude_cowork.html#l2">
+              <span class="topic-art" aria-hidden="true"><span class="topic-icon"><svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></span></span>
+              <span class="topic-copy"><span class="topic-number">SETUP</span><strong>Getting Started with Cowork</strong><span class="topic-description">Set up Cowork and launch your first task with Claude.</span></span>
+            </a>
+            <a class="topic" href="claude_cowork.html#l3">
+              <span class="topic-art" aria-hidden="true"><span class="topic-icon"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12h-4v4h-4v-4H4v-4h4V6h4v4h4v4z"/></svg></span></span>
+              <span class="topic-copy"><span class="topic-number">FEATURES</span><strong>Building Context for Cowork</strong><span class="topic-description">Create instructions, projects, skills, and plugins to customize Cowork.</span></span>
+            </a>
+            <a class="topic" href="claude_cowork.html#l5">
+              <span class="topic-art" aria-hidden="true"><span class="topic-icon"><svg viewBox="0 0 24 24"><path d="M12 2l5.5 9h-11zM4 20h16v-6H4zm2 4h12M6 18h4M14 18h4"/></svg></span></span>
+              <span class="topic-copy"><span class="topic-number">ADVANCED</span><strong>Multi-Agent Systems</strong><span class="topic-description">Coordinate multiple Claude instances and automate complex workflows.</span></span>
+            </a>
           </div>
             </div>
             <button class="carousel-button carousel-button-right" id="topics-next" aria-label="Scroll topics right">›</button>
@@ -1319,6 +1350,7 @@
       const seen = LearningProfiles.read('afn2-seen');
       const claude101 = LearningProfiles.read('c101-done');
       const platform = LearningProfiles.read('cp101b-seen');
+      const cowork = LearningProfiles.read('cowork-seen');
       document.getElementById('claude-progress').textContent = done === null ? 'Progress unavailable' :
         `${Array.from({ length: 12 }, (_, i) => String(i + 1)).filter((id) => done[id]).length} of 12 lessons marked done`;
       document.getElementById('fluency-progress').textContent = seen === null ? 'Progress unavailable' :
@@ -1327,6 +1359,8 @@
         `${Array.from({ length: 13 }, (_, i) => String(i + 1)).filter((id) => claude101[id]).length} of 13 lessons marked done`;
       document.getElementById('platform-progress').textContent = platform === null ? 'Progress unavailable' :
         `${Array.from({ length: 13 }, (_, i) => 'l' + (i + 1)).filter((id) => platform[id]).length} of 13 lessons visited`;
+      document.getElementById('cowork-progress').textContent = cowork === null ? 'Progress unavailable' :
+        `${Array.from({ length: 14 }, (_, i) => 'l' + (i + 1)).filter((id) => cowork[id]).length} of 14 lessons visited`;
     }
     window.addEventListener('learner-change', renderLearningProgress);
     window.addEventListener('learning-progress-change', renderLearningProgress);

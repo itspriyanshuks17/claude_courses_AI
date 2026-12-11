@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Claude Cowork Notes</title>
+<style>
+:root{
+  --bg:#faf9f5; --panel:#ffffff; --ink:#1f1e1d; --muted:#6b6963; --line:#e7e4dc;
+  --accent:#c15f3c; --accent-soft:#f6e6de; --code-bg:#f1efe8; --ok:#3b7a57;
+  --side:#f3f1ea; --shadow:0 1px 2px rgba(0,0,0,.05); --topbar-h:57px;
+}
+:root[data-theme="dark"]{
+  --bg:#1b1a18; --panel:#242321; --ink:#ece9e1; --muted:#a29e94; --line:#38362f;
+  --accent:#e08a67; --accent-soft:#3a2a22; --code-bg:#2d2b27; --ok:#6fbf8f;
+  --side:#201f1d; --shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);overflow-wrap:break-word;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--code-bg);padding:.12em .38em;border-radius:5px}
+kbd{font-family:ui-monospace,Menlo,monospace;font-size:.85em;background:var(--panel);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:.05em .4em}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;height:var(--topbar-h);padding:0 20px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.brand span{color:var(--accent)}
+.search{flex:1;min-width:0;max-width:460px;position:relative}
+.search input{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px}
+.search input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.menu-btn{display:none}
+
+/* layout */
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);max-width:1280px;margin:0 auto}
+nav.side{position:sticky;top:var(--topbar-h);align-self:start;height:calc(100vh - var(--topbar-h));height:calc(100dvh - var(--topbar-h));overflow:auto;overscroll-behavior:contain;padding:20px 14px 40px;background:var(--side);border-right:1px solid var(--line)}
+.side-header{padding:0 8px 16px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.side-header h3{margin:0 0 2px;font-size:14px;font-weight:600;color:var(--ink)}
+.side-header .progress-text{font-size:13px;color:var(--accent)}
+.course-map-btn{display:flex;gap:8px;align-items:center;padding:10px 12px;margin:8px 6px;border:1px solid var(--accent-soft);background:transparent;border-radius:10px;text-decoration:none;color:var(--ink);font-size:14.5px;cursor:pointer;transition:all .2s}
+.course-map-btn:hover{background:var(--accent-soft);border-color:var(--accent)}
+.course-map-btn .n{color:var(--accent);font-weight:600}
+.group{margin:16px 6px 4px;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+nav.side a{display:flex;gap:8px;align-items:baseline;padding:6px 8px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:14.5px}
+nav.side a:hover{background:var(--accent-soft)}
+nav.side a.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav.side a .n{color:var(--muted);font-variant-numeric:tabular-nums;min-width:1.5em}
+nav.side a.done .n::after{content:"✓";color:var(--ok);margin-left:2px}
+nav.side a.hidden{display:none}
+
+main{padding:36px 40px 120px;min-width:0}
+.hero{margin-bottom:28px}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0 0 10px;letter-spacing:-.02em}
+.hero p{color:var(--muted);margin:0;max-width:62ch;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:600}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin:0 0 22px;box-shadow:var(--shadow)}
+.card header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:6px}
+.card .tag{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.card .time{font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:1px 9px}
+.card h2{font-size:26px;line-height:1.2;margin:2px 0 12px;letter-spacing:-.015em;flex-basis:100%}
+.card h3{font-size:17px;margin:22px 0 8px}
+.card p{margin:0 0 12px}
+.card ul,.card ol{margin:0 0 14px;padding-left:22px}
+.card li{margin:4px 0}
+.card li::marker{color:var(--accent)}
+.done-row{margin-left:auto}
+.done-row label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.done-row input{accent-color:var(--ok);width:16px;height:16px}
+
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:12px 16px;margin:16px 0}
+.callout b:first-child{color:var(--accent)}
+.callout.try{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.callout.try b:first-child{color:var(--ok)}
+.recap{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line);color:var(--muted);font-size:15px}
+.recap b{color:var(--ink)}
+
+.tbl{overflow-x:auto;margin:10px 0 16px;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td code{word-break:break-word}
+th,td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--code-bg);font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+
+pre{position:relative;background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:38px 16px 14px;overflow:auto;font-size:13.5px;line-height:1.55;margin:10px 0 16px}
+pre code{background:none;padding:0;font-size:inherit}
+.copy{position:absolute;top:8px;right:8px;font-size:12px;padding:3px 9px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy:hover{color:var(--accent);border-color:var(--accent)}
+
+/* flow diagram */
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 6px}
+.flow .step{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:12px;padding:10px 16px;font-weight:600;text-align:center;min-width:110px}
+.flow .step small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.flow .arrow{color:var(--muted);font-size:20px}
+.loop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 4px}
+.loop .step{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:600;font-size:14.5px}
+.loop .arrow{color:var(--muted)}
+.note{color:var(--muted);font-size:13.5px;margin:2px 0 12px}
+
+.empty{display:none;text-align:center;color:var(--muted);padding:60px 0}
+.src a{display:block;padding:3px 0}
+.hide-sm{display:inline}
+.scrim{display:none;position:fixed;inset:var(--topbar-h) 0 0 0;background:rgba(0,0,0,.4);z-index:25}
+footer{color:var(--muted);font-size:13px;margin-top:30px}
+
+@media (min-width:1500px){
+  .layout{max-width:1480px;grid-template-columns:310px minmax(0,1fr)}
+  main{padding:44px 64px 140px}
+  body{font-size:17px}
+}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  nav.side{position:fixed;top:var(--topbar-h);left:0;bottom:0;width:min(300px,86vw);height:auto;z-index:30;transform:translateX(-100%);transition:transform .2s;padding-left:max(14px,env(safe-area-inset-left))}
+  nav.side.open{transform:none;box-shadow:6px 0 30px rgba(0,0,0,.18)}
+  nav.side.open ~ .scrim, .scrim.show{display:block}
+  nav.side a{padding:10px 8px}
+  .menu-btn{display:inline-block}
+  .topbar{padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));gap:8px}
+  .spacer{display:none}
+  .search{max-width:none}
+  main{padding:24px max(16px,env(safe-area-inset-right)) 100px max(16px,env(safe-area-inset-left))}
+  .card{padding:20px 18px}
+}
+@media (max-width:560px){
+  body{font-size:15.5px}
+  .hide-sm{display:none}
+  .hero p{font-size:16px}
+  .card{padding:18px 14px;border-radius:14px;margin-bottom:16px}
+  .card h2{font-size:22px}
+  .card h3{font-size:16px}
+  .card ul,.card ol{padding-left:20px}
+  th,td{padding:8px 10px}
+  table{font-size:13.5px}
+  pre{font-size:12.5px;padding-left:12px;padding-right:12px}
+  .callout{padding:10px 12px}
+  .flow,.loop{flex-direction:column;align-items:stretch}
+  .flow .arrow,.loop .arrow{transform:rotate(90deg);align-self:center;line-height:1}
+  .flow .step,.loop .step{min-width:0}
+}
+@media (max-width:420px){
+  .brand{display:none}
+  .btn{padding:7px 10px}
+}
+@media print{
+  .topbar,nav.side,.copy,.done-row{display:none!important}
+  .layout{display:block}
+  .card{break-inside:avoid;box-shadow:none}
+}
+
+/* video */
+figure.video{margin:14px 0 18px;padding:0}
+.vwrap{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.vwrap img,.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.vplay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.55));cursor:pointer;padding:0}
+.vplay span.btn-ring{width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(0,0,0,.35);transition:transform .15s}
+.vplay:hover span.btn-ring{transform:scale(1.07)}
+.vplay svg{width:28px;height:28px;margin-left:4px;fill:#c15f3c}
+.vplay:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.vcap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;margin-top:8px;font-size:13.5px;color:var(--muted)}
+.vcap b{color:var(--ink);font-weight:600}
+/* grids */
+.grid3,.grid4{display:grid;gap:12px;margin:10px 0 16px}
+.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.d{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);border-radius:12px;padding:14px 16px}
+.d b{display:block;color:var(--accent);margin-bottom:4px}
+.d span{font-size:14.5px;color:var(--ink)}
+@media (max-width:900px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.grid3,.grid4{grid-template-columns:1fr}}
+/* self-check */
+details.check{border:1px solid var(--line);border-radius:12px;padding:0 16px;margin:18px 0 6px;background:var(--code-bg)}
+details.check summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--accent)}
+details.check p{margin:0 0 12px}
+.card .time{white-space:nowrap}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 16px}@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+.card h4{margin:16px 0 6px;font-size:15.5px}
+code{font-size:.92em}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="btn menu-btn" id="menuBtn" aria-label="Open lesson list">☰</button>
+  <div class="brand">Claude <span>Cowork</span><span class="hide-sm"> · Notes</span></div>
+  <div class="search">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search notes" title="Press / to focus" autocomplete="off">
+  </div>
+  <div class="spacer"></div>
+  <button class="btn" id="themeBtn">Dark</button>
+</div>
+
+<div class="layout">
+<nav class="side" id="side">
+  <div class="side-header">
+    <h3>Your learning path</h3>
+    <p class="progress-text" id="progressText">0 of 14 lessons done</p>
+  </div>
+  <a href="#overview" data-sec="overview" class="course-map-btn"><span class="n">★</span>Course map</a>
+  <div class="group">Meet Cowork</div>
+  <a href="#l1" data-sec="l1"><span class="n">1</span>What is Cowork</a>
+  <a href="#l2" data-sec="l2"><span class="n">2</span>Setting up</a>
+  <a href="#l3" data-sec="l3"><span class="n">3</span>What it can do</a>
+  <a href="#l4" data-sec="l4"><span class="n">4</span>Your first task</a>
+  <div class="group">Make it yours</div>
+  <a href="#l5" data-sec="l5"><span class="n">5</span>Better results faster</a>
+  <a href="#l6" data-sec="l6"><span class="n">6</span>Instructions and projects</a>
+  <a href="#l7" data-sec="l7"><span class="n">7</span>Skills</a>
+  <a href="#l8" data-sec="l8"><span class="n">8</span>Plugins</a>
+  <div class="group">Use it wherever you work</div>
+  <a href="#l9" data-sec="l9"><span class="n">9</span>Claude in Chrome</a>
+  <a href="#l10" data-sec="l10"><span class="n">10</span>Claude for Microsoft 365</a>
+  <div class="group">Sharing and safety</div>
+  <a href="#l11" data-sec="l11"><span class="n">11</span>Working safely</a>
+  <a href="#l12" data-sec="l12"><span class="n">12</span>Validating skills</a>
+  <a href="#l13" data-sec="l13"><span class="n">13</span>Share with your team</a>
+  <a href="#l14" data-sec="l14"><span class="n">14</span>Wrap up</a>
+  <div class="group">Quick reference</div>
+  <a href="#cheatsheet" data-sec="cheatsheet"><span class="n">⌘</span>Cheat sheet</a>
+  <a href="#sources" data-sec="sources"><span class="n">↗</span>Sources</a>
+</nav>
+<div class="scrim" id="scrim"></div>
+
+<main id="main">
+<section class="hero" id="top">
+  <h1>Introduction to Claude Cowork: Course Notes</h1>
+  <p>Detailed study notes for all 14 lessons: what Cowork is, setting up, choosing and delegating work, making it yours with instructions, projects, skills and plugins, using it in Chrome and Microsoft 365, and working safely and sharing with a team.</p>
+  <div class="chips"><span class="chip">14 lessons + quiz</span><span class="chip">~2.5 hours</span><span class="chip">Notes as of Dec 2026</span></div>
+</section>
+
+<div class="empty" id="empty">No sections match your search.</div>
+
+<article class="card" id="overview">
+  <header><span class="tag">Overview</span></header>
+  <h2>Course map</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Lesson</th><th>Module</th><th>Time</th><th>Core idea</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><a href="#l1">What is Claude Cowork</a></td><td>Meet Cowork</td><td>15 min</td><td>Chat to think, Cowork to delegate, Code to build</td></tr>
+      <tr><td>2</td><td><a href="#l2">Setting up Claude Cowork</a></td><td>Meet Cowork</td><td>20 min</td><td>Folder, connectors, permission modes</td></tr>
+      <tr><td>3</td><td><a href="#l3">What Cowork can do for you</a></td><td>Meet Cowork</td><td>10 min</td><td>Multi-step, file-based, multi-tool; scheduling; mobile</td></tr>
+      <tr><td>4</td><td><a href="#l4">Hand Cowork your first task</a></td><td>Meet Cowork</td><td>25 min</td><td>Prompt, clarify, steer, review</td></tr>
+      <tr><td>5</td><td><a href="#l5">Get better results faster</a></td><td>Make it yours</td><td>2 min</td><td>Four building blocks that compound</td></tr>
+      <tr><td>6</td><td><a href="#l6">Global instructions and projects</a></td><td>Make it yours</td><td>15 min</td><td>Standing context</td></tr>
+      <tr><td>7</td><td><a href="#l7">Skills</a></td><td>Make it yours</td><td>10 min</td><td>Reusable playbooks</td></tr>
+      <tr><td>8</td><td><a href="#l8">Plugins</a></td><td>Make it yours</td><td>15 min</td><td>Skills bundled around a job</td></tr>
+      <tr><td>9</td><td><a href="#l9">Claude in Chrome</a></td><td>Use it wherever you work</td><td>10 min</td><td>Reach tools with no connector</td></tr>
+      <tr><td>10</td><td><a href="#l10">Claude for Microsoft 365</a></td><td>Use it wherever you work</td><td>5 min</td><td>Claude inside Word, Excel, PowerPoint, Outlook</td></tr>
+      <tr><td>11</td><td><a href="#l11">Best practices for working safely</a></td><td>Sharing and safety</td><td>~9 min</td><td>Contain, specify, check</td></tr>
+      <tr><td>12</td><td><a href="#l12">Validating skills for plugins</a></td><td>Sharing and safety</td><td>~8 min</td><td>Lightweight evals</td></tr>
+      <tr><td>13</td><td><a href="#l13">Share what you build with your team</a></td><td>Sharing and safety</td><td>8 min</td><td>Private marketplace, owners, habits</td></tr>
+      <tr><td>14</td><td><a href="#l14">Wrap up and next steps</a></td><td>Sharing and safety</td><td>2 min</td><td>Pick one thing this week</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><b>Notes on these notes.</b> They follow the Academy pages. Several lessons have interactive widgets and videos whose content is not in the page text, so those parts are not reproduced. Lessons 11 and 12 show a duration merged with the lesson number, so their times are my best reading. Menus and plan availability change, so check the live lesson if something looks different.</div>
+  <div class="callout"><b>The running arc.</b> Lesson 2 asks you to pick a folder; Lesson 3 to pick a task; Lesson 4 to delegate it; Lessons 6 to 8 to turn what worked into standing context, skills and plugins; Lessons 11 to 13 to do it safely and share it.</div>
+</article>
+
+<!-- L1 -->
+<article class="card lesson" id="l1" data-n="1">
+  <header><span class="tag">Lesson 1</span><span class="time">15 min</span><span class="time">Meet Claude Cowork</span>
+    <span class="done-row"><label><input type="checkbox" data-done="1"> Done</label></span>
+    <h2>What is Claude Cowork</h2></header>
+
+  <h3>Objectives</h3>
+  <ul>
+    <li>Define Cowork and how it differs from other ways of working with Claude.</li>
+    <li>Understand Cowork as Claude working <b>in your environment</b>: your files, apps and tools.</li>
+    <li>Know when to chat, when to delegate to Cowork, and when Claude Code fits.</li>
+  </ul>
+
+  <h3>Key takeaways</h3>
+  <div class="grid2">
+    <div class="d"><b>Built for the work, not just the answer</b><span>It works where you work: your machine, cloud apps, or your browser.</span></div>
+    <div class="d"><b>About delegating</b><span>Chat still suits thinking, drafting and questions. Cowork adds: describe an outcome, Claude plans, executes and delivers.</span></div>
+    <div class="d"><b>Multi-step, longer-running work</b><span>Spans several tools and ends in a real artifact.</span></div>
+    <div class="d"><b>You stay in control</b><span>Shows its plan first, asks by default before actions that matter (sending, deleting, sharing), and lets you steer any time.</span></div>
+  </div>
+
+  <h3>What it is</h3>
+  <p>Point Cowork at a folder or project, connect the apps where your work lives (Gmail, Slack, Google Drive, calendar), and describe the goal. Claude plans, uses the files and tools it needs, and returns a deliverable.</p>
+  <p>Available in the <b>Claude desktop app, on the web and on your phone</b>. The desktop app is best for files on your computer because Claude can open and save them directly. Depending on the app version, Cowork may have its own tab, or you describe a task in a normal conversation and Claude turns it into a Cowork task.</p>
+  <div class="callout"><b>Mental model:</b> Chat is for questions and iteration. Cowork is for handing off work you would otherwise do yourself. Many new users start by chatting but get the most value by delegating whole tasks.</div>
+
+  <h3>How it works in your environment</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Environment</th><th>What Claude does</th></tr></thead>
+    <tbody>
+      <tr><td><b>Your files</b></td><td>Reads the folder you point it at and writes finished outputs back</td></tr>
+      <tr><td><b>Your apps</b></td><td>Pulls context from connected email, calendar, messaging, drive and CRM tools</td></tr>
+      <tr><td><b>Your browser</b></td><td>Uses Claude in Chrome to read and act on pages (dashboards, portals, logged-in pages) when no connector exists</td></tr>
+      <tr><td><b>Your tools</b></td><td>Takes action rather than only describing what to do</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Chat vs. Cowork vs. Code</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Mode</th><th>Best for</th><th>Shape of work</th></tr></thead>
+    <tbody>
+      <tr><td><b>Chat</b></td><td>Quick exchanges, brainstorming, exploratory thinking</td><td>Turn-by-turn, one tool at a time</td></tr>
+      <tr><td><b>Cowork</b></td><td>Multi-tool tasks that take time and produce finished outputs</td><td>Sustained working session that plans and delivers</td></tr>
+      <tr><td><b>Code</b></td><td>Writing and shipping software</td><td>Dev environment in your codebase with terminal and git</td></tr>
+    </tbody>
+  </table></div>
+  <p>The lesson has an interactive six-scenario challenge for choosing the mode; its content is not in the page text. One-line recap: <b>Chat is for thinking with Claude. Cowork is for delegating to Claude. Code is for building software with Claude.</b></p>
+
+  <h3>Reflection</h3>
+  <p>Think of a recent task where the value was in the <i>doing</i>: work spanning several tools, a deliverable you assembled by hand, or a weekly task you would like to automate. You revisit it in Lessons 3 and 4.</p>
+
+  <details class="check"><summary>Self-check</summary>
+    <p><b>Q: Why use the desktop app for local files?</b><br>It is where Claude can open and save files on your computer directly.</p>
+    <p><b>Q: Chat vs Cowork in one sentence?</b><br>Chat for questions and iteration; Cowork for handing off whole multi-step tasks.</p>
+    <p><b>Q: Which mode for shipping software?</b><br>Code.</p>
+  </details>
+  <p class="recap"><a href="https://academy.claude.com/courses/introduction-to-claude-cowork/what-is-cowork" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+</article>
+
+<!-- L2 -->
+<article class="card lesson" id="l2" data-n="2">
+  <header><span class="tag">Lesson 2</span><span class="time">20 min</span><span class="time">Meet Claude Cowork</span>
+    <span class="done-row"><label><input type="checkbox" data-done="2"> Done</label></span>
+    <h2>Setting up Claude Cowork</h2></header>
+
+  <h3>Objectives</h3>
+  <ul>
+    <li>Give Claude a place to work: a folder on your computer (desktop app) or a project.</li>
+    <li>Connect the apps where your work lives.</li>
+    <li>Know what Claude asks before acting, and what it does not.</li>
+  </ul>
+
+  <h3>1. Get set up</h3>
+  <ul>
+    <li>Runs in the desktop app (Mac and Windows), on the web and in the mobile app.</li>
+    <li>This lesson uses the desktop app, the only one where Claude can work directly with files on your computer.</li>
+    <li>Install from claude.com/download, open and sign in. <b>A paid Claude plan is required.</b></li>
+  </ul>
+
+  <h3>2. Point Claude at a folder</h3>
+  <ol>
+    <li>Click <b>Work in a project or folder</b> in the prompt bar.</li>
+    <li>Choose a folder on your computer.</li>
+  </ol>
+  <p>Claude reads every file in it (Word, Excel, PDF, PowerPoint included) and saves finished outputs back there.</p>
+  <ul>
+    <li><b>Scope it to one project or workstream.</b> Not your whole Documents folder.</li>
+    <li>The folder is where Cowork has <b>read and write access</b>: it can open, edit, create and organize files. That is what separates a working folder from attaching files to a message.</li>
+    <li>Pick a real folder with source materials, relevant documents and templates.</li>
+    <li><b>Cloud files behave differently.</b> Many connectors, including the default Google Drive and M365 ones, are read-and-search only; others can create or edit. Check each connector's description.</li>
+    <li>Tasks started on the web or phone reach connectors but <b>not local folders</b>; start local-file tasks in the desktop app.</li>
+  </ul>
+
+  <h3>3. Add connectors</h3>
+  <p>Set up once under <b>Customize</b>, then toggle on or off per task.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Category</th><th>Examples</th><th>Typical use</th></tr></thead>
+    <tbody>
+      <tr><td>Email and calendar</td><td>Outlook (via M365), Gmail</td><td>Context from meetings, follow-ups, past threads</td></tr>
+      <tr><td>Messaging</td><td>Slack, Teams (via M365)</td><td>Search channel history, summarize discussion</td></tr>
+      <tr><td>Cloud storage</td><td>SharePoint/OneDrive, Google Drive, Box</td><td>Documents not stored locally</td></tr>
+      <tr><td>CRM and project tools</td><td>Notion, HubSpot, Salesforce, Asana, Linear</td><td>Where your team's real data lives</td></tr>
+    </tbody>
+  </table></div>
+  <p>Once on, reference them naturally: "Check what the team said in Slack about the launch" or "Find the customer follow-up email from last quarter". For internal dashboards or portals behind a login, <b>Claude in Chrome</b> can read and interact with pages (Lesson 9; it may not be available on some enterprise plans).</p>
+
+  <h3>4. The permissions model</h3>
+  <p>Picking a folder automatically authorizes Claude to read and write in it. Two modes:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Mode</th><th>Behavior</th><th>Use when</th></tr></thead>
+    <tbody>
+      <tr><td><b>Ask before acting</b> (default)</td><td>Pauses for approval before any action affecting the outside world: sending email, posting messages, sharing files</td><td>Most work</td></tr>
+      <tr><td><b>Act without asking</b></td><td>Does not pause for those actions</td><td>Only tools and tasks you trust</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><b>Constant in both modes:</b> Claude always asks before <b>permanently deleting</b> a file, and that prompt cannot be skipped.</div>
+
+  <h3>5. Try it now</h3>
+  <ol>
+    <li><b>Pick a folder with real work</b> (client account, deliverable in progress). If you prefer not to expose a live folder, copy its contents into a new one. Real material, not toy files.</li>
+    <li><b>Connect one app.</b> Email or cloud storage is the highest-value first connector for many.</li>
+    <li><b>Ask for a summary.</b> The prompt begins "Take a look at everything in this folder and write me a brief on what you've learned" and asks for what is in the folder, how documents relate, surprising insights and anything else worth sharing. Click <b>Open in Cowork</b> to run it.</li>
+    <li><b>Check the brief against your own knowledge:</b> what did it catch that you missed, what did it miss or get wrong, what surprised you?</li>
+  </ol>
+<pre><button class="copy">Copy</button><code>Take a look at everything in this folder and write me a brief on what you've learned. Cover what's in the folder, how the documents relate to one another, any surprising insights, and anything else worth sharing.</code></pre>
+  <p class="note">Paraphrased from the lesson's description of its example prompt; the lesson's exact text is on its page.</p>
+
+  <details class="check"><summary>Self-check</summary>
+    <p><b>Q: What does choosing a folder authorize?</b><br>Read and write access inside it.</p>
+    <p><b>Q: Which action always prompts, in both modes?</b><br>Permanently deleting a file.</p>
+    <p><b>Q: Why can a task started from your phone not edit local files?</b><br>Web and phone tasks reach connectors, not folders on your computer.</p>
+  </details>
+  <p class="recap"><a href="https://academy.claude.com/courses/introduction-to-claude-cowork/getting-set-up" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+</article>
+
+<!-- L3 -->
+<article class="card lesson" id="l3" data-n="3">
+  <header><span class="tag">Lesson 3</span><span class="time">10 min</span><span class="time">Meet Claude Cowork</span>
+    <span class="done-row"><label><input type="checkbox" data-done="3"> Done</label></span>
+    <h2>What Claude Cowork can do for you</h2></header>
+
+  <h3>Objectives</h3>
+  <ul>
+    <li>Identify the three patterns of work that suit Cowork.</li>
+    <li>Set up a scheduled task by asking Claude.</li>
+    <li>Start or check a task from your phone or any browser.</li>
+  </ul>
+
+  <h3>1. Three patterns</h3>
+  <div class="grid3">
+    <div class="d"><b>Multi-step</b><span>Gather context, compare sources, research, draft, format, from one prompt. E.g. sort a week of feedback emails into themes with quotes; merge figures from three reports and a spreadsheet into an interactive dashboard.</span></div>
+    <div class="d"><b>File-based</b><span>The goal is a real artifact: doc, spreadsheet, deck, PDF. E.g. a client proposal from your template and meeting notes; a monthly metrics report with charts from raw sheets.</span></div>
+    <div class="d"><b>Multi-tool</b><span>Spans Gmail, Slack, M365, calendar, CRM via connectors. Cowork plans across them and runs the sequence as one delegation. E.g. Outlook follow-ups after a meeting; summarize everything said in Slack about a launch.</span></div>
+  </div>
+  <p>If a job requires juggling steps, files and tools, hand it to Cowork.</p>
+
+  <h3>2. Scheduled tasks</h3>
+  <p>Two ways to set one up:</p>
+  <ol>
+    <li><b>Start fresh:</b> ask Claude to set up a scheduled task; describe the task and cadence; Claude drafts a prompt for you to review and accept.</li>
+    <li><b>Convert a proven process</b> (the natural path): do the task once in Cowork, confirm the output, then ask Claude to make that exact process recurring. State cadence, review, accept.</li>
+  </ol>
+  <p>Cadences mentioned: hourly, daily, weekdays, weekly.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Task needs...</th><th>Where it runs</th></tr></thead>
+    <tbody>
+      <tr><td>Only connectors</td><td>Remotely at the scheduled time; your computer need not be on</td></tr>
+      <tr><td>Local files or apps</td><td>On your computer; the desktop app must be open. If it is closed, asleep or off, it runs when you return and you are notified of the delay</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>Ideas:</b> Friday afternoon review (shipped work, key decisions from Slack/Teams, next-week preview); monthly metrics roll-up on the first; a morning briefing of meetings with context from past notes and email.</p>
+
+  <h3>3. Work away from your desk</h3>
+  <p>Cowork also runs on the web and in the mobile app: start on your phone, check from any browser, collect at your desk. These run remotely, so your computer need not be on.</p>
+  <ul>
+    <li>Web and phone tasks reach connectors, <b>not local folders</b>.</li>
+    <li>A task <b>stays where it started</b>; to change where the work happens, start a new task.</li>
+    <li>Your administrator may control whether this is enabled.</li>
+    <li>Examples: from your phone, pull last quarter's support tickets and draft a one-page summary before a client call; at an offsite, compare revised vendor contract terms with last year's agreement in Drive and list every change.</li>
+  </ul>
+
+  <h3>Reflection</h3>
+  <p>Review this week's calendar or to-do list. Choose one piece of work that matches at least one pattern and write it down. You use it in Lesson 4.</p>
+
+  <details class="check"><summary>Self-check</summary>
+    <p><b>Q: Name the three patterns.</b><br>Multi-step, file-based, multi-tool.</p>
+    <p><b>Q: What is the recommended way to create a recurring task?</b><br>Run it once, confirm the output, then ask Claude to make it recurring.</p>
+    <p><b>Q: Does a scheduled task using local files run with the laptop closed?</b><br>No. It runs when you return and you are told of the delay.</p>
+  </details>
+  <p class="recap"><a href="https://academy.claude.com/courses/introduction-to-claude-cowork/scheduled-tasks" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+</article>
+
+<!-- L4 -->
+<article class="card lesson" id="l4" data-n="4">
+  <header><span class="tag">Lesson 4</span><span class="time">25 min</span><span class="time">Meet Claude Cowork</span>
+    <span class="done-row"><label><input type="checkbox" data-done="4"> Done</label></span>
+    <h2>Hand Claude Cowork your first task</h2></header>
+
+  <h3>Objectives</h3>
+  <ul>
+    <li>Walk a task from delegation through mid-task steering to final review.</li>
+    <li>Answer Cowork's clarifying questions in ways that improve output.</li>
+    <li>Redirect Claude when it heads the wrong way.</li>
+  </ul>
+  <p>The lesson frames this as <b>briefing a capable colleague, not chatting with a bot</b>. Takeaways from its video: Claude asks clarifying questions before committing; you can steer mid-task instead of restarting; the deliverable is the <b>file</b> on your computer, not the chat, and you review it like a colleague's work.</p>
+
+  <div class="loop"><span class="step">1 Delegate</span><span class="arrow">→</span><span class="step">2 Answer questions</span><span class="arrow">→</span><span class="step">3 Steer</span><span class="arrow">→</span><span class="step">4 Review</span></div>
+
+  <h3>1. Delegate</h3>
+  <ol>
+    <li>Open Claude.</li>
+    <li>Choose where context lives: a folder (desktop app) or a project.</li>
+    <li>Turn on connectors that hold relevant context.</li>
+    <li>Write your prompt.</li>
+  </ol>
+  <h4>A good prompt does three things</h4>
+  <div class="grid3">
+    <div class="d"><b>Names the deliverable</b><span>Format and length: "a one-page brief", "a ranked list with notes per candidate".</span></div>
+    <div class="d"><b>Names the inputs</b><span>The folder, channels, date range or apps to use.</span></div>
+    <div class="d"><b>Names the nuances</b><span>Expertise or constraints Claude would not know. Lesson example: "I want to see base, best, and worst case scenarios that also account for the 3 new locations we opened in Q3 last year."</span></div>
+  </div>
+  <p>Prompting Cowork takes more upfront effort than prompting a chatbot; the trade is fewer follow-up rounds.</p>
+
+  <h3>2. Answer the clarifying questions</h3>
+  <ul>
+    <li>Claude asks about ambiguities before starting because it returns only a finished artifact.</li>
+    <li>Most questions offer clickable options; if none fit, answer in your own words.</li>
+    <li>Specific answers produce better output.</li>
+  </ul>
+
+  <h3>3. Steer mid-task</h3>
+  <ul>
+    <li>Watch the plan and progress. If it goes wrong (wrong source, format or tone), interrupt.</li>
+    <li>If the run is substantially off, stop it, refine the prompt and restart with what you learned.</li>
+    <li>Do not wait to finish and then regenerate; redirecting is cheap.</li>
+  </ul>
+
+  <h3>4. Review the deliverable</h3>
+  <p>Preview it in the app or open it from your folder.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Check</th><th>How</th></tr></thead>
+    <tbody>
+      <tr><td><b>Objective</b></td><td>Does it meet what you asked, or something subtly different?</td></tr>
+      <tr><td><b>Facts</b></td><td>Verify figures and claims against source material. Ask which documents it used and check them yourself</td></tr>
+      <tr><td><b>Fabrications</b></td><td>Any specific date, name or quote you cannot trace to an input is a warning sign</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>Mostly right: say what to change. Claude edits faster than it regenerates.</li>
+    <li>Wrong in a major way: the prompt probably lacked key context; supply it and ask for adjustments.</li>
+  </ul>
+
+  <h3>Try it now</h3>
+  <p>Use the task from Lesson 3 (or a new one). Name deliverable, inputs and nuances; answer questions specifically; steer if it drifts; review carefully. The first run teaches the most.</p>
+
+  <details class="check"><summary>Self-check</summary>
+    <p><b>Q: Three elements of a good Cowork prompt?</b><br>Deliverable, inputs, nuances.</p>
+    <p><b>Q: Draft is mostly right. Regenerate or edit?</b><br>Tell Claude what to change; editing is faster than regenerating.</p>
+    <p><b>Q: Red flag in the output?</b><br>A specific date, name or quote that you cannot trace to an input.</p>
+  </details>
+  <p class="recap"><a href="https://academy.claude.com/courses/introduction-to-claude-cowork/the-task-loop" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+</article>
+
+<!-- L5 -->
+<article class="card lesson" id="l5" data-n="5">
+  <header><span class="tag">Lesson 5</span><span class="time">2 min</span><span class="time">Make Claude Cowork yours</span>
+    <span class="done-row"><label><input type="checkbox" data-done="5"> Done</label></span>
+    <h2>Get better results faster</h2></header>
+
+  <p><b>Objective:</b> name the four building blocks that make Claude better at your work over time. The more Claude knows about you, your work and your team's methods, the better and faster each later deliverable becomes; context you provide once keeps helping.</p>
+  <div class="grid4">
+    <div class="d"><b>Global instructions</b><span>Apply to every conversation. Add once you know what should always hold.</span></div>
+    <div class="d"><b>Projects</b><span>Suited to recurring workstreams.</span></div>
+    <div class="d"><b>Skills</b><span>Start here when you keep explaining the same workflow.</span></div>
+    <div class="d"><b>Plugins</b><span>Add when you and your team have refined a process worth sharing.</span></div>
+  </div>
+  <p>You do not need all four on day one; adopt them as use grows. Next: Lesson 6 (instructions and projects), Lessons 7 and 8 (skills and plugins, ending with a hands-on plugin install).</p>
+
+  <details class="check"><summary>Self-check</summary>
+    <p><b>Q: Which block first if you keep re-explaining the same workflow?</b><br>A skill.</p>
+    <p><b>Q: Which is for a process your whole team has refined?</b><br>A plugin.</p>
+  </details>
+  <p class="recap"><a href="https://academy.claude.com/courses/introduction-to-claude-cowork/research-analysis-at-scale" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+</article>
+
+<!-- L6 -->
+<article class="card lesson" id="l6" data-n="6">
+  <header><span class="tag">Lesson 6</span><span class="time">15 min</span><span class="time">Make Claude Cowork yours</span>
+    <span class="done-row"><label><input type="checkbox" data-done="6"> Done</label></span>
+    <h2>Standing context: global instructions and projects</h2></header>
+
+  <h3>Objectives</h3>
+  <ul>
+    <li>Set global instructions so Claude starts every session knowing how you work.</li>
+    <li>Decide when work belongs in a project.</li>
+    <li>Choose among the three ways to start a project.</li>
+  </ul>
+  <p>Claude's general memory from your conversations also applies in Cowork, but context that <i>reliably</i> carries over comes from deliberate setup: <b>global instructions</b> apply to every session; <b>projects</b> build memory automatically from conversations inside them. Most people start with global instructions and add projects as recurring work appears.</p>
+
+  <h3>Global instructions: the brief for every session</h3>
+  <p>A standing brief you write once. Claude references it in every session, including chats and scheduled tasks.</p>
+  <ol>
+    <li>Open <b>Settings</b> and find <b>Global instructions</b> (labeled "Instructions for Claude" in some versions).</li>
+    <li>Write your brief and save.</li>
+  </ol>
+  <p><b>Include:</b> who you are and what you do; shorthand and acronyms; how you want output delivered (format, length, tone).</p>
+  <div class="callout"><b>Tip:</b> they need not be complete on day one. Corrections you repeat (bottom line first, no Oxford commas) are good additions.</div>
+
+  <h3>Projects: a scoped workspace for a stream of work</h3>
+  <p>Global instructions describe <i>you</i>; projects describe <i>what you are working on</i>.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Component</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><b>Instructions</b></td><td>Like global instructions, scoped to the project (e.g. guidance for a weekly team meeting that collects org-wide data into a slide deck)</td></tr>
+      <tr><td><b>Scheduled tasks</b></td><td>Recurring runs set up from a conversation in the project (Friday status pull, pre-meeting brief, month-end rollup); they always run with the project's context</td></tr>
+      <tr><td><b>Context</b></td><td>Folders or links Claude works from; every conversation in the project can access them</td></tr>
+      <tr><td><b>Memory</b></td><td>What Claude learns from your conversations in the project. Builds over time; you do not write it</td></tr>
+    </tbody>
+  </table></div>
+  <p>Outside a project each session starts fresh apart from global instructions. Inside one, every conversation adds to what Claude knows.</p>
+  <p><b>Good streams of work for a project:</b></p>
+  <ul>
+    <li><b>A client or account:</b> meeting notes, deliverables, standing instructions.</li>
+    <li><b>A recurring deliverable:</b> monthly report, quarterly review, weekly update; each cycle builds on the last.</li>
+    <li><b>A launch or initiative:</b> briefs, decisions and status in one place until it ships.</li>
+  </ul>
+
+  <h3>Three ways to start a project</h3>
+  <ol>
+    <li><b>From scratch:</b> start empty, add instructions and context as you go.</li>
+    <li><b>From an existing folder:</b> the folder becomes the project's working directory.</li>
+    <li><b>From an existing project:</b> carry over its instructions and knowledge.</li>
+  </ol>
+  <p>To create one: <b>Projects</b> in the sidebar, <b>New project</b>, pick an option. Working folder, instructions and connectors can change any time.</p>
+
+  <h3>Try it now</h3>
+  <ol>
+    <li><b>Write a first-pass global instructions block.</b> Keep it short: role, company and one or two main streams of work; common acronyms; the deliverables you produce (docs, decks, briefs, models); preferred style (concise, lead with the recommendation); review preference (e.g. check Markdown previews before creating final files).</li>
+    <li><b>Create a project for one stream of work</b> that recurs, pointed at the folder where its materials live.</li>
+  </ol>
+<pre><button class="copy">Copy</button><code>About me: I'm a [role] at [company]. My main work is [stream 1] and [stream 2].
+Shorthand: [acronym] = [meaning]; [acronym] = [meaning].
+Deliverables I produce: [docs / decks / briefs / models].
+Style: concise; lead with the recommendation; keep background brief.
+Before creating final files, show me a Markdown preview.</code></pre>
+  <p class="note">My template following the lesson's list of starter elements; the lesson's own copyable starter prompt is on its page.</p>
+
+  <details class="check"><summary>Self-check</summary>
+    <p><b>Q: Global instructions vs projects?</b><br>Global instructions describe you and apply everywhere; projects are scoped to one stream of work and accumulate memory.</p>
+    <p><b>Q: Who writes project memory?</b><br>Claude builds it from your conversations in the project.</p>
+    <p><b>Q: Three ways to start a project?</b><br>From scratch, from an existing folder, from an existing project.</p>
+  </details>
+  <p class="recap"><a href="https://academy.claude.com/courses/introduction-to-claude-cowork/giving-cowork-context" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+</article>
+
+<!-- L7 -->
+<article class="card lesson" id="l7" data-n="7">
+  <header><span class="tag">Lesson 7</span><span class="time">10 min</span><span class="time">Make Claude Cowork yours</span>
+    <span class="done-row"><label><input type="checkbox" data-done="7"> Done</label></span>
+    <h2>Skills: teach Claude Cowork your way</h2></header>
+
+  <h3>Objectives</h3>
+  <ul>
+    <li>Define a skill and how Claude uses one.</li>
+    <li>Recognize the four building blocks a skill can include.</li>
+    <li>Build a skill from one of your recurring processes.</li>
+  </ul>
+
+  <h3>What a skill is</h3>
+  <p>A reusable <b>playbook</b>: a folder of files and resources teaching Claude how to do a specific kind of work your way. When a task matches, Claude loads the playbook and follows it. It happens automatically; you can also be explicit: "use the board memo drafting skill."</p>
+
+  <h3>What is inside</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Component</th><th>Purpose</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td><b>Instructions</b> (SKILL.md)</td><td>What the skill does, when to use it, how</td><td>A runbook written for a new colleague</td></tr>
+      <tr><td><b>Assets</b></td><td>Raw materials for real-looking output</td><td>Logos, brand templates, slide masters, fonts</td></tr>
+      <tr><td><b>References</b></td><td>Show what "good" looks like</td><td>Example outputs, style guides, clause libraries, past work</td></tr>
+      <tr><td><b>Scripts</b></td><td>Steps that must run the same way every time</td><td>Variance calculation, structured comparison, chart formatter, doc reformatter</td></tr>
+    </tbody>
+  </table></div>
+  <p>Any combination works; some skills need only SKILL.md. Include what the work needs and nothing more.</p>
+
+  <h3>Build a skill with Claude</h3>
+  <ol>
+    <li>Start a new conversation (select <b>Cowork</b> if offered).</li>
+    <li>Use this prompt, filling in your process.</li>
+    <li>Answer Claude's questions: what it should do, when it triggers, what good output looks like, which resources to use. Be specific and point to real examples, templates and prior outputs.</li>
+    <li>Claude produces a skill folder ready to install.</li>
+    <li>Find installed skills under <b>your skills</b> (claude.ai/desktop/customize/skills/yours).</li>
+  </ol>
+<pre><button class="copy">Copy</button><code>I want to build a skill for [the recurring process you're tired of re-explaining]. Walk me through what you need to know.</code></pre>
+  <p><b>Making changes:</b> give Claude the correction and ask it to update the skill, then save. Lesson example: "Add a step that flags any deal over $100K that slipped two stages — that always matters."</p>
+  <p><b>Scope:</b> skills work in any conversation, including inside a project.</p>
+
+  <h3>Reflection</h3>
+  <p>Think of one process you repeat (a report, a format, a checklist) and write it down. That is your first skill candidate; build it when you have time.</p>
+
+  <details class="check"><summary>Self-check</summary>
+    <p><b>Q: Do you have to name a skill to use it?</b><br>No, Claude uses relevant skills automatically; naming is optional.</p>
+    <p><b>Q: Four possible parts of a skill?</b><br>Instructions, assets, references, scripts.</p>
+    <p><b>Q: How do you fix a skill that missed something?</b><br>Tell Claude the correction, ask it to update the skill, and save.</p>
+  </details>
+  <p class="recap"><a href="https://academy.claude.com/courses/introduction-to-claude-cowork/file-document-tasks" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+</article>
+
+<!-- L8 -->
+<article class="card lesson" id="l8" data-n="8">
+  <header><span class="tag">Lesson 8</span><span class="time">15 min</span><span class="time">Make Claude Cowork yours</span>
+    <span class="done-row"><label><input type="checkbox" data-done="8"> Done</label></span>
+    <h2>Plugins: encode your team's expertise</h2></header>
+
+  <h3>Objectives</h3>
+  <ul>
+    <li>Define a plugin and what it bundles.</li>
+    <li>Recognize the two shapes plugins take.</li>
+    <li>Install or customize a plugin against real work.</li>
+  </ul>
+
+  <h3>Key takeaways</h3>
+  <ul>
+    <li><b>A plugin is a packaged set of skills built around a job.</b> A skill is one playbook; a plugin bundles several, plus the connectors and <b>subagents</b> they depend on (a subagent is a helper a skill can start to handle one part of the work in its own context).</li>
+    <li><b>Plugins carry your team's way of working</b>: a finance plugin reflects how your team analyzes equities, a legal one your contract playbook. The expertise belongs to the install, not one person.</li>
+    <li>Anthropic publishes plugins for common roles (finance, legal, sales, marketing, customer support, product management). Install as-is, customize, or build your own.</li>
+  </ul>
+
+  <h3>Two shapes</h3>
+  <div class="grid2">
+    <div class="d"><b>1. An end-to-end process</b><span>One skill per step of a sequential process; the plugin runs it all. E.g. monthly close: pull actuals, build a variance table, draft a board memo.</span></div>
+    <div class="d"><b>2. A team's most-used skills</b><span>Recurring jobs that do not depend on each other. E.g. a finance plugin with variance analysis, modeling, investment memos, quarterly reports. New teammates install one thing and get the toolkit.</span></div>
+  </div>
+  <p>Either way, build around a workflow, such as "renewal prep for our customer success team".</p>
+
+  <h3>Install from the Anthropic marketplace</h3>
+  <ol>
+    <li>In Cowork go to <b>Customize → Plugins</b>.</li>
+    <li>Browse for one matching your work.</li>
+    <li>Click <b>Install</b>.</li>
+    <li>Approve the connectors the plugin uses.</li>
+  </ol>
+  <p>Its skills are available right away.</p>
+
+  <h3>Customize a plugin</h3>
+  <p>Marketplace plugins use a generic version of each workflow.</p>
+  <ol>
+    <li><b>Customize → Plugins → [Plugin name] → Customize</b> opens a new Cowork task.</li>
+    <li>Tell Claude what to change: point to assets, share context, upload examples.</li>
+    <li>Claude updates the plugin to your context.</li>
+  </ol>
+<pre><button class="copy">Copy</button><code>Here are our last three red-lined NDAs. Update the /nda-triage skill in this plugin so the format and tone match these.</code></pre>
+
+  <h3>Build your own</h3>
+  <ul>
+    <li>Claude bundles the skills the workflow needs, includes dependent connectors and packages it for your Cowork instance.</li>
+    <li><b>Start small:</b> one skill for your most repetitive task, then add more.</li>
+    <li><b>Aim for 3 to 4 skills</b> plus key connectors before sharing (Lesson 13).</li>
+    <li><b>Check first</b> whether your admin published plugins for your org (Customize → Plugins directory).</li>
+  </ul>
+
+  <h3>Try it now</h3>
+  <ol>
+    <li>Open a new Cowork conversation.</li>
+    <li>Type <code>/setup-claude</code>.</li>
+    <li>Answer questions about your work; it suggests a plugin.</li>
+    <li>Install it from the chat and test it.</li>
+    <li>Customize it for your team.</li>
+  </ol>
+
+  <details class="check"><summary>Self-check</summary>
+    <p><b>Q: Skill vs plugin?</b><br>A skill is one playbook; a plugin bundles several skills with the connectors and subagents they need, around one job.</p>
+    <p><b>Q: How do you adapt a generic marketplace plugin?</b><br>Customize it: a new Cowork task where you give Claude examples and context to update it.</p>
+    <p><b>Q: How many skills before sharing?</b><br>Aim for three or four plus key connectors.</p>
+  </details>
+  <p class="recap"><a href="https://academy.claude.com/courses/introduction-to-claude-cowork/plugins-cowork-as-a-specialist" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+</article>
+
+<!-- L9 -->
+<article class="card lesson" id="l9" data-n="9">
+  <header><span class="tag">Lesson 9</span><span class="time">10 min</span><span class="time">Use Claude wherever you work</span>
+    <span class="done-row"><label><input type="checkbox" data-done="9"> Done</label></span>
+    <h2>Claude in Chrome</h2></header>
+
+  <h3>Objectives</h3>
+  <ul>
+    <li>Recognize the work Claude in Chrome unlocks.</li>
+    <li>Use Chrome alongside Cowork on real work.</li>
+  </ul>
+
+  <h3>Key takeaways</h3>
+  <ul>
+    <li><b>A bridge for tools without a connector:</b> anything in a browser, Claude can read and act on.</li>
+    <li><b>Chrome and Cowork work together:</b> Claude gathers information and acts in the browser, then builds the deliverable in Cowork, in one conversation.</li>
+    <li><b>You stay in control:</b> by default it asks before sensitive actions; you approve or deny each.</li>
+  </ul>
+
+  <h3>What it unlocks</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Area</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><b>Internal dashboards</b></td><td>Pull numbers from BI tools (Tableau, Looker), download them, use them in Cowork tasks</td></tr>
+      <tr><td><b>Vendor portals and customer systems</b></td><td>Navigate procurement portals, CRMs behind single sign-on, support tools without an API</td></tr>
+      <tr><td><b>Web apps behind a login</b></td><td>Any browser tool becomes scriptable, e.g. pull Q3 purchase orders from top suppliers into a spreadsheet</td></tr>
+      <tr><td><b>Web research to deliverable</b></td><td>Open multiple tabs, gather content, produce a brief without copy-paste</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><b>Rule of thumb:</b> if you think "I'd love to give this context to Claude, but it lives on the web", use Claude in Chrome.</div>
+
+  <h3>Scenario: combine them</h3>
+  <p>Your customer health dashboard needs a login and has no connector; you need a one-page summary of yellow and red accounts by Friday. Prompt (paraphrased): open the dashboard in Chrome, pull every yellow or red account, and for each gather 30 days of activity from its Drive folder and recent #customer-success Slack threads, then build a one-page summary for review before your Friday call.</p>
+  <ol>
+    <li>Claude hands the browser steps to Claude in Chrome.</li>
+    <li>It returns the dashboard data.</li>
+    <li>It pulls supporting context from Drive and Slack.</li>
+    <li>It builds the summary in your folder.</li>
+  </ol>
+  <p>One delegation, three sources of context.</p>
+
+  <h3>Watch-outs</h3>
+  <ul>
+    <li><b>Sign in first.</b> Claude cannot log in for you; sign in once in your browser and it works within that session.</li>
+    <li><b>Limit sensitive access.</b> Claude sees what you see. For sensitive sites narrow what it can act on and review actions before approving.</li>
+  </ul>
+  <p>Setup: <a href="https://support.claude.com/en/articles/12012173-get-started-with-claude-in-chrome" target="_blank" rel="noopener">Get started with Claude in Chrome</a>. Try it: pick one browser-based task with no connector and give it to Cowork.</p>
+
+  <details class="check"><summary>Self-check</summary>
+    <p><b>Q: When is Claude in Chrome the answer?</b><br>When the context lives on the web with no connector.</p>
+    <p><b>Q: Can Claude sign in to a protected site for you?</b><br>No. You sign in first.</p>
+  </details>
+  <p class="recap"><a href="https://academy.claude.com/courses/introduction-to-claude-cowork/claude-in-chrome" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+</article>
+
+<!-- L10 -->
+<article class="card lesson" id="l10" data-n="10">
+  <header><span class="tag">Lesson 10</span><span class="time">5 min</span><span class="time">Use Claude wherever you work</span>
+    <span class="done-row"><label><input type="checkbox" data-done="10"> Done</label></span>
+    <h2>Claude for Microsoft 365</h2></header>
+
+  <h3>Objectives</h3>
+  <ul>
+    <li>Recognize what Claude does inside Word, Excel, PowerPoint and Outlook.</li>
+    <li>Move work between those apps in one conversation.</li>
+    <li>Decide when to work in Cowork vs inside the document.</li>
+  </ul>
+  <p>Claude runs as an add-in, acting on the files and spaces you have open. The lesson video is a screen demo with no narration.</p>
+
+  <h3>What it does in each app</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>App</th><th>Capabilities</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><b>Excel</b></td><td>Analyzes data, writes formulas, fixes #REF! and circular references, scenario tests without breaking the model, builds sheets from templates, cites specific cells</td><td>Compare Q3 actuals to the Q3 plan in the same workbook and write variance commentary beside each line item</td></tr>
+      <tr><td><b>PowerPoint</b></td><td>Reads your slide master, fonts and colors and matches them; native editable charts; works on the selected slide</td><td>"Take the analysis I just did in Excel and turn it into a three-slide deck"</td></tr>
+      <tr><td><b>Word</b></td><td>Drafts, revises, reformats in place; works with comments and tracked changes; pulls from connected sources</td><td>"Draft the executive summary based on the body of this memo"</td></tr>
+      <tr><td><b>Outlook</b></td><td>Triages mail using context from your other work; drafts replies reflecting prior threads, calendar and recent decisions</td><td>(none given)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Move work across apps in one conversation</h3>
+  <ol>
+    <li><b>Outlook → Word:</b> open a client brief from your inbox and start a memo from your firm template; Word opens with the attachment and thread loaded.</li>
+    <li><b>Word → Excel:</b> ask for the model behind an option you are writing about; Excel pulls assumptions from the brief and builds a multi-tab model with inspectable formulas.</li>
+    <li><b>Excel → PowerPoint:</b> ask for a steering-committee deck in the client template, with native charts reflecting the updated numbers.</li>
+    <li><b>Back to Outlook:</b> ask Claude to find 30 minutes with the team before Thursday; the invite is drafted with attendees and waits for you to click Send.</li>
+  </ol>
+
+  <h3>M365 vs. Cowork</h3>
+  <div class="grid2">
+    <div class="d"><b>Use Cowork when</b><span>Work pulls from many sources and ends in a deliverable (a brief from twenty files, a report from CRM and Slack), or you want it on a schedule.</span></div>
+    <div class="d"><b>Use Claude in M365 when</b><span>You are editing the Office files themselves, or carrying context from one app to the next.</span></div>
+  </div>
+  <p>Most real work uses both: Claude drafts in Cowork and you refine in PowerPoint; Claude pulls data into a model and you ask it to investigate an outlier in Excel.</p>
+
+  <h3>Try it now</h3>
+  <ol>
+    <li>Install the Claude add-in for the M365 app you use most (check with IT if they manage add-ins).</li>
+    <li>Install Claude for Outlook separately; it is a beta with its own listing and support article.</li>
+    <li>Open a real document this week and try one action: refine a paragraph, debug a formula, build a slide from a Word passage.</li>
+  </ol>
+
+  <details class="check"><summary>Self-check</summary>
+    <p><b>Q: Cowork or M365 for a brief built from twenty files?</b><br>Cowork.</p>
+    <p><b>Q: Cowork or M365 for debugging a formula in the open workbook?</b><br>Claude inside Excel.</p>
+    <p><b>Q: Does Outlook install the same way?</b><br>No, it is installed separately and is a beta.</p>
+  </details>
+  <p class="recap"><a href="https://academy.claude.com/courses/introduction-to-claude-cowork/claude-for-microsoft-365" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+</article>
+
+<!-- L11 -->
+<article class="card lesson" id="l11" data-n="11">
+  <header><span class="tag">Lesson 11</span><span class="time">~9 min</span><span class="time">Sharing and safety</span>
+    <span class="done-row"><label><input type="checkbox" data-done="11"> Done</label></span>
+    <h2>Best practices for working safely</h2></header>
+
+  <h3>Objectives</h3>
+  <ul>
+    <li>Set up your workspace to protect important files.</li>
+    <li>Write prompts that leave no room for a wrong action.</li>
+    <li>Recognize when to stop and think instead of moving fast.</li>
+  </ul>
+  <p>Claude always asks before deleting and, in the default mode, before sending or sharing. This lesson covers what <i>you</i> add on top.</p>
+
+  <h3>1. Set up so mistakes cannot reach what matters</h3>
+  <ul>
+    <li><b>Use a dedicated working folder.</b> Not Documents, Downloads or Desktop. Make a task folder, copy in what is needed, point Claude there.</li>
+    <li><b>Back up irreplaceable files first</b> somewhere Cowork cannot reach (cloud storage, a separate folder, a disconnected drive).</li>
+    <li><b>Test new workflows on copies</b>, e.g. run a scheduled task on copied data before live files.</li>
+  </ul>
+
+  <h3>2. Prompts that leave no room for the wrong action</h3>
+  <ul>
+    <li><b>Be specific about destructive verbs.</b> "Cut" or "update" can be read more than one way. Examples: "Remove the section from the draft, but keep the file." "Add a new appendix; don't rewrite the existing sections."</li>
+    <li><b>Name the bounds.</b> "Only the 3 most recently updated files in this folder." "Only contracts that closed in Q3." "Don't message anyone — draft only."</li>
+    <li><b>Have scheduled tasks draft first.</b> They run unattended, so produce drafts for review until you trust them.</li>
+  </ul>
+
+  <h3>3. In the moment: three checks</h3>
+  <div class="grid3">
+    <div class="d"><b>Read the plan</b><span>Review the steps in the progress tab: sensible, right order, right sources. Redirect as needed.</span></div>
+    <div class="d"><b>Watch for unexpected patterns</b><span>Touching files or sites you did not mention, or scope growing beyond your request: stop the task. "Something feels off" is a real warning.</span></div>
+    <div class="d"><b>Approve deliberately</b><span>Keep "Ask before acting" on for anything that sends, posts or shares. Read each prompt; most mistakes come from clicking through.</span></div>
+  </div>
+
+  <h3>4. When Cowork is not the right tool</h3>
+  <ul>
+    <li><b>Regulated workflows needing an audit trail.</b> Cowork activity is not captured in audit logs or data exports. The Compliance API returns Cowork session transcripts, but only for Claude Enterprise organizations.</li>
+    <li><b>Tasks you would not trust to a capable colleague unsupervised</b>: sending legal documents to counterparties, public announcements, customer-facing changes. Claude can prepare; you approve and ship.</li>
+    <li><b>Highly sensitive personal data</b> outside what your IT team has approved.</li>
+  </ul>
+  <p>Go deeper: the support article "Use Claude Cowork safely".</p>
+
+  <h3>Reflection</h3>
+  <ul>
+    <li>Which folder would you give Claude? Is anything off-limits inside it, anything irreplaceable needing backup?</li>
+    <li>Does your prompt contain a destructive verb that needs to be more specific?</li>
+  </ul>
+
+  <details class="check"><summary>Self-check</summary>
+    <p><b>Q: Why not point Claude at Documents?</b><br>Too broad; mistakes could reach files unrelated to the task. Use a dedicated folder.</p>
+    <p><b>Q: Why have scheduled tasks draft first?</b><br>They run unattended, so drafts let you review before trusting them.</p>
+    <p><b>Q: When is Cowork a poor fit?</b><br>Audit-trail workflows, unsupervised high-stakes actions, and sensitive data outside IT-approved boundaries.</p>
+  </details>
+  <p class="recap"><a href="https://academy.claude.com/courses/introduction-to-claude-cowork/permissions-usage-choosing-your-model" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+</article>
+
+<!-- L12 -->
+<article class="card lesson" id="l12" data-n="12">
+  <header><span class="tag">Lesson 12</span><span class="time">~8 min</span><span class="time">Sharing and safety</span>
+    <span class="done-row"><label><input type="checkbox" data-done="12"> Done</label></span>
+    <h2>Validating skills for plugins</h2></header>
+
+  <h3>Objectives</h3>
+  <ul>
+    <li>Explain what an eval is and why it matters before you share or rely on a skill.</li>
+    <li>Run a lightweight eval through skill-creator.</li>
+  </ul>
+
+  <h3>Why it matters</h3>
+  <p>A skill or plugin is a small product others will use, so test before it leaves your desk. You know your skill's quirks; a teammate may phrase requests differently, use different inputs or hit edge cases. An <b>eval</b> is a try-out: a realistic request goes in, you judge the output, you tell Claude what to fix. No code or scripts.</p>
+
+  <h3>How the eval works</h3>
+  <ul>
+    <li><b>Skill-creator</b> writes two or more realistic prompts for your skill.</li>
+    <li>For each, it produces two outputs: <b>with your skill</b> and <b>without</b> (the baseline).</li>
+    <li>You review each pair and give plain-English feedback on the review page.</li>
+  </ul>
+  <p>Ask for each pair: <i>Is the skill version the one I'd use? If so, what made it better? If not, what is missing or off?</i></p>
+
+  <h3>The loop</h3>
+  <div class="loop"><span class="step">1 Review prompts</span><span class="arrow">→</span><span class="step">2 Compare pairs</span><span class="arrow">→</span><span class="step">3 Pick + give feedback</span><span class="arrow">→</span><span class="step">4 Claude revises</span><span class="arrow">→</span><span class="step">5 Re-run</span><span class="arrow">→</span><span class="step">6 Ship or iterate</span></div>
+  <ul>
+    <li><b>Be specific.</b> "This isn't quite right" gives Claude nothing. Good: "The tone is too formal", "it skipped the executive summary".</li>
+    <li><b>Note what works</b> in the skill version so it is preserved.</li>
+    <li><b>Change one thing at a time</b> so you can tell what improved the output.</li>
+    <li>Evals are a loop; most skills are ready after one or two rounds. If first-pass outputs are already good, you are done.</li>
+    <li><b>Shipping bar:</b> the cases you care about pass meaningfully better than baseline, and you have documented the cases you do not handle yet.</li>
+  </ul>
+
+  <details class="check"><summary>Self-check</summary>
+    <p><b>Q: What is the baseline?</b><br>The output for the same prompt without your skill.</p>
+    <p><b>Q: Why change one thing per iteration?</b><br>So you can attribute any improvement.</p>
+    <p><b>Q: When is a skill ready?</b><br>When key cases are meaningfully better than baseline and known gaps are documented.</p>
+  </details>
+  <p class="recap"><a href="https://academy.claude.com/courses/introduction-to-claude-cowork/validating-skills-for-plugins" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+</article>
+
+<!-- L13 -->
+<article class="card lesson" id="l13" data-n="13">
+  <header><span class="tag">Lesson 13</span><span class="time">8 min</span><span class="time">Sharing and safety</span>
+    <span class="done-row"><label><input type="checkbox" data-done="13"> Done</label></span>
+    <h2>Share what you build with your team</h2></header>
+
+  <h3>Objectives</h3>
+  <ul>
+    <li>Explain how plugins get distributed across an Enterprise organization.</li>
+    <li>Apply habits that keep a shared plugin healthy.</li>
+  </ul>
+  <p>Skills that proved useful to you and hold up across several people's use cases are ready to scale: bundle them into a plugin (Lesson 8), then get it to everyone who needs it.</p>
+
+  <h3>Distribution</h3>
+  <p>Through your organization's <b>private marketplace</b>, a catalog of company-approved plugins managed by an admin. Hand the plugin to whoever owns it (team lead, enablement or operations owner, IT), who publishes it and chooses an install setting:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Setting</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td><b>Available to install</b></td><td>Appears in the company Directory; people install if they want it</td></tr>
+      <tr><td><b>Installed by default</b></td><td>Already installed for everyone, who can turn it off</td></tr>
+      <tr><td><b>Required</b></td><td>Installed and always on, e.g. compliance checks</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>Teammate experience:</b> the plugin shows in their Directory labeled as from the company. They can use it and, unless required, turn it off. They <b>cannot edit it</b>; updates come from the maintainer. Some orgs already have a marketplace and owner; others do not yet.</p>
+
+  <h3>Habits worth keeping</h3>
+  <div class="grid2">
+    <div class="d"><b>One owner</b><span>A named person reviews changes, runs evals after edits, decides when to update or retire.</span></div>
+    <div class="d"><b>Evals before every publish</b><span>If cases you care about fail after a change, do not release it.</span></div>
+    <div class="d"><b>Specific names</b><span>"sales-customer-renewal-prep", not "meeting-prep", which may collide.</span></div>
+    <div class="d"><b>Quarterly review</b><span>Check what is installed and used, retire unused items, make requested improvements.</span></div>
+  </div>
+
+  <h3>Reflection</h3>
+  <ol>
+    <li>Which two or three skills you and your teammates rely on most would be first candidates for a team plugin?</li>
+    <li>Who in your organization could get it onto the marketplace? If you cannot answer, finding that person is your real next step.</li>
+  </ol>
+
+  <details class="check"><summary>Self-check</summary>
+    <p><b>Q: Which setting makes a plugin always on?</b><br>Required.</p>
+    <p><b>Q: Can teammates edit an installed company plugin?</b><br>No; updates come from the maintainer.</p>
+    <p><b>Q: Why use a specific plugin name?</b><br>Generic names can collide with other plugins.</p>
+  </details>
+  <p class="recap"><a href="https://academy.claude.com/courses/introduction-to-claude-cowork/share-what-you-build-with-your-team" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+</article>
+
+<!-- L14 -->
+<article class="card lesson" id="l14" data-n="14">
+  <header><span class="tag">Lesson 14</span><span class="time">2 min</span><span class="time">Sharing and safety</span>
+    <span class="done-row"><label><input type="checkbox" data-done="14"> Done</label></span>
+    <h2>Wrap up and next steps</h2></header>
+
+  <p>Core message: Cowork goes beyond chat so you can delegate real work, and the rest of the course builds on that. The page's course-recap section did not load, so the arc is summarised in the course map above.</p>
+
+  <h3>Pick one this week</h3>
+  <ol>
+    <li><b>Set up standing context:</b> a five-sentence global instructions block, or a project for work you already do regularly.</li>
+    <li><b>Schedule a task or start one from your phone:</b> put a recurring deliverable on a schedule, or hand a task to Cowork from the mobile app.</li>
+    <li><b>Install a plugin</b> closest to your role and run it on this week's work.</li>
+    <li><b>Try Claude in Chrome or Claude for Microsoft 365</b> where most of your work happens.</li>
+    <li><b>Share something you built:</b> a use case, workflow or skill, with your team.</li>
+  </ol>
+
+  <h3>Go deeper</h3>
+  <ul>
+    <li>AI Fluency: Framework &amp; Foundations (prompting, evaluating output, when AI is the right tool)</li>
+    <li>AI Capabilities and Limitations</li>
+    <li>Claude 101 (the companion course on using Claude across surfaces)</li>
+    <li>Claude use-case library (filter to Claude Cowork)</li>
+  </ul>
+
+  <h3>After the lessons</h3>
+  <ul>
+    <li><a href="https://academy.claude.com/courses/introduction-to-claude-cowork/quiz-on-claude-cowork" target="_blank" rel="noopener">Quiz on Claude Cowork</a></li>
+    <li><a href="https://academy.claude.com/courses/introduction-to-claude-cowork/badge" target="_blank" rel="noopener">Completion badge</a></li>
+  </ul>
+  <p class="note">The quiz and badge pages are not covered in these notes.</p>
+  <p class="recap"><a href="https://academy.claude.com/courses/introduction-to-claude-cowork/troubleshooting-next-steps" target="_blank" rel="noopener">Open lesson on Claude Academy ↗</a></p>
+</article>
+
+<article class="card" id="cheatsheet">
+  <header><span class="tag">Quick reference</span></header>
+  <h2>Cheat sheet</h2>
+
+  <h3>Which mode?</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>I want to...</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td>Think, brainstorm, iterate turn by turn</td><td>Chat</td></tr>
+      <tr><td>Hand off a multi-step, file-producing, multi-tool job</td><td>Cowork</td></tr>
+      <tr><td>Build and ship software</td><td>Code</td></tr>
+      <tr><td>Edit the open Word/Excel/PowerPoint/Outlook file</td><td>Claude for Microsoft 365</td></tr>
+      <tr><td>Reach a web tool with no connector</td><td>Claude in Chrome</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Good prompt = deliverable + inputs + nuances</h3>
+  <p>Name the format and length; name the folder, channels, dates and apps; state the constraints only you know.</p>
+
+  <h3>Build up context in this order</h3>
+  <div class="grid4">
+    <div class="d"><b>1 Global instructions</b><span>About you, always on.</span></div>
+    <div class="d"><b>2 Projects</b><span>One stream of work, with memory.</span></div>
+    <div class="d"><b>3 Skills</b><span>A repeatable process.</span></div>
+    <div class="d"><b>4 Plugins</b><span>Skills bundled for a team.</span></div>
+  </div>
+
+  <h3>Permissions</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Mode</th><th>Behavior</th></tr></thead>
+    <tbody>
+      <tr><td>Ask before acting (default)</td><td>Pauses before sending, posting, sharing</td></tr>
+      <tr><td>Act without asking</td><td>Only for trusted tools and tasks</td></tr>
+      <tr><td>Both</td><td>Always asks before permanently deleting</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Where things live</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Thing</th><th>Location</th></tr></thead>
+    <tbody>
+      <tr><td>Working folder</td><td>"Work in a project or folder" in the prompt bar</td></tr>
+      <tr><td>Connectors</td><td>Customize</td></tr>
+      <tr><td>Global instructions</td><td>Settings (or "Instructions for Claude")</td></tr>
+      <tr><td>Projects</td><td>Sidebar → Projects → New project</td></tr>
+      <tr><td>Your skills</td><td>claude.ai/desktop/customize/skills/yours</td></tr>
+      <tr><td>Plugins</td><td>Customize → Plugins</td></tr>
+      <tr><td>Find a plugin for your role</td><td><code>/setup-claude</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Safety checklist</h3>
+  <ul>
+    <li>Dedicated folder; back up what is irreplaceable; test on copies.</li>
+    <li>Name destructive actions exactly; set bounds; "draft only" for scheduled tasks.</li>
+    <li>Read the plan; stop if scope drifts; read every confirmation.</li>
+    <li>Verify facts against sources; distrust untraceable names, dates and quotes.</li>
+    <li>Eval skills against a no-skill baseline before sharing.</li>
+  </ul>
+</article>
+
+<article class="card src" id="sources">
+  <header><span class="tag">Sources</span></header>
+  <h2>Where these notes come from</h2>
+  <p>Claude Academy lesson pages for "Introduction to Claude Cowork". Interactive widgets and videos have no text on the page and are not reproduced. Lesson 11 and 12 durations are inferred from merged page text. The quiz and badge are not covered.</p>
+  <a href="https://academy.claude.com/courses/introduction-to-claude-cowork/what-is-cowork" target="_blank" rel="noopener">1. What is Claude Cowork</a>
+  <a href="https://academy.claude.com/courses/introduction-to-claude-cowork/getting-set-up" target="_blank" rel="noopener">2. Setting up Claude Cowork</a>
+  <a href="https://academy.claude.com/courses/introduction-to-claude-cowork/scheduled-tasks" target="_blank" rel="noopener">3. What Claude Cowork can do for you</a>
+  <a href="https://academy.claude.com/courses/introduction-to-claude-cowork/the-task-loop" target="_blank" rel="noopener">4. Hand Claude Cowork your first task</a>
+  <a href="https://academy.claude.com/courses/introduction-to-claude-cowork/research-analysis-at-scale" target="_blank" rel="noopener">5. Get better results faster</a>
+  <a href="https://academy.claude.com/courses/introduction-to-claude-cowork/giving-cowork-context" target="_blank" rel="noopener">6. Standing context</a>
+  <a href="https://academy.claude.com/courses/introduction-to-claude-cowork/file-document-tasks" target="_blank" rel="noopener">7. Skills</a>
+  <a href="https://academy.claude.com/courses/introduction-to-claude-cowork/plugins-cowork-as-a-specialist" target="_blank" rel="noopener">8. Plugins</a>
+  <a href="https://academy.claude.com/courses/introduction-to-claude-cowork/claude-in-chrome" target="_blank" rel="noopener">9. Claude in Chrome</a>
+  <a href="https://academy.claude.com/courses/introduction-to-claude-cowork/claude-for-microsoft-365" target="_blank" rel="noopener">10. Claude for Microsoft 365</a>
+  <a href="https://academy.claude.com/courses/introduction-to-claude-cowork/permissions-usage-choosing-your-model" target="_blank" rel="noopener">11. Best practices for working safely</a>
+  <a href="https://academy.claude.com/courses/introduction-to-claude-cowork/validating-skills-for-plugins" target="_blank" rel="noopener">12. Validating skills for plugins</a>
+  <a href="https://academy.claude.com/courses/introduction-to-claude-cowork/share-what-you-build-with-your-team" target="_blank" rel="noopener">13. Share what you build with your team</a>
+  <a href="https://academy.claude.com/courses/introduction-to-claude-cowork/troubleshooting-next-steps" target="_blank" rel="noopener">14. Wrap up and next steps</a>
+</article>
+
+<footer>Personal study notes. Course content © Anthropic PBC.</footer>
+
+</main>
+</div>
+
+<script>
+(function(){
+  var root = document.documentElement;
+  var KEY_DONE = 'cw101-done', KEY_THEME = 'cw101-theme';
+
+  function load(k, d){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } }
+  function save(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+
+  /* theme */
+  var themeBtn = document.getElementById('themeBtn');
+  var theme = load(KEY_THEME, window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  function applyTheme(){ root.setAttribute('data-theme', theme); themeBtn.textContent = theme === 'dark' ? 'Light' : 'Dark'; }
+  applyTheme();
+  themeBtn.addEventListener('click', function(){ theme = theme === 'dark' ? 'light' : 'dark'; save(KEY_THEME, theme); applyTheme(); });
+
+  /* progress */
+  var done = load(KEY_DONE, {});
+  var boxes = document.querySelectorAll('input[data-done]');
+  function renderProgress(){
+    var n = 0;
+    boxes.forEach(function(b){
+      var id = b.getAttribute('data-done');
+      b.checked = !!done[id];
+      if (done[id]) n++;
+      var link = document.querySelector('nav.side a[data-sec="l' + id + '"]');
+      if (link) link.classList.toggle('done', !!done[id]);
+    });
+    document.getElementById('progressText').textContent = n + ' of 14 lessons done';
+  }
+  boxes.forEach(function(b){
+    b.addEventListener('change', function(){
+      done[b.getAttribute('data-done')] = b.checked;
+      save(KEY_DONE, done); renderProgress();
+    });
+  });
+  renderProgress();
+
+
+  /* video facades: load the player only on click */
+  document.querySelectorAll('figure.video').forEach(function(f){
+    var id=f.getAttribute('data-yt'), title=f.getAttribute('data-title')||'Video';
+    var wrap=document.createElement('div'); wrap.className='vwrap';
+    var img=document.createElement('img'); img.loading='lazy'; img.alt=title;
+    img.src='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
+    var b=document.createElement('button'); b.className='vplay'; b.type='button'; b.setAttribute('aria-label','Play video: '+title);
+    b.innerHTML='<span class="btn-ring"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>';
+    b.addEventListener('click',function(){
+      var ifr=document.createElement('iframe');
+      ifr.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0';
+      ifr.title=title; ifr.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      ifr.setAttribute('allowfullscreen',''); ifr.referrerPolicy='strict-origin-when-cross-origin';
+      wrap.innerHTML=''; wrap.appendChild(ifr);
+    });
+    wrap.appendChild(img); wrap.appendChild(b);
+    var cap=document.createElement('div'); cap.className='vcap';
+    cap.innerHTML='<span><b></b></span><a target="_blank" rel="noopener">Open on YouTube ↗</a>';
+    cap.querySelector('b').textContent=title;
+    cap.querySelector('a').href='https://www.youtube.com/watch?v='+id;
+    f.appendChild(wrap); f.appendChild(cap);
+  });
+
+  /* copy buttons */
+  document.querySelectorAll('pre .copy').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var code = btn.parentElement.querySelector('code').innerText;
+      var ok = function(){ btn.textContent = 'Copied'; setTimeout(function(){ btn.textContent = 'Copy'; }, 1400); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(ok, function(){});
+      } else {
+        var ta = document.createElement('textarea'); ta.value = code; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); ok(); } catch(e){} document.body.removeChild(ta);
+      }
+    });
+  });
+
+  /* nav highlight */
+  var links = {};
+  document.querySelectorAll('nav.side a').forEach(function(a){ links[a.getAttribute('data-sec')] = a; });
+  var sections = document.querySelectorAll('article.card');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) {
+          Object.keys(links).forEach(function(k){ links[k].classList.remove('active'); });
+          if (links[e.target.id]) links[e.target.id].classList.add('active');
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    sections.forEach(function(s){ io.observe(s); });
+  }
+
+  /* search */
+  var q = document.getElementById('q'), empty = document.getElementById('empty');
+  q.addEventListener('input', function(){
+    var term = q.value.trim().toLowerCase(), shown = 0;
+    sections.forEach(function(s){
+      var hit = !term || s.textContent.toLowerCase().indexOf(term) !== -1;
+      s.style.display = hit ? '' : 'none';
+      if (links[s.id]) links[s.id].classList.toggle('hidden', !hit);
+      if (hit) shown++;
+    });
+    empty.style.display = shown ? 'none' : 'block';
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+    if (e.key === 'Escape' && document.activeElement === q) { q.value = ''; q.dispatchEvent(new Event('input')); q.blur(); }
+  });
+
+  /* mobile menu */
+  var side = document.getElementById('side'), scrim = document.getElementById('scrim');
+  function setMenu(open){ side.classList.toggle('open', open); scrim.classList.toggle('show', open); }
+  document.getElementById('menuBtn').addEventListener('click', function(){ setMenu(!side.classList.contains('open')); });
+  scrim.addEventListener('click', function(){ setMenu(false); });
+  side.addEventListener('click', function(e){ if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setMenu(false); });
+  window.addEventListener('resize', function(){ if (window.innerWidth > 900) setMenu(false); });
+})();
+</script>
+</body>
+</html>
