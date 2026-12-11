@@ -933,14 +933,10 @@
       }
 
       .sidebar nav {
-        display: flex;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 4px;
-        overflow-x: auto;
-        overscroll-behavior-x: contain;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: thin;
-        scrollbar-color: #b6aaa0 #383632;
-        margin-top: 15px;
+        margin-top: 12px;
       }
 
       .nav-label,
@@ -949,13 +945,14 @@
       }
 
       .nav-link {
-        white-space: nowrap;
+        min-height: 44px;
         padding: 8px 10px;
         font-size: 12px;
+        gap: 8px;
       }
 
       .topbar {
-        height: 58px;
+        height: 48px;
         padding: 0 5%;
       }
 
@@ -968,11 +965,11 @@
       }
 
       .hero {
-        padding: 35px 0 28px;
+        padding: 26px 0 24px;
       }
 
       .intro-row {
-        margin-top: 40px;
+        margin-top: 28px;
         flex-direction: column;
         align-items: stretch;
       }
@@ -985,6 +982,36 @@
         display: none;
       }
 
+      .carousel-wrapper {
+        gap: 4px;
+        padding: 0;
+      }
+
+      .carousel-button {
+        width: 36px;
+        height: 44px;
+      }
+
+      .resource-grid,
+      .topic-grid {
+        padding-left: 6px;
+        padding-right: 6px;
+      }
+
+      .resource-grid {
+        grid-auto-columns: min(320px, 100%);
+      }
+
+      .topic-grid {
+        grid-auto-columns: min(300px, 100%);
+      }
+
+      .section-heading-row {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+      }
+
       .notes-banner {
         margin-top: 40px;
         padding: 23px;
@@ -995,6 +1022,17 @@
         flex-direction: column;
         gap: 18px;
         padding: 23px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .content {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+      .carousel-button {
+        width: 32px;
       }
     }
 
@@ -1385,6 +1423,7 @@
       noResults.hidden = visible > 0;
       noResults.textContent = query ? 'No resources match your search. Try another term.' : 'No resources in this category yet.';
       searchStatus.textContent = query ? `${visible} ${visible === 1 ? 'resource' : 'resources'} found in the selected category.` : '';
+      updateResourceCarousel();
     }
 
     search.addEventListener('input', updateLibrary);
@@ -1427,28 +1466,29 @@
 
       if (!prevBtn || !nextBtn || !carousel) return;
 
-      const scrollAmount = 320; // Match card width
-
       function updateButtonStates() {
         prevBtn.disabled = carousel.scrollLeft <= 0;
         nextBtn.disabled = carousel.scrollLeft >= carousel.scrollWidth - carousel.clientWidth - 10;
       }
 
       prevBtn.addEventListener('click', () => {
-        carousel.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+        const card = carousel.querySelector(':scope > :not([hidden])');
+        if (card) carousel.scrollBy({ left: -(card.offsetWidth + parseFloat(getComputedStyle(carousel).columnGap)), behavior: 'smooth' });
       });
 
       nextBtn.addEventListener('click', () => {
-        carousel.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+        const card = carousel.querySelector(':scope > :not([hidden])');
+        if (card) carousel.scrollBy({ left: card.offsetWidth + parseFloat(getComputedStyle(carousel).columnGap), behavior: 'smooth' });
       });
 
       carousel.addEventListener('scroll', updateButtonStates);
       window.addEventListener('resize', updateButtonStates);
       updateButtonStates(); // Initial state
+      return updateButtonStates;
     }
 
     // Setup carousel controls for both carousels
-    setupCarouselControls('resources-prev', 'resources-next', 'resource-grid');
+    const updateResourceCarousel = setupCarouselControls('resources-prev', 'resources-next', 'resource-grid');
     setupCarouselControls('topics-prev', 'topics-next', 'topics-carousel');
   </script>
 </body>
